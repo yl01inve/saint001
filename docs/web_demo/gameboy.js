@@ -96,14 +96,6 @@ class Gameboy {
         if (this.rom) this.loadROM(this.rom);
     }
     
-    setCanvas(canvas) {
-        this.lcd.canvas = canvas;
-        this.lcd.ctx = canvas.getContext('2d');
-        this.lcd.ctx.imageSmoothingEnabled = false;
-        canvas.width = 160;
-        canvas.height = 144;
-    }
-    
     run() {
         if (!this.running) return;
         const now = performance.now();
@@ -291,7 +283,8 @@ class Gameboy {
                 }
             }
         }
-    
+    }
+
     ppuStep(cycles) {
         const lcdc = this.io[0x40];
         if (!(lcdc & 0x80)) {
@@ -349,7 +342,7 @@ class Gameboy {
             const pixelX = mapX & 7;
             const tileMapAddr = 0x1800 + (tileRow * 32 + tileCol);
             let tileIndex = this.vram[tileMapAddr & 0x1FFF];
-            const tileAddr = tileDataBase + (tileIndex * 16) + (pixelY * 2);
+            const tileAddr = tileData + (tileIndex * 16) + (pixelY * 2);
             const byte1 = this.vram[tileAddr & 0x1FFF];
             const byte2 = this.vram[(tileAddr + 1) & 0x1FFF];
             const bit = 7 - pixelX;
@@ -404,21 +397,5 @@ class Gameboy {
         else if(t&8){ this.if&=~8; this.pushWord(this.regs.pc); this.regs.pc=0x58; }
         else if(t&0x10){ this.if&=~0x10; this.pushWord(this.regs.pc); this.regs.pc=0x60; }
     }
-    keyDown(k){ if(this.buttons[k]!==undefined){this.buttons[k]=1;this.updateJoypad();} }
-    keyUp(k){ if(this.buttons[k]!==undefined){this.buttons[k]=0;this.updateJoypad();} }
-    updateJoypad(){
-        let joyp=0xCF;
-        if(this.joypadSelect===0){
-            if(this.buttons.right) joyp&=~1;
-            if(this.buttons.left) joyp&=~2;
-            if(this.buttons.up) joyp&=~4;
-            if(this.buttons.down) joyp&=~8;
-        }else if(this.joypadSelect===1){
-            if(this.buttons.a) joyp&=~1;
-            if(this.buttons.b) joyp&=~2;
-            if(this.buttons.start) joyp&=~4;
-            if(this.buttons.select) joyp&=~8;
-        }
-        this.io[0x00]=joyp;
-        if(joyp!==0xCF) this.if|=0x10;
-    }
+}
+window.Gameboy = Gameboy;
