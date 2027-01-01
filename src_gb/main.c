@@ -11,9 +11,11 @@
 #include "../src/gen/assets.h"
 #include "common.h"
 
-/* field engine prototypes */
+/* field and temple engine prototypes */
 void field_init(void) BANKED;
-void field_frame(void) BANKED;
+uint8_t field_frame(void) BANKED;
+void temple_init(void) BANKED;
+uint8_t temple_frame(void) BANKED;
 
 /* ------------------------------------------------------------------ */
 /* states                                                              */
@@ -27,6 +29,7 @@ void field_frame(void) BANKED;
 #define ST_FIELD      8   /* horizontal scrolling field/temple travel */
 #define ST_PAUSE      9
 #define ST_GAMEOVER   10
+#define ST_TEMPLE     11  /* original $E100 temple/event engine */
 
 /* ------------------------------------------------------------------ */
 /* global state (defined here, extern in common.h)                     */
@@ -37,6 +40,12 @@ static uint8_t party_sel = 0;
 uint8_t char_sel = 0;
 uint8_t joy, prev_joy, pressed;
 uint16_t frame = 0;
+uint8_t party_cosmo[4] = {99, 99, 99, 99};
+uint8_t party_life[4] = {99, 99, 99, 99};
+uint16_t party_cosmo_max[4] = {99, 99, 99, 99};
+uint16_t party_life_max[4] = {99, 99, 99, 99};
+uint16_t seventh_sense = 0;
+uint8_t aries_cleared = 0;
 
 /* ------------------------------------------------------------------ */
 /* sprite helpers                                                      */
@@ -59,6 +68,28 @@ static void place_cursor_party(void) {
     set_sprite_tile(0, 0);
     set_sprite_prop(0, 0);
     move_sprite(0, (uint8_t)(px - 10 + 8), (uint8_t)(py + 11 + 16));
+}
+
+static void status_put3(uint8_t x, uint8_t y, uint8_t value) {
+    uint8_t digits[3];
+    digits[0] = STATUS_DIGIT_BASE + value / 100;
+    digits[1] = STATUS_DIGIT_BASE + (value / 10) % 10;
+    digits[2] = STATUS_DIGIT_BASE + value % 10;
+    set_bkg_tiles(x, y, 3, 1, digits);
+}
+
+void status_refresh(void) {
+    uint8_t i, digits[4];
+    uint16_t value = seventh_sense;
+    digits[0] = STATUS_DIGIT_BASE + (value / 1000) % 10;
+    digits[1] = STATUS_DIGIT_BASE + (value / 100) % 10;
+    digits[2] = STATUS_DIGIT_BASE + (value / 10) % 10;
+    digits[3] = STATUS_DIGIT_BASE + value % 10;
+    set_bkg_tiles(8, 3, 4, 1, digits);
+    for (i = 0; i < 4; i++) {
+        status_put3(8, 7 + i * 3, party_cosmo[i]);
+        status_put3(14, 7 + i * 3, party_life[i]);
+    }
 }
 
 /* ------------------------------------------------------------------ */
@@ -155,10 +186,18 @@ void main(void) {
                 break;
 
             case ST_FIELD:
-                field_frame();
-                if (pressed & J_START) {
+                if (field_frame()) {
+                    state_enter(ST_TEMPLE);
+                } else if (pressed & J_START) {
                     /* Original pause freezes the action; it has no custom menu. */
                     state = ST_PAUSE;
+                }
+                break;
+
+            case ST_TEMPLE:
+                if (temple_frame()) {
+                    party_sel = char_sel;
+                    state_enter(ST_PARTY);
                 }
                 break;
 
@@ -205,9 +244,13 @@ static void state_enter(uint8_t st) {
             break;
         case ST_STATUS:
             load_status();
+            status_refresh();
             break;
         case ST_FIELD:
             field_init();
+            break;
+        case ST_TEMPLE:
+            temple_init();
             break;
         case ST_PAUSE:
             load_pause();

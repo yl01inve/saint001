@@ -444,28 +444,22 @@ def build_party(sel):
 # ==========================================================================
 def build_status():
     idx = new_idx(0)
-    # title
     draw_cn_centered(idx, 2, '角色能力資料', 3)
-    # line
     idx[20,:]=3
-    # seventh sense line
     draw_cn(idx, 8, 24, '第七感', 3)
-    draw_cn(idx, 64, 24, '0000', 3)
-    # bar
+    # Digits are tile-aligned so the running game can replace them with the
+    # actual party values after temple rewards or energy adjustment.
+    draw_ascii(idx, 64, 24, '0000', 3)
     idx[26:38, 100:152] = 3
     idx[28:36, 102:150] = 0
-    # column headers
-    # name rows
-    draw_cn(idx, 16, 42, '角色', 2)
-    draw_cn(idx, 74, 42, '宇宙', 2)
-    draw_cn(idx, 112, 42, '生命', 2)
-    idx[58,:]=2
-    rows_y=[60,77,94,111]
+    draw_cn(idx, 8, 40, '角色', 2)
+    draw_cn(idx, 64, 40, '宇宙', 2)
+    draw_cn(idx, 112, 40, '生命', 2)
+    rows_y=[56,80,104,128]
     for i,y in enumerate(rows_y):
-        draw_cn(idx, 16, y, PARTY_CN[i], 3)
-        draw_cn(idx, 76, y, '099', 3)
-        draw_cn(idx, 116, y, '099', 3)
-    # No invented footer prompt: the NES field engine is not ported yet.
+        draw_cn(idx, 8, y, PARTY_CN[i], 3)
+        draw_ascii(idx, 64, y, '000', 3)
+        draw_ascii(idx, 112, y, '000', 3)
     return idx
 
 # ==========================================================================
@@ -607,9 +601,9 @@ def build_stage_bases():
         idx[by1-3:by1-2,bx0+3:bx1-3]=2
         # name Chinese 2 chars
         draw_cn(idx, 18, 119, name, 3)
-        # labels
-        draw_ascii8(idx, 64, 120, 'COSMO', 3)
-        draw_ascii8(idx, 72, 136, 'LIFE', 3)
+        # Fully localized HUD labels; digits remain tile-aligned at x=112.
+        draw_cn(idx, 64, 120, '宇宙', 3)
+        draw_cn(idx, 72, 136, '生命', 3)
         # bars (blue squares in NES) -> dark blocks
         idx[121:127,137:143]=2
         idx[137:143,137:143]=2
@@ -798,10 +792,19 @@ def export_all():
     # group by bank
     banks={}
     info={}
+    status_digit_base=0
     for name, idx, bank in screens:
         mp,tiles=img_to_tiles_map(idx)[0],None
         tile_dict={}; tiles_list=[]
         mp,tile_dict,tiles_list=img_to_tiles_map(idx,tile_dict,tiles_list)
+        if name == 'status':
+            # Keep a contiguous 0..9 set even when some glyphs already occur
+            # elsewhere in the status image.  STATUS_DIGIT_BASE indexes it.
+            status_digit_base=len(tiles_list)
+            for ch in '0123456789':
+                tile=np.zeros((8,8),dtype=np.uint8)
+                tile[ascii8_mask(ch)]=3
+                tiles_list.append(tile_bytes(tile))
         n=len(tiles_list)
         info[name]={'bank':bank,'ntiles':n}
         print(f"screen {name:12s} bank{bank} tiles={n}")
@@ -913,6 +916,7 @@ def export_all():
             f.write(f'void load_{name}(void) BANKED;\n')
         f.write(f'void stage_load_assets(uint8_t char_idx) BANKED;\n')
         f.write('extern const uint8_t cursor_tile_data[];\n')
+        f.write(f'#define STATUS_DIGIT_BASE {status_digit_base}\n')
         f.write(f'#define STAGE_DIGIT_BASE {digit_ids[0]}\n')
         f.write(f'#define STAGE_SPR_BASE {sprite_base}\n')
         for i,(b,tw,th) in enumerate(player_bases):

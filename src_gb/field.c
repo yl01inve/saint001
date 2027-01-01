@@ -11,8 +11,8 @@
  *   bank 3 $A442/$A970  first-stage enemy state machines
  *   bank 7 $C5E6/$C491  enemy jump and landing
  *
- * Other enemy types, temple events and the APU score are separate, unported
- * modules.  No substitute AI, damage, healing or stage progression is used.
+ * Other enemy types and the APU score are separate, unported modules.
+ * No substitute AI, damage, healing or stage progression is used.
  */
 
 #include <gb/gb.h>
@@ -762,7 +762,8 @@ void field_init(void) BANKED {
     HIDE_SPRITES;
     HIDE_WIN;
     field_reset_position();
-    life = cosmo = 99;
+    life = party_life[char_sel];
+    cosmo = party_cosmo[char_sel];
     last_life = last_cosmo = 0xFF;
     idle_counter = 0;
     stage_load_assets(char_sel);
@@ -779,7 +780,7 @@ void field_init(void) BANKED {
     DISPLAY_ON;
 }
 
-void field_frame(void) BANKED {
+uint8_t field_frame(void) BANKED {
     uint8_t i;
     frame++;
     scroll_delta = 0;
@@ -828,9 +829,18 @@ void field_frame(void) BANKED {
         projectile_update();
     }
 
+    /* Original first-temple exit: final world page, X >= $D0 and Y = $40.
+       Enemy kills neither open the door nor select the next stage. */
+    if (world_x >= WORLD_MAX_PAGE * 256 && px >= 0xD0 && py == 0x40) {
+        party_life[char_sel] = life;
+        party_cosmo[char_sel] = cosmo;
+        return 1;
+    }
+
     camera_update();
     hud_update();
     draw_player();
     draw_projectile();
     enemies_draw();
+    return 0;
 }

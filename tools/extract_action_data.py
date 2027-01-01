@@ -43,7 +43,13 @@ DISPLAY_TILE_ROW0 = 8
 DISPLAY_TILE_ROWS = 14
 CHR_4K_BANK = 0x0F
 CHR_SPRITE_4K_BANK = 0x19
-CURRENT_BG_TILE_COUNT = 68  # stage_bank5.c: remapped HUD and digit tiles.
+# stage_bank5.c remapped HUD/digit tiles.  Read the generated layout so a
+# newly localized HUD glyph can never silently overlap the original BG tiles.
+ASSET_INFO_PATH = ROOT / "assets/asset_info.json"
+if ASSET_INFO_PATH.exists():
+    CURRENT_BG_TILE_COUNT = json.loads(ASSET_INFO_PATH.read_text())["sprite_base"]
+else:
+    CURRENT_BG_TILE_COUNT = 68
 
 # Original player frame pointer groups in PRG bank 3.  See bank 3 $B94B.
 FRAME_GROUPS = {

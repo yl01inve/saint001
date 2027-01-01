@@ -97,11 +97,11 @@
     ]
   },
   "vram": {
-    "legacy_tiles": 68,
+    "legacy_tiles": 72,
     "new_background_tiles": 82,
-    "player_base": 150,
+    "player_base": 154,
     "new_player_tiles": 102,
-    "total_allocated": 252,
+    "total_allocated": 256,
     "background_source_tiles": 90,
     "background_palette_policy": "first-appearance NES palette per source tile"
   }
