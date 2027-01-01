@@ -56,9 +56,24 @@ ROM 為 MBC5、8 個 16KB bank：bank 0 主程式（狀態機＋戰鬥引擎）�
 
 `tools/gen_assets.py` 由 NES 擷取畫面（專案根目錄的 `nes-title.png`、`nes-s1.png`、`st-map.png`、`one-c0-party-sel.png`、`stage-bg-clean2.png` 等）產生 160x144 四色畫面、去重 2bpp 圖塊、20x18 tilemap 與 C 陣列，輸出到 `src/gen/`，並在 `assets/preview/` 產生預覽 PNG。`make assets` 可重新產生（需 Pillow、numpy、文泉驛字型，以及 `/tmp/sprites/` 的 NES 精靈擷取資料；已產生的 `src/gen/` 已隨專案提交，直接 `make` 不需重跑）。
 
+## 反組譯與忠實度
+
+原作 NES ROM 為 **128 KiB PRG（8 × 16 KiB）+ 128 KiB CHR（16 × 8 KiB）、MMC1（mapper 1）**。
+`tools/disasm_mmc1.py` 以 MMC1 的 16 KiB banking 模型（`$8000-$BFFF` 可切換、`$C000-$FFFF` 固定 bank 7）做遞迴下降反組譯，修正舊版線性掃描與向量錯誤（NMI `$C000`、RESET `$C100`、IRQ `$C003`）：
+
+```bash
+python3 tools/disasm_mmc1.py 聖鬥士星矢.nes -o docs/reverse
+```
+
+結果見 `docs/reverse/prg_mmc1.asm` 與 `docs/reverse/bank_map.md`：引擎絕大多數位於固定 bank 7（約 12 KiB 已辨識程式碼），其餘 7 個可切換 bank 主要是關卡／圖形／文字資料表。
+
+**忠實度聲明**：目前 `saint001.gb` 是**開場 + 白羊宮第一戰的縱向切片**，且序幕兩頁文字為移植時撰寫，並非 NES 原作台詞；原作的十二宮關卡、Boss、完整對話／道具／音樂尚未移植。若要求「完全不新增、不修改原作玩法與劇情」，需依反組譯結果逐段重寫，本分支會持續往此目標收斂，現階段請勿視為 1:1 完成品。
+
 ## 專案結構
 
 ```
+tools/disasm_mmc1.py    MMC1 分組感知 6502 遞迴下降反組譯器
+docs/reverse/           反組譯清單與 PRG bank 對照表
 src_gb/main.c           GBDK C 主程式：狀態機、戰鬥、精靈、HUD、音效
 src/gen/                由 tools/gen_assets.py 產生的圖塊、tilemap、banked 載入函式
 tools/gen_assets.py     NES 畫面 / 精靈 → Game Boy 素材管線
