@@ -244,6 +244,143 @@
                 font-size: 0.9rem;
             }
         }
+
+        /* 虛擬鍵盤樣式 */
+        .virtual-keyboard {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0,0,0,0.7);
+            border-radius: 12px;
+            border: 2px solid #333;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .virtual-keyboard {
+                display: block;
+            }
+        }
+
+        .vk-section {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .vk-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .vk-dpad {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .vk-middle {
+            display: flex;
+            gap: 10px;
+        }
+
+        .vk-buttons {
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .vk-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 56px;
+            min-height: 56px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #2a2a3e, #1a1a3e);
+            border: 2px solid #444;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: all 0.1s;
+            box-shadow: 
+                0 4px 8px rgba(0,0,0,0.5),
+                inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+
+        .vk-btn:active,
+        .vk-btn.pressed {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            color: #1a1a2e;
+            border-color: #ffd700;
+            transform: scale(0.95);
+            box-shadow: 
+                0 2px 4px rgba(0,0,0,0.5),
+                inset 0 1px 0 rgba(255,255,255,0.2);
+        }
+
+        .vk-btn svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .vk-up { border-radius: 12px 12px 4px 4px; }
+        .vk-down { border-radius: 4px 4px 12px 12px; }
+        .vk-left { border-radius: 12px 4px 4px 12px; }
+        .vk-right { border-radius: 4px 12px 12px 4px; }
+        .vk-middle .vk-btn { border-radius: 8px; }
+
+        .vk-a {
+            background: linear-gradient(135deg, #00aa00, #006600);
+            border-color: #00aa00;
+            flex: 1;
+            max-width: 80px;
+        }
+        .vk-a:active,
+        .vk-a.pressed {
+            background: linear-gradient(135deg, #00ff00, #00aa00);
+        }
+
+        .vk-b {
+            background: linear-gradient(135deg, #aa0000, #660000);
+            border-color: #aa0000;
+            flex: 1;
+            max-width: 80px;
+        }
+        .vk-b:active,
+        .vk-b.pressed {
+            background: linear-gradient(135deg, #ff0000, #aa0000);
+        }
+
+        .vk-start,
+        .vk-select {
+            background: linear-gradient(135deg, #666, #444);
+            border-color: #888;
+            flex: 1;
+            max-width: 100px;
+        }
+        .vk-start:active,
+        .vk-start.pressed,
+        .vk-select:active,
+        .vk-select.pressed {
+            background: linear-gradient(135deg, #999, #777);
+        }
+
+        @media (max-width: 480px) {
+            .vk-btn {
+                min-width: 52px;
+                min-height: 52px;
+                font-size: 12px;
+            }
+            .virtual-keyboard {
+                padding: 10px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -281,6 +418,40 @@
             <button class="btn btn-secondary" id="btn-pause" disabled>暫停</button>
             <button class="btn btn-secondary" id="btn-reset" disabled>重置</button>
             <button class="btn btn-secondary" id="btn-fullscreen">全螢幕</button>
+        </div>
+
+        <!-- 虛擬鍵盤 (觸控操作) -->
+        <div class="virtual-keyboard" id="virtual-keyboard">
+            <div class="vk-section vk-dpad">
+                <button class="vk-btn vk-up" data-key="up" aria-label="上">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>
+                </button>
+                <div class="vk-middle">
+                    <button class="vk-btn vk-left" data-key="left" aria-label="左">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                    </button>
+                    <button class="vk-btn vk-down" data-key="down" aria-label="下">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 7.84L12 12.42l4.59-4.58L18 9.25l-6 6-6-6z"/></svg>
+                    </button>
+                    <button class="vk-btn vk-right" data-key="right" aria-label="右">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="vk-section vk-buttons">
+                <button class="vk-btn vk-select" data-key="select" aria-label="Select">
+                    SELECT
+                </button>
+                <button class="vk-btn vk-start" data-key="start" aria-label="Start">
+                    START
+                </button>
+                <button class="vk-btn vk-a" data-key="a" aria-label="A 鍵">
+                    A
+                </button>
+                <button class="vk-btn vk-b" data-key="b" aria-label="B 鍵">
+                    B
+                </button>
+            </div>
         </div>
 
         <div class="keyboard-hint">
@@ -483,6 +654,73 @@
         btnPause.addEventListener('click', pauseGame);
         btnReset.addEventListener('click', resetGame);
         btnFullscreen.addEventListener('click', toggleFullscreen);
+
+        // 虛擬鍵盤觸控處理
+        function setupVirtualKeyboard() {
+            const vkButtons = document.querySelectorAll('.vk-btn[data-key]');
+            const activeKeys = new Set();
+
+            function pressKey(key) {
+                if (gb && !activeKeys.has(key)) {
+                    activeKeys.add(key);
+                    gb.keyDown(key);
+                    document.querySelector(`.vk-btn[data-key="${key}"]`)?.classList.add('pressed');
+                }
+            }
+
+            function releaseKey(key) {
+                if (gb && activeKeys.has(key)) {
+                    activeKeys.delete(key);
+                    gb.keyUp(key);
+                    document.querySelector(`.vk-btn[data-key="${key}"]`)?.classList.remove('pressed');
+                }
+            }
+
+            // Touch events
+            vkButtons.forEach(btn => {
+                const key = btn.dataset.key;
+                
+                btn.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    pressKey(key);
+                }, { passive: false });
+
+                btn.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    releaseKey(key);
+                }, { passive: false });
+
+                btn.addEventListener('touchcancel', (e) => {
+                    e.preventDefault();
+                    releaseKey(key);
+                }, { passive: false });
+
+                // Mouse events for desktop testing
+                btn.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    pressKey(key);
+                });
+
+                btn.addEventListener('mouseup', (e) => {
+                    e.preventDefault();
+                    releaseKey(key);
+                });
+
+                btn.addEventListener('mouseleave', (e) => {
+                    if (e.buttons === 0) {
+                        releaseKey(key);
+                    }
+                });
+            });
+
+            // Release all keys on window blur
+            window.addEventListener('blur', () => {
+                activeKeys.forEach(key => releaseKey(key));
+            });
+        }
+
+        // 初始化虛擬鍵盤
+        setupVirtualKeyboard();
 
         // 啟動
         loadROM();
