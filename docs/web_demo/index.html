@@ -1103,7 +1103,7 @@
     <script>
         // ===== 初始化遊戲 =====
         // 等待 DOM 完全載入
-        document.addEventListener('DOMContentLoaded', async () => {
+        async function initGame() {
             const canvas = document.getElementById('lcd');
             const loadingOverlay = document.getElementById('loading-overlay');
             const btnStart = document.getElementById('btn-start');
@@ -1329,8 +1329,12 @@
         // 初始化虛擬鍵盤
         setupVirtualKeyboard();
 
-        // 啟動
-        loadROM();
+        // 如果 DOMContentLoaded 已經觸發，直接執行；否則等待事件
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initGame);
+        } else {
+            initGame();
+        }
     </script>
 </body>
 </html>
