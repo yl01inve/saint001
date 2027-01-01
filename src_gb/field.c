@@ -7,13 +7,11 @@
 #include <gb/gb.h>
 #include <stdint.h>
 #include "../src/gen/assets.h"
+#include "common.h"
+#include "stage_data.h"
 
-/* global state from main.c */
-extern uint8_t state;
-extern uint8_t char_sel;
-extern uint8_t joy, prev_joy, pressed;
-extern uint16_t frame;
-extern uint16_t rng;
+/* forward declare sfx (defined in main.c) */
+extern void sfx(uint8_t pitch, uint8_t decay);
 
 /* ------------------------------------------------------------------ */
 /* field state                                                          */
@@ -22,22 +20,6 @@ extern uint16_t rng;
 #define PLAYER_W      16
 #define PLAYER_H      32
 #define MAX_ENEMIES   3
-
-typedef struct {
-    uint8_t active;
-    uint8_t type;       /* 0=grunt, 1=gold saint boss */
-    uint8_t x;          /* screen X (0..159) */
-    uint8_t hp;
-    uint16_t y16;       /* height above ground in half-pixels */
-    int8_t vy;
-    uint8_t atk_cd;
-    uint8_t atk_wind;
-    uint8_t hitstun;
-    uint8_t flash;
-    uint8_t facing_left;
-} Enemy;
-
-static Enemy enemies[MAX_ENEMIES];
 
 static uint8_t px;              /* player screen X (0..159) */
 static uint8_t pface;           /* 0=right, 1=left */
@@ -49,23 +31,10 @@ static int8_t pvy;              /* vertical velocity (half-pixels/frame) */
 static uint8_t life, cosmo;
 static uint8_t star_timer, star_x, star_y;
 static uint8_t scroll_x;        /* background scroll offset in pixels (0..255) */
-static uint8_t map_segment;     /* which map segment we're in (0..N) */
-static uint8_t temple_id;       /* 0=Aries, 1=Taurus, ... 11=Pisces */
-
-/* background tilemap is 32x32 tiles (256x256), we scroll a 20x18 window */
-static const uint8_t *field_bg_tiles;
-static const uint8_t *field_bg_map;
-static uint8_t field_bg_tile_count;
-static uint8_t field_sprite_base;
 
 /* ------------------------------------------------------------------ */
 /* helpers                                                              */
 /* ------------------------------------------------------------------ */
-static void sfx(uint8_t pitch, uint8_t decay) {
-    NR52_REG = 0x80; NR51_REG = 0x11; NR50_REG = 0x77;
-    NR10_REG = 0x00; NR11_REG = 0x80; NR12_REG = decay;
-    NR13_REG = pitch; NR14_REG = 0x80;
-}
 
 static uint8_t player_base(void) {
     return (char_sel == 0) ? SPR_PLAYER0 :
@@ -339,22 +308,16 @@ void field_init(void) {
     life = 99; cosmo = 99; star_timer = 0;
     scroll_x = 0; map_segment = 0; temple_id = 0; /* Aries first */
 
-    /* spawn first wave of enemies (grunts) */
+    /* initialize enemy array */
     for (uint8_t i = 0; i < MAX_ENEMIES; i++) {
         enemies[i].active = 0;
     }
-    enemies[0].active = 1; enemies[0].type = 0; enemies[0].x = 120; enemies[0].hp = 30;
-    enemies[0].y16 = 0; enemies[0].vy = 0; enemies[0].atk_cd = 30;
-    enemies[0].atk_wind = 0; enemies[0].hitstun = 0; enemies[0].flash = 0; enemies[0].facing_left = 1;
-    enemies[1].active = 1; enemies[1].type = 0; enemies[1].x = 140; enemies[1].hp = 30;
-    enemies[1].y16 = 0; enemies[1].vy = 0; enemies[1].atk_cd = 70;
-    enemies[1].atk_wind = 0; enemies[1].hitstun = 0; enemies[1].flash = 0; enemies[1].facing_left = 1;
+
+    /* load temple data (CHR banks, encounter wave) */
+    load_temple(temple_id);
 
     /* load field background + sprites from stage bank */
     stage_load_assets(char_sel);
-    /* The stage_load_assets loads the character's base background map.
-       For the field, we'd ideally load a wider horizontal map from CHR bank.
-       For now, reuse the stage BG and scroll it. */
 
     hud_update();
     for (uint8_t i = 0; i < 40; i++) move_sprite(i, 0, 0);
@@ -390,6 +353,17 @@ void field_frame(void) {
 
     player_update();
     for (uint8_t i = 0; i < MAX_ENEMIES; i++) enemy_update(i);
+
+    /* check if all enemies defeated -> advance temple */
+    uint8_t any_active = 0;
+    for (uint8_t i = 0; i < MAX_ENEMIES; i++) {
+        if (enemies[i].active) { any_active = 1; break; }
+    }
+    if (!any_active && temple_id < 11) {
+        temple_id++;
+        load_temple(temple_id);
+        px = 16; /* reset player position */
+    }
 
     /* simple camera follow: keep player centered-ish */
     if (px > 88) scroll_bg(2);

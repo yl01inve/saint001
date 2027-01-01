@@ -9,6 +9,7 @@ BUILD_DIR := build_gb
 ROM       := $(BUILD_DIR)/saint001.gb
 SOURCES   := src_gb/main.c \
              src_gb/field.c \
+             src_gb/stage_data.c \
              src/gen/common_data.c \
              src/gen/screens_bank1.c \
              src/gen/screens_bank2.c \
