@@ -1,265 +1,76 @@
-# Saint Seiya (聖鬥士星矢) - Game Boy (DMG-01) Port
+# 聖鬥士星矢 黃金傳說完結篇 — Game Boy (DMG-01) Port
 
-Faithful port of the NES game "Saint Seiya" (聖鬥士星矢) to the original Game Boy (DMG-01).
+From Software (NES) **聖闘士星矢 黄金伝説完結編**（1988, Bandai, Mapper 1 / MMC1, 128KB PRG + 128KB CHR）的 Game Boy (DMG-01) 移植工程，含繁體中文化與可線上遊玩的網頁 Demo。
 
-## 🎮 線上 Demo
+**👉 [線上 Demo](https://yl01inve.github.io/saint001/web_demo/)**（binjgb 模擬器，頁面顯示版本號 `VER 20250101-4`）
 
-**👉 [點此遊玩線上 Demo](https://yl01inve.github.io/saint001/web_demo/)**
+## 目前實作範圍（老實說）
 
-![Demo Preview](docs/web_demo/preview.png)
+本專案以**原始 NES ROM 的真實畫面與素材**製作，不是手寫模擬器，也不是替代小遊戲：
 
-## 專案概覽
+- 標題星空 × 星座畫面（取自 NES 標題畫面）
+- 標題 LOGO 畫面（NES 標題 LOGO + 繁體中文副標、`遊戲開始` / `遊戲繼續` 選單；「遊戲繼續」會顯示尚無存檔）
+- 序幕劇情頁 ×2（繁體中文）
+- 聖域十二宮地圖畫面（取自 NES 地圖畫面）
+- 隊伍選擇畫面：星矢、紫龍、冰河、阿瞬四張 NES 頭像，方向鍵移動、A/START 確定
+- 角色能力資料畫面：宇宙 / 生命 / 第七感，四人數值 099 / 099 / 0000
+- 第一場固定畫面戰鬥（白羊宮）：
+  - 戰鬥背景與角色、敵人圖像取自 NES 戰鬥畫面
+  - 一次兩名敵人、敵人接近／跳躍／攻擊 AI、擊退、受擊無敵時間、命中火花
+  - 玩家可左右移動、跳躍（A）、攻擊（B）；宇宙值隨攻擊消耗、生命值隨受擊下降
+  - 底部 HUD：角色名稱框、COSMO / LIFE 三位數數值即時更新
+  - 暫停畫面（START 暫停／繼續，SELECT 回標題）
+  - 勝利畫面（戰鬥勝利／通過白羊宮）與戰鬥不能（Game Over）畫面、重新挑戰
+  - 簡單方波音效（攻擊、命中、跳躍、選單）
+- 全畫面繁體中文字型以文泉驛正黑（WenQuanYi Zen Hei）點陣化烘焙進 ROM
 
-- **Source**: NES ROM (Mapper 1/MMC1, 128KB PRG + 128KB CHR)
-- **Target**: Game Boy DMG-01 (4.19 MHz Sharp LR35902, 160x144, 4-shade grayscale)
-- **Approach**: Complete reverse engineering → restructure → Chinese localization → Game Boy port
-- **Constraint**: No gameplay modifications - faithful 1:1 port
+### 尚未移植的部分
 
-## Features
+完整的 1988 年 RPG 包含十二宮各宮關卡、Boss、剧情對話、選單道具、音樂等，份量遠超本次範圍。目前是**開場流程 + 第一場戰鬥的縱向切片**，後續宮殿與完整劇情尚未實作，並非整個遊戲的 1:1 完成品。
 
-- ✅ Complete NES ROM reverse engineering (disassembly, graphics extraction)
-- ✅ Game Boy project structure with RGBDS
-- ✅ Hardware abstraction layer (DMG-01 registers, memory map)
-- ✅ Game state management (Title, Gameplay, Pause, Game Over)
-- ✅ Joypad input handling
-- ✅ Audio system (4-channel APU music/SFX)
-- ✅ Graphics conversion (NES 2bpp → GB 2bpp)
-- ✅ Chinese localization (Traditional Chinese text)
-- ✅ Title screen with "聖鬥士星矢" logo
-- ✅ Player character (Seiya/Pegasus Saint) with animations
-- ✅ Combat system (Meteor Fist, Ryuseiken)
-- ✅ HUD with HP/Cosmo bars
-- ✅ **Web Demo** - Playable in browser via GitHub Pages
+## 操作
 
-## 🎮 Demo 操作說明
+| Game Boy | 網頁鍵盤 | 功能 |
+|----------|----------|------|
+| 十字鍵 | 方向鍵 | 移動游標／戰鬥中移動 |
+| A | `X` | 跳躍／確定 |
+| B | `Z` | 攻擊 |
+| START | `Enter` | 確定／暫停（戰鬥中） |
+| SELECT | `Tab` 或 `Shift` | 暫停時返回標題 |
 
-| 按鍵 | 功能 |
-|------|------|
-| `↑ ↓ ← →` | 移動星矢 |
-| `Z` | A鍵 - 流星拳 (普通攻擊) |
-| `X` | B鍵 - 彗星拳 (必殺技) |
-| `Enter` | Start - 開始/暫停 |
-| `Shift` | Select |
+網頁 Demo 下方也有可點擊的虛擬按鍵（方向鍵、A、B、START、SELECT），另有 PAUSE / RESET 按鈕。
 
-**Demo 連結**: https://yl01inve.github.io/saint001/web_demo/
+## 建置
 
-## Building
-
-### Prerequisites
-
-- RGBDS (Rednex Game Boy Development System) v0.5+
-- Python 3 (for tools)
-- Make
-
-### Install RGBDS
+需求：GBDK-2020（`/opt/gbdk`，可覆寫 `GBDK_HOME`）。
 
 ```bash
-# Ubuntu/Debian
-sudo apt update && sudo apt install rgbds
-
-# macOS
-brew install rgbds
-
-# Arch Linux
-sudo pacman -S rgbds
-
-# Or build from source: https://github.com/gbdev/rgbds
-```
-
-### Build Commands
-
-```bash
-# Build release ROM
-make
-
-# Build debug ROM with symbols
-make debug
-
-# Clean build artifacts
+make            # 產生 build_gb/saint001.gb (128KB, MBC5)
+make demo       # 並複製到 docs/web_demo/saint001.gb
 make clean
-
-# Build and run in emulator
-make run
-
-# Show ROM info
-make info
-
-# Install RGBDS if missing
-make install-rgbds
 ```
 
-## Project Structure
+ROM 為 MBC5、8 個 16KB bank：bank 0 主程式（狀態機＋戰鬥引擎）、bank 1 標題/無存檔、bank 2 劇情/地圖、bank 3/6 選角畫面、bank 4 狀態/暫停/勝負畫面、bank 5 戰鬥背景與角色圖塊。
+
+### 素材產生
+
+`tools/gen_assets.py` 由 NES 擷取畫面（專案根目錄的 `nes-title.png`、`nes-s1.png`、`st-map.png`、`one-c0-party-sel.png`、`stage-bg-clean2.png` 等）產生 160x144 四色畫面、去重 2bpp 圖塊、20x18 tilemap 與 C 陣列，輸出到 `src/gen/`，並在 `assets/preview/` 產生預覽 PNG。`make assets` 可重新產生（需 Pillow、numpy、文泉驛字型，以及 `/tmp/sprites/` 的 NES 精靈擷取資料；已產生的 `src/gen/` 已隨專案提交，直接 `make` 不需重跑）。
+
+## 專案結構
 
 ```
-saint001_gb/
-├── Makefile                 # Build system
-├── README.md               # This file
-├── src/
-│   ├── main.asm            # Main program (single-file, includes all modules)
-│   ├── include/
-│   │   └── hardware.inc    # DMG-01 hardware definitions
-├── docs/
-│   └── web_demo/           # GitHub Pages deployment
-│       ├── index.html      # Demo webpage
-│   │   ├── gameboy.js      # Browser-compatible Gameboy emulator
-│   │   └── saint001.gb     # Compiled ROM (32KB)
-├── tools/
-│   ├── disasm_nes.py       # NES 6502 disassembler
-│   ├── extract_chr.py      # NES CHR graphics extractor
-│   └── convert_graphics.py # NES→GB graphics converter
-├── obj/                    # Build objects (generated)
-└── bin/                    # Output ROM (generated)
+src_gb/main.c           GBDK C 主程式：狀態機、戰鬥、精靈、HUD、音效
+src/gen/                由 tools/gen_assets.py 產生的圖塊、tilemap、banked 載入函式
+tools/gen_assets.py     NES 畫面 / 精靈 → Game Boy 素材管線
+tools/flow_test.js      Playwright 全流程驗證腳本（本機）
+tools/battle_test.js    Playwright 戰鬥/勝負驗證腳本（本機）
+assets/preview/         160x144 畫面預覽（2x）
+docs/web_demo/          GitHub Pages 網頁 Demo（binjgb.js / binjgb.wasm / index.html / saint001.gb）
+src/, Makefile.legacy?  舊的 RGBDS 骨架（未使用，僅保留參考）
 ```
 
-## 🔗 相關連結
+## 素材與參考
 
-- **GitHub Repo**: https://github.com/yl01inve/saint001
-- **線上 Demo**: https://yl01inve.github.io/saint001/web_demo/
-- **原始碼分支**: `saint001` (開發版) / `Gameboy` (預設分支)
-
-## NES ROM Analysis
-
-The original NES ROM uses:
-- **Mapper**: MMC1 (Mapper 1)
-- **PRG ROM**: 128KB (8 banks × 16KB)
-- **CHR ROM**: 128KB (16 banks × 8KB = 8192 tiles)
-- **Mirroring**: Horizontal
-- **Reset Vector**: $C100 (Bank 7)
-- **NMI Vector**: $C003
-- **IRQ Vector**: $C000 (Jump table)
-
-Key code locations (Bank 7, $C000-$FFFF):
-- Reset initialization: $C100
-- Main game loop: $C200+
-- NMI handler: $C003 (RTI - minimal)
-- IRQ jump table: $C000-$C00F
-
-## Game Boy Port Design
-
-### Memory Map (DMG-01)
-```
-$0000-$3FFF : ROM Bank 0 (16KB) - Fixed
-$4000-$7FFF : ROM Bank 1-N (16KB) - Switchable (MBC1)
-$8000-$9FFF : VRAM (8KB)
-$A000-$BFFF : SRAM (8KB) - Not used (ROM_ONLY)
-$C000-$CFFF : WRAM Bank 0 (4KB)
-$D000-$DFFF : WRAM Bank 1 (4KB) - DMG only has 1 bank
-$E000-$FDFF : Echo RAM
-$FE00-$FE9F : OAM (160 bytes)
-$FF00-$FF7F : I/O Registers
-$FF80-$FFFE : HRAM (127 bytes)
-$FFFF       : IE Register
-```
-
-### VRAM Layout
-- `$8000-$8FFF`: Tile Data (128 tiles, 2bpp)
-- `$9000-$97FF`: Tile Data (128 tiles, 2bpp) - shared with above in 8000 mode
-- `$9800-$9BFF`: Background Tile Map 0 (32x32)
-- `$9C00-$9FFF`: Background Tile Map 1 (32x32)
-
-### Palette (DMG - 4 Shades)
-- 0: White (255,255,255)
-- 1: Light Gray (170,170,170)
-- 2: Dark Gray (85,85,85)
-- 3: Black (0,0,0)
-
-### Controls
-- **D-Pad**: Move Seiya
-- **A Button**: Light Attack (Pegasus Meteor Fist)
-- **B Button**: Special Attack (Pegasus Ryuseiken - costs Cosmo)
-- **START**: Pause / Start Game
-- **SELECT**: (Unused)
-
-### Gameplay Systems
-
-#### Player (Seiya - Pegasus Bronze Saint)
-- **HP**: 100 max
-- **Cosmo**: 50 max (used for special attacks)
-- **Attacks**:
-  - Meteor Fist (A): Rapid punches, costs 5 Cosmo
-  - Ryuseiken (B): Powerful cosmo blast, costs 30 Cosmo, grants invincibility
-
-#### Enemies
-- Bronze Saints, Silver Saints, Gold Saints
-- AI patterns based on original NES behavior
-
-#### Progression
-1. Title Screen
-2. Sanctuary Entrance (Level 1)
-3. Bronze Saint Battles (Level 2)
-3. 12 Gold Saint Houses (Level 3)
-4. Final Battle vs Pope/Saga
-5. Victory / Game Over
-
-## Chinese Localization
-
-All text rendered in Traditional Chinese:
-- Title: 聖鬥士星矢
-- Characters: 星矢 (Seiya), 紫龍 (Shiryu), 冰河 (Hyoga), 瞬 (Shun), 一輝 (Ikki)
-- Saints: 青銅聖鬥士 (Bronze), 白銀聖鬥士 (Silver), 黃金聖鬥士 (Gold)
-- Techniques: 流星拳, 彗星拳, 龍飛鳳舞, 鑽石塵, 暴風雪, 鳳凰幻魔拳
-
-## Development Notes
-
-### NES → GB Porting Challenges
-
-1. **CPU**: 6502 (NES) → Sharp LR35902 (GB) - Different instruction sets
-2. **PPU**: NES PPU (scanline-based) → GB PPU (tile-based, different timing)
-3. **APU**: NES 5-channel → GB 4-channel (no DMC, different duty cycles)
-4. **Resolution**: 256x240 (NES) → 160x144 (GB) - Content scaling needed
-5. **Colors**: 54 colors (NES) → 4 grays (DMG) - Palette mapping
-6. **Sprites**: 64 sprites (NES, 8x8/8x16) → 40 sprites (GB, 8x8/8x16)
-7. **Memory**: 2KB WRAM (NES) → 8KB WRAM (GB)
-
-### Porting Strategy
-
-1. **Logic**: Re-implement game logic in GBZ80 assembly (not transpile)
-2. **Graphics**: Convert NES CHR tiles → GB 2bpp, redesign for 160x144
-3. **Audio**: Recompose music for GB APU (4 channels)
-4. **Levels**: Adapt level layouts for smaller screen
-5. **Text**: Implement Chinese font rendering system
-
-## Tools
-
-### Disassembler
-```bash
-python3 tools/disasm_nes.py prg.bin
-```
-
-### Graphics Extraction
-```bash
-# Extract all tiles
-python3 tools/extract_chr.py chr.bin output_dir
-
-# Create tileset atlas
-python3 tools/extract_chr.py chr.bin --tileset atlas.png
-```
-
-### Graphics Conversion
-```bash
-# Convert all graphics
-python3 tools/convert_graphics.py chr.bin output_dir --all
-
-# Extract specific ranges
-python3 tools/convert_graphics.py chr.bin output_dir --sprites 0 128 --bg 128 128
-```
-
-## Legal
-
-This is a reverse engineering project for educational purposes. The original game is copyright Bandai/Namco. This port does not include any original copyrighted assets - all graphics and code are recreated from analysis.
-
-## Credits
-
-- Original Game: Bandai (1988), "Saint Seiya: Ougon Densetsu"
-- Reverse Engineering & Port: [Your Name]
-- Tools: RGBDS, Python
-- Reference: GBDev Pan Docs, NESDev Wiki
-
-## License
-
-Educational/Research use only. Not for commercial distribution.
-
----
-
-**Branch**: `saint001` (Game Boy port branch)
-**Demo**: Built ROM demonstrates title screen, basic movement, and combat
+- 原始 NES ROM：`聖鬥士星矢.nes`（使用者提供，SHA1 `f871d9b3dafddcdad5f2acd71044292e5169064e`，Mapper 1）
+- 網頁模擬器：[binjgb](https://github.com/binji/binjgb)（`docs/web_demo/binjgb.js`、`binjgb.wasm`）
+- 原作品版權屬車田正美／集英社、東映動畫、Bandai 所有；本專案僅為技術移植與中文化示範。

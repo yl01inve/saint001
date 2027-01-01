@@ -1,0 +1,75 @@
+{
+ "screens": {
+  "title_stars": {
+   "bank": 1,
+   "ntiles": 96
+  },
+  "title_menu": {
+   "bank": 1,
+   "ntiles": 208
+  },
+  "nosave": {
+   "bank": 1,
+   "ntiles": 69
+  },
+  "story1": {
+   "bank": 2,
+   "ntiles": 205
+  },
+  "story2": {
+   "bank": 2,
+   "ntiles": 173
+  },
+  "map": {
+   "bank": 2,
+   "ntiles": 233
+  },
+  "party0": {
+   "bank": 3,
+   "ntiles": 223
+  },
+  "party1": {
+   "bank": 3,
+   "ntiles": 223
+  },
+  "party2": {
+   "bank": 6,
+   "ntiles": 229
+  },
+  "party3": {
+   "bank": 6,
+   "ntiles": 229
+  },
+  "status": {
+   "bank": 4,
+   "ntiles": 166
+  },
+  "clear": {
+   "bank": 4,
+   "ntiles": 201
+  },
+  "gameover": {
+   "bank": 4,
+   "ntiles": 139
+  },
+  "pause": {
+   "bank": 4,
+   "ntiles": 79
+  }
+ },
+ "digit_base": 77,
+ "digit_ids": [
+  77,
+  78,
+  79,
+  80,
+  81,
+  82,
+  83,
+  84,
+  85,
+  86
+ ],
+ "sprite_base": 87,
+ "total": 142
+}
