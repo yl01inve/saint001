@@ -1,0 +1,44 @@
+# Build artifacts
+build_gb/
+*.o
+*.ihx
+*.map
+*.sym
+test.gb
+
+# Local tooling / screenshots from verification runs
+node_modules/
+__pycache__/
+*.pyc
+*.bak
+*.bak2
+*.bak3
+
+# Ad-hoc debug captures (keep assets/preview/ and the NES reference captures)
+/an-*.png
+/ch-*.png
+/diag-*.png
+/ex-*.png
+/fix-*.png
+/gh-*.png
+/live*.png
+/nes-s*.png
+/nes-shot-*.png
+/one-*.png
+/play-*.png
+/st-*.png
+/stage-*.png
+/test-rom-full.png
+/tr-*.png
+/travel-sheet.png
+/vbtn-*.png
+/verify-*.png
+/zh-*.png
+/dump-gameplay.png
+/oldgb.png
+/browser-verify-*.png
+/demo-official-*.png
+/binjgb-*.png
+/chars-sheet.png
+/char??-sheet.png
+/screenshot-*.png
