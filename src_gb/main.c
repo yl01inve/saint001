@@ -9,28 +9,31 @@
 #include <stdint.h>
 #include "../src/gen/assets.h"
 
+/* field engine prototypes */
+void field_init(void);
+void field_frame(void);
+
 /* ------------------------------------------------------------------ */
 /* states                                                              */
 /* ------------------------------------------------------------------ */
-#define ST_STARS     0
-#define ST_TITLE     1
-#define ST_NOSAVE    2
-#define ST_GAMESTART 3   /* NES "GAME START !!" sanctuary banner */
-#define ST_PARTY     6
-#define ST_STATUS   7
-#define ST_BATTLE   8
-#define ST_PAUSE    9
-#define ST_CLEAR    10
-#define ST_GAMEOVER 11
+#define ST_STARS      0
+#define ST_TITLE      1
+#define ST_NOSAVE     2
+#define ST_GAMESTART  3   /* NES "GAME START !!" sanctuary banner */
+#define ST_PARTY      6
+#define ST_STATUS     7
+#define ST_FIELD      8   /* horizontal scrolling field/temple travel */
+#define ST_PAUSE      9
+#define ST_GAMEOVER   10
 
-static uint8_t state = ST_STARS;
+uint8_t state = ST_STARS;
 static uint8_t menu_sel = 0;
 static uint8_t party_sel = 0;
-static uint8_t char_sel = 0;
+uint8_t char_sel = 0;
 
-static uint8_t joy, prev_joy, pressed;
-static uint16_t frame = 0;
-static uint16_t rng = 0x4A3B;
+uint8_t joy, prev_joy, pressed;
+uint16_t frame = 0;
+uint16_t rng = 0x4A3B;
 
 /* ------------------------------------------------------------------ */
 /* sound helpers                                                       */
@@ -419,57 +422,6 @@ static void battle_init(void) {
     battle_draw();
 }
 
-static void resume_battle(void) {
-    state = ST_BATTLE;
-    stage_load_assets(char_sel);
-    last_cosmo = 255;
-    last_life = 255;
-    hud_update();
-    battle_draw();
-}
-
-static void state_enter(uint8_t st);
-
-static void battle_frame(void) {
-    frame++;
-
-    if (pressed & J_START) {
-        state_enter(ST_PAUSE);
-        return;
-    }
-
-    if (pdead) {
-        if (dead_timer) dead_timer--;
-        if (dead_timer == 0) {
-            state_enter(ST_GAMEOVER);
-            return;
-        }
-        if (star_timer) star_timer--;
-        hud_update();
-        battle_draw();
-        return;
-    }
-
-    if (star_timer) star_timer--;
-    rng = (uint16_t)((rng << 1) ^ 0x1021);
-    if (rng == 0) rng = 0x4A3B;
-
-    player_update();
-    enemy_update(0);
-    enemy_update(1);
-
-    if (win_timer) {
-        win_timer--;
-        if (win_timer == 0) {
-            state_enter(ST_CLEAR);
-            return;
-        }
-    }
-
-    hud_update();
-    battle_draw();
-}
-
 /* ------------------------------------------------------------------ */
 /* state transitions                                                   */
 /* ------------------------------------------------------------------ */
@@ -497,14 +449,11 @@ static void state_enter(uint8_t st) {
         case ST_STATUS:
             load_status();
             break;
-        case ST_BATTLE:
-            battle_init();
+        case ST_FIELD:
+            field_init();
             break;
         case ST_PAUSE:
             load_pause();
-            break;
-        case ST_CLEAR:
-            load_clear();
             break;
         case ST_GAMEOVER:
             load_gameover();
@@ -586,16 +535,33 @@ void main(void) {
                 }
                 break;
 
-            /* NES: START on the character status screen enters the field stage.
-               The field/action engine is not ported yet, so there is deliberately
-               NO invented battle or screen here.  Do NOT add placeholder gameplay. */
+            /* NES: START on the character status screen enters the field stage. */
             case ST_STATUS:
+                if (pressed & J_START) {
+                    state_enter(ST_FIELD);
+                }
                 break;
 
-            case ST_BATTLE:
+            case ST_FIELD:
+                field_frame();
+                if (pressed & J_START) {
+                    state_enter(ST_PAUSE);
+                }
+                break;
+
             case ST_PAUSE:
-            case ST_CLEAR:
+                if (pressed & J_START) {
+                    /* resume field */
+                    /* field doesn't need special resume, just keep going */
+                } else if (pressed & J_SELECT) {
+                    state_enter(ST_STARS);  /* return to title */
+                }
+                break;
+
             case ST_GAMEOVER:
+                if (pressed & (J_START | J_A)) {
+                    state_enter(ST_FIELD);  /* retry from field start */
+                }
                 break;
         }
 
