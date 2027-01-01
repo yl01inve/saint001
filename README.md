@@ -2,7 +2,7 @@
 
 From Software (NES) **聖闘士星矢 黄金伝説完結編**（1988, Bandai, Mapper 1 / MMC1, 128KB PRG + 128KB CHR）的 Game Boy (DMG-01) 移植工程，含繁體中文化與可線上遊玩的網頁 Demo。
 
-**👉 [線上 Demo](https://yl01inve.github.io/saint001/web_demo/)**（binjgb 開源模擬器，頁面顯示版本號 `VER 20270101-P1s`）
+**👉 [線上 Demo](https://yl01inve.github.io/saint001/web_demo/)**（binjgb 開源模擬器，頁面顯示版本號 `VER 20270101-P1f`）
 
 ## 目前實作範圍（老實說）
 
@@ -14,7 +14,7 @@ From Software (NES) **聖闘士星矢 黄金伝説完結編**（1988, Bandai, Ma
 Phase 1 已移除原先自創的「序幕劇情 ×2」與「聖域地圖」，改為與原作一致：
 
 - 標題星空 × 星座畫面（取自 NES 標題畫面）
-- 標題 LOGO 畫面（NES 標題 LOGO + 繁體中文副標、`遊戲開始` / `遊戲繼續` 選單；「遊戲繼續」會顯示尚無存檔）
+- 標題 LOGO 畫面（NES 標題 LOGO + 繁體中文副標、`遊戲開始` / `遊戲繼續` 選單；原作 CONTINUE 為密碼輸入畫面，尚未移植前不顯示任何自創替代畫面）
 - `GAME START !!` 聖域畫面（`nes-gamestart.png` 轉 4 色，本地化為「遊戲開始！！」；按 START 前進，與原作相同）
 - 四人選角畫面：星矢、紫龍、冰河、阿瞬四張 NES 頭像；**方向鍵移動、START 確定**（與原作一致）
 - 角色能力資料畫面：`CHARACTER POWER LEVEL DATA` →「角色能力資料」，`SEVENSENSES 0000` →「第七感 0000」，四人宇宙／生命 099

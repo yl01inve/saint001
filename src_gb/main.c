@@ -484,9 +484,6 @@ static void state_enter(uint8_t st) {
             load_title_menu();
             place_cursor_title();
             break;
-        case ST_NOSAVE:
-            load_nosave();
-            break;
         case ST_GAMESTART:
             load_gamestart();
             break;
@@ -549,22 +546,15 @@ void main(void) {
                 if (pressed & (J_UP | J_DOWN)) {
                     menu_sel ^= 1;
                     place_cursor_title();
-                    sfx(0x44, 0xF0);
                 }
                 if (pressed & (J_START | J_A)) {
-                    if (menu_sel == 0) {
-                        state_enter(ST_GAMESTART);
-                    } else {
-                        state_enter(ST_NOSAVE);
-                    }
+                    /* NES CONTINUE opens the password-entry screen, which is not
+                       ported yet; do NOT substitute an invented "no save" screen. */
+                    if (menu_sel == 0) state_enter(ST_GAMESTART);
                 }
                 break;
 
             case ST_NOSAVE:
-                if (pressed & (J_START | J_A | J_B)) {
-                    menu_sel = 1;
-                    state_enter(ST_TITLE);
-                }
                 break;
 
             /* NES: "GAME START !!" banner advances on START (not A). */

@@ -785,7 +785,6 @@ def export_all():
     screens = [
         ('title_stars', build_title_stars(), 1),
         ('title_menu', build_title_menu(), 1),
-        ('nosave', build_nosave(), 1),
         ('gamestart', build_gamestart(), 2),
         ('party0', build_party(0), 3),
         ('party1', build_party(1), 3),

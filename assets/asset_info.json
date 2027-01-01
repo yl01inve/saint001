@@ -8,10 +8,6 @@
    "bank": 1,
    "ntiles": 208
   },
-  "nosave": {
-   "bank": 1,
-   "ntiles": 69
-  },
   "gamestart": {
    "bank": 2,
    "ntiles": 216
