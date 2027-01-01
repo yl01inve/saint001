@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>聖鬥士星矢 - Game Boy DMG-01 Port</title>
+    <title>聖鬥士星矢 - Game Boy DMG-01 Port (binjgb)</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
@@ -390,7 +390,7 @@
         
         <div class="dmg-screen-area">
             <div class="dmg-screen-frame">
-                <canvas id="lcd" class="dmg-screen"></canvas>
+                <canvas id="lcd" class="dmg-screen" width="160" height="144"></canvas>
             </div>
             <div class="dmg-screen-label">DOT MATRIX WITH STEREO SOUND</div>
             <div class="dmg-nintendo-logo">NINTENDO</div>
@@ -440,196 +440,349 @@
     
     <div id="loading-overlay">
         <div class="spinner"></div>
-        <div>載入中...</div>
+        <div>載入 binjgb 模擬器...</div>
     </div>
     
-    <script src="./gameboy.js" defer></script>
-    <script defer>
-        // ===== 初始化遊戲 =====
-        async function initGame() {
-            const canvas = document.getElementById('lcd');
-            const loadingOverlay = document.getElementById('loading-overlay');
-            const btnStart = document.getElementById('btn-start');
-            const btnPause = document.getElementById('btn-pause');
-            const btnReset = document.getElementById('btn-reset');
-            const btnSelect = document.getElementById('btn-select');
-            const btnFullscreen = document.getElementById('btn-fullscreen');
-            const fpsCounter = document.getElementById('fps-counter');
-            const frameCounter = document.getElementById('frame-counter');
-            const gameStatus = document.getElementById('game-status');
-
-            if (!canvas || !loadingOverlay || !btnStart || !btnPause || !btnReset || !btnSelect || !btnFullscreen || !fpsCounter || !frameCounter || !gameStatus) {
-                console.error('DOM elements not found!');
-                return;
-            }
-
-            let gb = null;
-            let animationId = null;
-            let lastTime = 0;
-            let frameCount = 0;
-            let isRunning = false;
-
-            const SCALE = 3;
-            canvas.width = 160 * 3;
-            canvas.height = 144 * 3;
-            const ctx = canvas.getContext('2d');
-            ctx.imageSmoothingEnabled = false;
-
-            async function loadROM() {
-                try {
-                    gameStatus.textContent = '下載 ROM...';
-                    const response = await fetch('./saint001.gb');
-                    if (!response.ok) throw new Error('ROM 載入失敗: ' + response.status);
-                    const arrayBuffer = await response.arrayBuffer();
-                    const rom = new Uint8Array(arrayBuffer);
-                    
-                    gameStatus.textContent = '初始化模擬器...';
-                    
-                    if (typeof Gameboy === 'undefined') {
-                        throw new Error('Gameboy library not loaded');
-                    }
-                    
-                    gb = new Gameboy();
-                    window.gb = gb;
-                    
-                    // Set up frame callback for external monitoring
-                    gb.setFrameCallback((frameBuffer) => {
-                        window.frameBuffer = frameBuffer;
-                        window.frameCount = (window.frameCount || 0) + 1;
-                    });
-                    
-                    gb.loadROM(rom);
-                    gb.setCanvas(canvas);
-                    gb.start();
-                    
-                    loadingOverlay.classList.add('hidden');
-                    btnStart.disabled = false;
-                    btnReset.disabled = false;
-                    gameStatus.textContent = '執行中';
-                    isRunning = true;
-                    
-                } catch (error) {
-                    console.error('載入錯誤:', error);
-                    gameStatus.textContent = '錯誤: ' + error.message;
-                    loadingOverlay.innerHTML = `<p style="color: #ff4444;">載入失敗: ${error.message}</p>`;
-                }
-            }
-
-            function pauseGame() {
-                if (gb) {
-                    gb.stop();
-                    isRunning = false;
-                    gameStatus.textContent = '已暫停';
-                    btnStart.disabled = false;
-                    btnStart.textContent = '繼續';
-                    btnPause.disabled = true;
-                }
-            }
-
-            function resumeGame() {
-                if (gb) {
-                    gb.start();
-                    isRunning = true;
-                    gameStatus.textContent = '執行中';
-                    btnStart.disabled = true;
-                    btnStart.textContent = '開始遊戲';
-                    btnPause.disabled = false;
-                }
-            }
-
-            function resetGame() {
-                if (gb) {
-                    gb.stop();
-                    gb.reset();
-                    gb.loadROM(gb.rom);
-                    gb.start();
-                    frameCount = 0;
-                    frameCounter.textContent = 0;
-                    gameStatus.textContent = '已重置並執行中';
-                    isRunning = true;
-                    btnStart.disabled = true;
-                    btnStart.textContent = '開始遊戲';
-                    btnPause.disabled = false;
-                }
-            }
-
-            function toggleFullscreen() {
-                if (!document.fullscreenElement) canvas.parentElement.requestFullscreen().catch(err => console.warn('全螢幕失敗:', err));
-                else document.exitFullscreen();
-            }
-
-            const keyMap = {
-                'ArrowUp': 'up', 'ArrowDown': 'down', 'ArrowLeft': 'left', 'ArrowRight': 'right',
-                'KeyZ': 'a', 'KeyX': 'b', 'Enter': 'start', 'KeyP': 'pause',
-                'KeyR': 'reset', 'ShiftRight': 'select', 'ShiftLeft': 'select'
-            };
-
-            document.addEventListener('keydown', (e) => {
-                const action = keyMap[e.code];
-                if (action && gb) { e.preventDefault(); gb.keyDown(action); }
-            });
-
-            document.addEventListener('keyup', (e) => {
-                const action = keyMap[e.code];
-                if (action && gb) { gb.keyUp(action); }
-            });
-
-            // Virtual button handlers
-            document.querySelectorAll('[data-key]').forEach(btn => {
-                const key = btn.dataset.key;
-                const isDirectional = ['up','down','left','right'].includes(key);
-                const isAction = ['a','b','start','select'].includes(key);
-                const isSystem = ['pause','reset'].includes(key);
+    <!-- binjgb: WebAssembly Game Boy emulator -->
+    <script src="./binjgb.js"></script>
+    <script>
+        // ===== 初始化 binjgb 模擬器 =====
+        let emulator = null;
+        let binjgbModule = null;
+        let animationId = null;
+        let lastTime = 0;
+        let frameCount = 0;
+        let isRunning = false;
+        
+        const canvas = document.getElementById('lcd');
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const btnStart = document.getElementById('btn-start');
+        const btnPause = document.getElementById('btn-pause');
+        const btnReset = document.getElementById('btn-reset');
+        const btnSelect = document.getElementById('btn-select');
+        const btnFullscreen = document.getElementById('btn-fullscreen');
+        const fpsCounter = document.getElementById('fps-counter');
+        const frameCounter = document.getElementById('frame-counter');
+        const gameStatus = document.getElementById('game-status');
+        
+        // Canvas setup
+        canvas.width = 160;
+        canvas.height = 144;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        
+        // Key mapping
+        const keyMap = {
+            'ArrowUp': 'up', 'ArrowDown': 'down', 'ArrowLeft': 'left', 'ArrowRight': 'right',
+            'KeyZ': 'a', 'KeyX': 'b', 'Enter': 'start', 'KeyP': 'pause',
+            'KeyR': 'reset', 'ShiftRight': 'select', 'ShiftLeft': 'select'
+        };
+        
+        async function initEmulator() {
+            try {
+                gameStatus.textContent = '載入 binjgb...';
                 
-                if (isDirectional || isAction) {
-                    btn.addEventListener('mousedown', (e) => { e.preventDefault(); if (gb) gb.keyDown(key); });
-                    btn.addEventListener('mouseup', (e) => { e.preventDefault(); if (gb) gb.keyUp(key); });
-                    btn.addEventListener('mouseleave', (e) => { if (gb) gb.keyUp(key); });
-                    btn.addEventListener('touchstart', (e) => { e.preventDefault(); if (gb) gb.keyDown(key); });
-                    btn.addEventListener('touchend', (e) => { e.preventDefault(); if (gb) gb.keyUp(key); });
-                    btn.addEventListener('touchcancel', (e) => { e.preventDefault(); if (gb) gb.keyUp(key); });
-                } else if (isSystem) {
-                    btn.addEventListener('click', () => {
-                        if (key === 'pause') pauseGame();
-                        if (key === 'reset') resetGame();
-                    });
+                // Load binjgb module (WebAssembly)
+                binjgbModule = await Binjgb();
+                
+                gameStatus.textContent = '載入 ROM...';
+                
+                // Fetch ROM
+                const response = await fetch('./saint001.gb');
+                if (!response.ok) throw new Error('ROM 載入失敗: ' + response.status);
+                const arrayBuffer = await response.arrayBuffer();
+                const romBuffer = new Uint8Array(arrayBuffer);
+                
+                gameStatus.textContent = '啟動模擬器...';
+                
+                // Start emulator
+                startEmulator(romBuffer);
+                
+                loadingOverlay.classList.add('hidden');
+                btnStart.disabled = false;
+                btnReset.disabled = false;
+                gameStatus.textContent = '執行中';
+                isRunning = true;
+                
+            } catch (error) {
+                console.error('載入錯誤:', error);
+                gameStatus.textContent = '錯誤: ' + error.message;
+                loadingOverlay.innerHTML = `<p style="color: #ff4444;">載入失敗: ${error.message}</p>`;
+            }
+        }
+        
+        function startEmulator(romBuffer) {
+            // binjgb API
+            emulator = createEmulator(binjgbModule, romBuffer);
+            emulator.run();
+        }
+        
+        function createEmulator(module, romBuffer) {
+            // Align size up to 32k
+            const size = (romBuffer.byteLength + 0x7fff) & ~0x7fff;
+            const romDataPtr = module._malloc(size);
+            const romView = new Uint8Array(module.HEAP8.buffer, romDataPtr, size);
+            romView.fill(0);
+            romView.set(romBuffer);
+            
+            const CPU_TICKS_PER_SECOND = 4194304;
+            const AUDIO_FRAMES = 4096;
+            const AUDIO_CTX = new AudioContext();
+            
+            const e = module._emulator_new_simple(
+                romDataPtr, size, AUDIO_CTX.sampleRate, AUDIO_FRAMES, 2
+            );
+            
+            if (e === 0) {
+                module._free(romDataPtr);
+                throw new Error('Invalid ROM');
+            }
+            
+            // Get pointers
+            const frameBufferPtr = module._get_frame_buffer_ptr(e);
+            const frameBufferSize = module._get_frame_buffer_size(e);
+            const audioBufferPtr = module._get_audio_buffer_ptr(e);
+            const audioBufferCapacity = module._get_audio_buffer_capacity(e);
+            
+            const frameBuffer = new Uint8Array(module.HEAP8.buffer, frameBufferPtr, frameBufferSize);
+            const audioBuffer = new Float32Array(module.HEAP8.buffer, audioBufferPtr, audioBufferCapacity / 4);
+            
+            let lastRafSec = 0;
+            let leftoverTicks = 0;
+            let rafCancelToken = null;
+            let startSec = 0;
+            
+            const CPU_TICKS_PER_60HZ = Math.floor(CPU_TICKS_PER_SECOND / 60);
+            
+            function getNext60HzTicks(currentTicks) {
+                const mod1SecTicks = currentTicks - Math.floor(currentTicks / CPU_TICKS_PER_SECOND) * CPU_TICKS_PER_SECOND;
+                const next1SecTicks = Math.ceil(Math.ceil((mod1SecTicks + 1) / CPU_TICKS_PER_60HZ) * CPU_TICKS_PER_60HZ);
+                return currentTicks + (next1SecTicks - mod1SecTicks);
+            }
+            
+            function runUntil(untilTicks) {
+                let next60hzTicks = getNext60HzTicks(module._emulator_get_ticks_f64(e));
+                while (true) {
+                    const event = module._emulator_run_until_f64(e, Math.min(untilTicks, next60hzTicks));
+                    if (event & 1) { // EVENT_NEW_FRAME
+                        // Frame ready - render it
+                        renderFrame();
+                    }
+                    if (event & 2) { // EVENT_AUDIO_BUFFER_FULL
+                        pushAudio();
+                    }
+                    if (event & 4) { // EVENT_UNTIL_TICKS
+                        const currentTicks = module._emulator_get_ticks_f64(e);
+                        if (currentTicks >= next60hzTicks) {
+                            next60hzTicks = getNext60HzTicks(currentTicks);
+                        } else {
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            function renderFrame() {
+                // binjgb frame buffer is RGBA 160x144 (SCREEN_WIDTH x SCREEN_HEIGHT)
+                const imgData = ctx.createImageData(160, 144);
+                imgData.data.set(frameBuffer);
+                ctx.putImageData(imgData, 0, 0);
+                frameCount++;
+                frameCounter.textContent = frameCount;
+            }
+            
+            function pushAudio() {
+                // Audio handled by binjgb internally via AudioContext
+            }
+            
+            function rafCallback(startMs) {
+                rafCancelToken = requestAnimationFrame(rafCallback);
+                
+                const startSec = startMs / 1000;
+                const deltaSec = Math.max(startSec - (lastRafSec || startSec), 0);
+                lastRafSec = startSec;
+                
+                const startTicks = module._emulator_get_ticks_f64(e);
+                const deltaTicks = Math.min(deltaSec, 5/60) * CPU_TICKS_PER_SECOND;
+                const runUntilTicks = (startTicks + deltaTicks - leftoverTicks) | 0;
+                
+                runUntil(runUntilTicks);
+                leftoverTicks = (module._emulator_get_ticks_f64(e) - runUntilTicks) | 0;
+                
+                // Update FPS
+                const fps = Math.min(1 / deltaSec, 10000) || 60;
+                fpsCounter.textContent = fps.toFixed(0);
+                
+                // Debug
+                if (frameCount % 60 === 0) {
+                    console.log('RAF:', frameCount, 'ticks:', module._emulator_get_ticks_f64(e), 'fps:', fps.toFixed(0));
+                }
+            }
+            
+            function requestAnimationFrame() {
+                rafCancelToken = window.requestAnimationFrame(rafCallback);
+            }
+            
+            function cancelAnimationFrame() {
+                if (rafCancelToken) {
+                    window.cancelAnimationFrame(rafCancelToken);
+                    rafCancelToken = null;
+                }
+            }
+            
+            // Input handling
+            const keyFuncs = {
+                'ArrowUp': () => module._set_joyp_up(e, true),
+                'ArrowDown': () => module._set_joyp_down(e, true),
+                'ArrowLeft': () => module._set_joyp_left(e, true),
+                'ArrowRight': () => module._set_joyp_right(e, true),
+                'KeyZ': () => module._set_joyp_B(e, true),
+                'KeyX': () => module._set_joyp_A(e, true),
+                'Enter': () => module._set_joyp_start(e, true),
+                'Tab': () => module._set_joyp_select(e, true),
+            };
+            
+            const keyUpFuncs = {
+                'ArrowUp': () => module._set_joyp_up(e, false),
+                'ArrowDown': () => module._set_joyp_down(e, false),
+                'ArrowLeft': () => module._set_joyp_left(e, false),
+                'ArrowRight': () => module._set_joyp_right(e, false),
+                'KeyZ': () => module._set_joyp_B(e, false),
+                'KeyX': () => module._set_joyp_A(e, false),
+                'Enter': () => module._set_joyp_start(e, false),
+                'Tab': () => module._set_joyp_select(e, false),
+            };
+            
+            window.addEventListener('keydown', (event) => {
+                if (event.code in keyFuncs) {
+                    keyFuncs[event.code]();
+                    event.preventDefault();
                 }
             });
-
-            btnStart.addEventListener('click', () => { if (isRunning) pauseGame(); else resumeGame(); });
-            btnPause.addEventListener('click', () => { if (isRunning) pauseGame(); });
-            btnReset.addEventListener('click', resetGame);
-            btnFullscreen.addEventListener('click', toggleFullscreen);
-
-            // FPS counter
-            let lastFpsTime = performance.now();
-            let fpsFrames = 0;
             
-            function updateFps() {
-                const now = performance.now();
-                fpsFrames++;
-                if (now - lastFpsTime >= 1000) {
-                    fpsCounter.textContent = fpsFrames;
-                    fpsFrames = 0;
-                    lastFpsTime = now;
+            window.addEventListener('keyup', (event) => {
+                if (event.code in keyUpFuncs) {
+                    keyUpFuncs[event.code]();
+                    event.preventDefault();
                 }
-                if (window.frameCount !== undefined) {
-                    frameCounter.textContent = window.frameCount;
+            });
+            
+            return {
+                e,
+                module,
+                romDataPtr,
+                run: requestAnimationFrame,
+                stop: cancelAnimationFrame,
+                pause: () => {
+                    cancelAnimationFrame();
+                    AUDIO_CTX.suspend();
+                },
+                resume: () => {
+                    requestAnimationFrame();
+                    AUDIO_CTX.resume();
+                },
+                reset: () => {
+                    // Reset by reloading
+                    module._emulator_delete(e);
+                    module._free(romDataPtr);
+                    startEmulator(romBuffer);
                 }
-                requestAnimationFrame(updateFps);
+            };
+        }
+        
+        function pauseGame() {
+            if (emulator) {
+                emulator.pause();
+                isRunning = false;
+                gameStatus.textContent = '已暫停';
+                btnStart.disabled = false;
+                btnStart.textContent = '繼續';
+                btnPause.disabled = true;
             }
-            updateFps();
-
-            // Start loading
-            loadROM();
         }
-
-        // Initialize when DOM is ready
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initGame);
-        } else {
-            initGame();
+        
+        function resumeGame() {
+            if (emulator) {
+                emulator.resume();
+                isRunning = true;
+                gameStatus.textContent = '執行中';
+                btnStart.disabled = true;
+                btnStart.textContent = '開始遊戲';
+                btnPause.disabled = false;
+            }
         }
+        
+        function resetGame() {
+            if (emulator) {
+                emulator.reset();
+                frameCount = 0;
+                frameCounter.textContent = 0;
+                gameStatus.textContent = '已重置並執行中';
+                isRunning = true;
+                btnStart.disabled = true;
+                btnStart.textContent = '開始遊戲';
+                btnPause.disabled = false;
+            }
+        }
+        
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                canvas.parentElement.requestFullscreen().catch(err => console.warn('全螢幕失敗:', err));
+            } else {
+                document.exitFullscreen();
+            }
+        }
+        
+        // Virtual button handlers
+        document.querySelectorAll('[data-key]').forEach(btn => {
+            const key = btn.dataset.key;
+            const isDirectional = ['up','down','left','right'].includes(key);
+            const isAction = ['a','b','start','select'].includes(key);
+            const isSystem = ['pause','reset'].includes(key);
+            
+            if (isDirectional || isAction) {
+                const downFunc = () => {
+                    if (key === 'up') emulator.module._set_joyp_up(emulator.e, true);
+                    else if (key === 'down') emulator.module._set_joyp_down(emulator.e, true);
+                    else if (key === 'left') emulator.module._set_joyp_left(emulator.e, true);
+                    else if (key === 'right') emulator.module._set_joyp_right(emulator.e, true);
+                    else if (key === 'a') emulator.module._set_joyp_A(emulator.e, true);
+                    else if (key === 'b') emulator.module._set_joyp_B(emulator.e, true);
+                    else if (key === 'start') emulator.module._set_joyp_start(emulator.e, true);
+                    else if (key === 'select') emulator.module._set_joyp_select(emulator.e, true);
+                };
+                const upFunc = () => {
+                    if (key === 'up') emulator.module._set_joyp_up(emulator.e, false);
+                    else if (key === 'down') emulator.module._set_joyp_down(emulator.e, false);
+                    else if (key === 'left') emulator.module._set_joyp_left(emulator.e, false);
+                    else if (key === 'right') emulator.module._set_joyp_right(emulator.e, false);
+                    else if (key === 'a') emulator.module._set_joyp_A(emulator.e, false);
+                    else if (key === 'b') emulator.module._set_joyp_B(emulator.e, false);
+                    else if (key === 'start') emulator.module._set_joyp_start(emulator.e, false);
+                    else if (key === 'select') emulator.module._set_joyp_select(emulator.e, false);
+                };
+                
+                btn.addEventListener('mousedown', (e) => { e.preventDefault(); downFunc(); });
+                btn.addEventListener('mouseup', (e) => { e.preventDefault(); upFunc(); });
+                btn.addEventListener('mouseleave', upFunc);
+                btn.addEventListener('touchstart', (e) => { e.preventDefault(); downFunc(); });
+                btn.addEventListener('touchend', (e) => { e.preventDefault(); upFunc(); });
+                btn.addEventListener('touchcancel', upFunc);
+            } else if (isSystem) {
+                btn.addEventListener('click', () => {
+                    if (key === 'pause') pauseGame();
+                    if (key === 'reset') resetGame();
+                });
+            }
+        });
+        
+        btnStart.addEventListener('click', () => { if (isRunning) pauseGame(); else resumeGame(); });
+        btnPause.addEventListener('click', () => { if (isRunning) pauseGame(); });
+        btnReset.addEventListener('click', resetGame);
+        btnFullscreen.addEventListener('click', toggleFullscreen);
+        
+        // Start initialization
+        initEmulator();
     </script>
 </body>
 </html>
