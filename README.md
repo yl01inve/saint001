@@ -70,7 +70,9 @@ python3 tools/disasm_mmc1.py 聖鬥士星矢.nes -o docs/reverse
 
 ```
 tools/disasm_mmc1.py    MMC1 分組感知 6502 遞迴下降反組譯器
-docs/reverse/           反組譯清單與 PRG bank 對照表
+tools/convert_chr.py    NES CHR → GB 2bpp 無損轉換（全部 16 bank / 8192 tiles）
+src/data/chr_gb.bin     128 KiB 無損轉換後 GB 2bpp 圖塊（round-trip 驗證通過）
+docs/reverse/           反組譯清單、PRG bank 對照表與已驗證狀態機／RAM 地圖
 src_gb/main.c           GBDK C 主程式：狀態機、戰鬥、精靈、HUD、音效
 src/gen/                由 tools/gen_assets.py 產生的圖塊、tilemap、banked 載入函式
 tools/gen_assets.py     NES 畫面 / 精靈 → Game Boy 素材管線
