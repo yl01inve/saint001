@@ -371,6 +371,7 @@
                 }
                 
                 gb = new Gameboy();
+                window.gb = gb; // Expose globally for testing
                 
                 // 載入 ROM
                 gb.loadROM(rom);
