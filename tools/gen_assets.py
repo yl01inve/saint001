@@ -465,8 +465,7 @@ def build_status():
         draw_cn(idx, 16, y, PARTY_CN[i], 3)
         draw_cn(idx, 76, y, '099', 3)
         draw_cn(idx, 116, y, '099', 3)
-    # footer
-    draw_cn_centered(idx, 128, '按 START 出戰', 3)
+    # No invented footer prompt: the NES field engine is not ported yet.
     return idx
 
 # ==========================================================================

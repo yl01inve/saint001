@@ -596,31 +596,16 @@ void main(void) {
                 }
                 break;
 
+            /* NES: START on the character status screen enters the field stage.
+               The field/action engine is not ported yet, so there is deliberately
+               NO invented battle or screen here.  Do NOT add placeholder gameplay. */
             case ST_STATUS:
-                if (pressed & (J_START | J_A)) {
-                    state_enter(ST_BATTLE);
-                }
                 break;
 
             case ST_BATTLE:
-                battle_frame();
-                break;
-
             case ST_PAUSE:
-                if (pressed & J_START) {
-                    sfx(0x44, 0xF0);
-                    resume_battle();
-                } else if (pressed & J_SELECT) {
-                    state_enter(ST_STARS);
-                }
-                break;
-
             case ST_CLEAR:
-                if (pressed & (J_START | J_A)) state_enter(ST_STARS);
-                break;
-
             case ST_GAMEOVER:
-                if (pressed & (J_START | J_A)) state_enter(ST_BATTLE);
                 break;
         }
 
