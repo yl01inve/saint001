@@ -325,18 +325,10 @@
         </div>
     </div>
 
-    <script type="module">
-        import { GameBoy } from './binjgb.js';
-        // If import fails, fallback to global
-        if (typeof GameBoy === 'undefined') {
-            // Wait for script to load
-            await new Promise(resolve => {
-                const script = document.createElement('script');
-                script.src = './binjgb.js';
-                script.onload = resolve;
-                document.head.appendChild(script);
-            });
-        }
+    <script src="./gameboy.js"></script>
+    <script>
+        // Gameboy.js library creates global Gameboy constructor
+        // See: https://github.com/juchi/gameboy.js
         
         const canvas = document.getElementById('gameboy-canvas');
         const loadingOverlay = document.getElementById('loading-overlay');
@@ -361,27 +353,39 @@
         const ctx = canvas.getContext('2d');
         ctx.imageSmoothingEnabled = false;
 
-        // 載入 ROM
+        // 載入 ROM 並啟動模擬器
         async function loadROM() {
             try {
                 gameStatus.textContent = '下載 ROM...';
                 const response = await fetch('./saint001.gb');
-                if (!response.ok) throw new Error('ROM 載入失敗');
+                if (!response.ok) throw new Error('ROM 載入失敗: ' + response.status);
                 const arrayBuffer = await response.arrayBuffer();
                 const rom = new Uint8Array(arrayBuffer);
                 
                 gameStatus.textContent = '初始化模擬器...';
-                gb = new GameBoy(rom);
+                
+                // 創建 Gameboy 實例
+                // 使用 node-gameboy library
+                if (typeof Gameboy === 'undefined') {
+                    throw new Error('Gameboy library not loaded');
+                }
+                
+                gb = new Gameboy();
+                
+                // 載入 ROM
+                gb.loadROM(rom);
                 
                 // 設置畫面回調
-                gb.setFrameCallback((frameBuffer) => {
-                    renderFrame(frameBuffer);
-                });
-
+                gb.setCanvas(canvas);
+                
+                // 啟動模擬器
+                gb.start();
+                
                 loadingOverlay.classList.add('hidden');
                 btnStart.disabled = false;
                 btnReset.disabled = false;
-                gameStatus.textContent = '就緒';
+                gameStatus.textContent = '執行中';
+                isRunning = true;
                 
             } catch (error) {
                 console.error('載入錯誤:', error);
@@ -390,89 +394,42 @@
             }
         }
 
-        function renderFrame(frameBuffer) {
-            // frameBuffer 是 Uint8Array (160*144) 或類似格式
-            const imageData = ctx.createImageData(160, 144);
-            const data = imageData.data;
-            
-            // DMG 調色盤 (4 階灰階)
-            const palette = [
-                [0xFF, 0xFF, 0xFF, 0xFF],  // 白
-                [0xAA, 0xAA, 0xAA, 0xFF],  // 淺灰
-                [0x55, 0x55, 0x55, 0xFF],  // 深灰
-                [0x00, 0x00, 0x00, 0xFF]   // 黑
-            ];
-
-            for (let i = 0; i < 160 * 144; i++) {
-                const colorIndex = frameBuffer[i] & 0x03;
-                const color = palette[colorIndex];
-                data[i * 4] = color[0];
-                data[i * 4 + 1] = color[1];
-                data[i * 4 + 2] = color[2];
-                data[i * 4 + 3] = color[3];
-            }
-
-            ctx.putImageData(imageData, 0, 0);
-            
-            frameCount++;
-            frameCounter.textContent = frameCount;
-        }
-
-        function gameLoop(timestamp) {
-            if (!isRunning || !gb) {
-                animationId = requestAnimationFrame(gameLoop);
-                return;
-            }
-
-            // 限制 60 FPS
-            if (timestamp - lastTime < 1000/60) {
-                animationId = requestAnimationFrame(gameLoop);
-                return;
-            }
-
-            lastTime = timestamp;
-            
-            // 執行一幀
-            gb.runFrame();
-            
-            // 更新 FPS
-            frameCount++;
-            if (frameCount % 60 === 0) {
-                fpsCounter.textContent = Math.round(1000 / (timestamp - lastTime) * 60) || 60;
-            }
-
-            animationId = requestAnimationFrame(gameLoop);
-        }
-
-        function startGame() {
-            if (!gb) return;
-            isRunning = true;
-            gameStatus.textContent = '執行中';
-            btnStart.disabled = true;
-            btnPause.disabled = false;
-            if (!animationId) {
-                animationId = requestAnimationFrame(gameLoop);
-            }
-        }
-
         function pauseGame() {
-            isRunning = false;
-            gameStatus.textContent = '已暫停';
-            btnStart.disabled = false;
-            btnStart.textContent = '繼續';
-            btnPause.disabled = true;
+            if (gb) {
+                gb.stop();
+                isRunning = false;
+                gameStatus.textContent = '已暫停';
+                btnStart.disabled = false;
+                btnStart.textContent = '繼續';
+                btnPause.disabled = true;
+            }
+        }
+
+        function resumeGame() {
+            if (gb) {
+                gb.start();
+                isRunning = true;
+                gameStatus.textContent = '執行中';
+                btnStart.disabled = true;
+                btnStart.textContent = '開始遊戲';
+                btnPause.disabled = false;
+            }
         }
 
         function resetGame() {
-            if (!gb) return;
-            isRunning = false;
-            gb.reset();
-            frameCount = 0;
-            frameCounter.textContent = 0;
-            gameStatus.textContent = '已重置';
-            btnStart.disabled = false;
-            btnStart.textContent = '開始遊戲';
-            btnPause.disabled = true;
+            if (gb) {
+                gb.stop();
+                gb.reset();
+                gb.loadROM(gb.rom); // 重新載入 ROM
+                gb.start();
+                frameCount = 0;
+                frameCounter.textContent = 0;
+                gameStatus.textContent = '已重置並執行中';
+                isRunning = true;
+                btnStart.disabled = true;
+                btnStart.textContent = '開始遊戲';
+                btnPause.disabled = false;
+            }
         }
 
         function toggleFullscreen() {
@@ -498,22 +455,18 @@
             'ShiftLeft': 'select'
         };
 
-        const pressedKeys = new Set();
-
         document.addEventListener('keydown', (e) => {
             const action = keyMap[e.code];
-            if (action) {
+            if (action && gb) {
                 e.preventDefault();
-                pressedKeys.add(action);
-                if (gb) gb.setButton(action, true);
+                gb.keyDown(action);
             }
         });
 
         document.addEventListener('keyup', (e) => {
             const action = keyMap[e.code];
-            if (action) {
-                pressedKeys.delete(action);
-                if (gb) gb.setButton(action, false);
+            if (action && gb) {
+                gb.keyUp(action);
             }
         });
 
@@ -522,7 +475,7 @@
             if (isRunning) {
                 pauseGame();
             } else {
-                startGame();
+                resumeGame();
             }
         });
 
