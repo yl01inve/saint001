@@ -2,7 +2,7 @@
 
 From Software (NES) **聖闘士星矢 黄金伝説完結編**（1988, Bandai, Mapper 1 / MMC1, 128KB PRG + 128KB CHR）的 Game Boy (DMG-01) 移植工程，含繁體中文化與可線上遊玩的網頁 Demo。
 
-**👉 [線上 Demo](https://yl01inve.github.io/saint001/web_demo/)**（binjgb 開源模擬器，頁面顯示版本號 `VER 20270101-P1f-field`）
+**👉 [線上 Demo](https://yl01inve.github.io/saint001/web_demo/)**（binjgb 開源模擬器，頁面顯示版本號 `VER 20270101-P1f-stage`）
 
 ## 目前實作範圍（老實說）
 
