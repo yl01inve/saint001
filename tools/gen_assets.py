@@ -876,6 +876,16 @@ def export_all():
             if ch=='3': cursor[y,x]=3
     cursor_tb=tile_bytes(cursor)
     cursor_tile=len(sprite_tiles); sprite_tiles.append(cursor_tb)
+    # The original action map no longer uses the old screenshot background
+    # tiles 0..18.  Drop them and remap the HUD/digits so the original enemy
+    # metasprites also fit in the DMG's 256-tile VRAM.
+    LEGACY_UNUSED_TILES = 19
+    assert all(v >= LEGACY_UNUSED_TILES for m in maps for v in m[20*14:20*18])
+    tiles_list = tiles_list[LEGACY_UNUSED_TILES:]
+    maps = [[v - LEGACY_UNUSED_TILES if v >= LEGACY_UNUSED_TILES else v for v in m] for m in maps]
+    digit_ids = [v - LEGACY_UNUSED_TILES for v in digit_ids]
+    digit_base -= LEGACY_UNUSED_TILES
+    bg_count -= LEGACY_UNUSED_TILES
     sprite_base=bg_count
     total_tiles=sprite_base+len(sprite_tiles)
     print(f"stage: bg_tiles={bg_count} (digits at {digit_base}: {digit_ids}), sprite_base={sprite_base}, sprite_tiles={len(sprite_tiles)}, total={total_tiles}")

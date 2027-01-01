@@ -59,7 +59,27 @@
     "shun_jump": "B3B2",
     "shun_attack_stand": "B076",
     "shun_attack_crouch": "B27E",
-    "shun_attack_jump": "B485"
+    "shun_attack_jump": "B485",
+    "actor5_idle": "AF71",
+    "actor5_walk0": "ADE7",
+    "actor5_walk1": "ADCE",
+    "actor5_walk2": "ADE7",
+    "actor5_walk3": "ADFA",
+    "actor5_crouch": "B1D4",
+    "actor5_jump": "B3ED",
+    "actor5_attack_stand": "B0B1",
+    "actor5_attack_crouch": "B2AD",
+    "actor5_attack_jump": "B4C6",
+    "actor6_idle": "AF71",
+    "actor6_walk0": "ADE7",
+    "actor6_walk1": "ADCE",
+    "actor6_walk2": "ADE7",
+    "actor6_walk3": "ADFA",
+    "actor6_crouch": "B1D4",
+    "actor6_jump": "B3ED",
+    "actor6_attack_stand": "B0CD",
+    "actor6_attack_crouch": "B2AD",
+    "actor6_attack_jump": "B4E5"
   },
   "jump_tables": {
     "normal_vertical": "bank3:BF49",
@@ -77,11 +97,11 @@
     ]
   },
   "vram": {
-    "legacy_tiles": 87,
-    "new_background_tiles": 74,
-    "player_base": 161,
-    "new_player_tiles": 65,
-    "total_allocated": 226,
+    "legacy_tiles": 68,
+    "new_background_tiles": 82,
+    "player_base": 150,
+    "new_player_tiles": 102,
+    "total_allocated": 252,
     "background_source_tiles": 90,
     "background_palette_policy": "first-appearance NES palette per source tile"
   }

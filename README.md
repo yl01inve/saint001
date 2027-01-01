@@ -2,7 +2,7 @@
 
 以原 NES《聖闘士星矢 黄金伝説完結編》（1988，Mapper 1／MMC1）為來源的反組譯、重構、繁體中文化與 DMG-01 移植工程。ROM 名稱與分支為 `saint001`／`Gameboy`。
 
-**[線上 Demo](https://yl01inve.github.io/saint001/web_demo/)** — 真正的 GB ROM 在開源 **binjgb** 模擬器中執行；頁面版本 `VER 20270101-P2-action`。
+**[線上 Demo](https://yl01inve.github.io/saint001/web_demo/)** — 真正的 GB ROM 在開源 **binjgb** 模擬器中執行；頁面版本 `VER 20270101-P3-enemy`。
 
 ## 目前完成範圍
 
@@ -12,11 +12,12 @@
 - 上述畫面的繁體中文與原作素材轉換。
 - 第一動作關的完整七頁原始地形與 1,232 bytes 碰撞資料，不再使用單張背景循環。
 - 依原作程式轉寫的左右移動、世界捲軸、蹲下、A 跳躍、上＋A 大跳、B 出拳與 projectile 顯示。
-- 四位角色的原始站立／走路／蹲下／跳躍／出拳 metasprite 動畫。
+- 四位角色與第一關雜兵的原始 metasprite 動畫。
+- 第一關雙敵人槽位、48 幀出場間隔、原始移動／跳躍、接觸傷害、HP 20／每次 2 點命中、受擊硬直與死亡消失。
 - START 暫停／恢復；能力畫面 SELECT 返回選角。
 - 原作落穴 LIFE 每次減 2、共 10 次（合計 20）的處理。
 
-**尚未移植：**敵人與命中、隕石、宮殿事件、回合制 Boss、完整劇情、密碼、APU 音樂與後續宮殿。這些模組不會以隨機 AI、自創血量、出拳扣 COSMO、擊殺回血或自動跳下一宮代替。
+**尚未移植：**其他敵人類型與生成頁、隕石、宮殿事件、回合制 Boss、完整劇情、密碼、APU 音樂與後續宮殿。這些模組不會以隨機 AI、自創血量、出拳扣 COSMO、擊殺回血或自動跳下一宮代替。
 
 ## 操作
 
@@ -47,6 +48,7 @@ make demo            # 複製 ROM 到 docs/web_demo/saint001.gb
 python3 -m http.server 8081 -d docs/web_demo
 # 另一個 shell：
 make test-action
+make test-combat   # 以 WRAM 固定站位驗證 HP 20→…→0 與死亡狀態
 ```
 
 測試會以 binjgb 實跑並擷取開場、捲軸、跳躍、出拳、蹲下與暫停畫面，輸出到 `/tmp/opencode/saint001-action-test/`。`assets/preview/action_stage_full.png` 是完整七頁地圖預覽。

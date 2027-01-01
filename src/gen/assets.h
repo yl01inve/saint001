@@ -15,8 +15,8 @@ void load_gameover(void) BANKED;
 void load_pause(void) BANKED;
 void stage_load_assets(uint8_t char_idx) BANKED;
 extern const uint8_t cursor_tile_data[];
-#define STAGE_DIGIT_BASE 77
-#define STAGE_SPR_BASE 87
+#define STAGE_DIGIT_BASE 58
+#define STAGE_SPR_BASE 68
 #define SPR_PLAYER0 (STAGE_SPR_BASE + 0)
 #define SPR_PLAYER1 (STAGE_SPR_BASE + 8)
 #define SPR_PLAYER2 (STAGE_SPR_BASE + 16)
@@ -25,5 +25,5 @@ extern const uint8_t cursor_tile_data[];
 #define SPR_ENEMY_JUMP (STAGE_SPR_BASE + 40)
 #define SPR_STAR (STAGE_SPR_BASE + 50)
 #define SPR_CURSOR (STAGE_SPR_BASE + 54)
-#define STAGE_TOTAL_TILES 142
+#define STAGE_TOTAL_TILES 123
 #endif

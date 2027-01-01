@@ -8,10 +8,11 @@
  *   bank 3 $BB76/$BBCA/$BCD3  jump/attack/jump physics
  *   bank 3 $A250  straight projectile movement
  *   bank 3 $B94B/$BAD3  metasprite selection and OAM output
+ *   bank 3 $A442/$A970  first-stage enemy state machines
+ *   bank 7 $C5E6/$C491  enemy jump and landing
  *
- * Enemy objects, temple events and the APU score are separate, unported
- * modules.  No substitute enemy AI, damage, healing or stage progression is
- * implemented here.
+ * Other enemy types, temple events and the APU score are separate, unported
+ * modules.  No substitute AI, damage, healing or stage progression is used.
  */
 
 #include <gb/gb.h>
@@ -35,6 +36,29 @@
 #define DIR_RIGHT 0x40
 #define MAX_PLAYER_SPRITES 12
 #define PROJECTILE_SPRITE 12
+#define MAX_ENEMIES 2
+#define ENEMY0_SPRITE 14
+#define ENEMY1_SPRITE 26
+
+typedef struct {
+    uint8_t active;
+    uint8_t action;       /* $10 walk, $31/$32 jump, $40 hit, $D0..$DF death */
+    uint8_t x, y;
+    uint8_t jump_step;
+    uint8_t anim;
+    uint8_t ground;
+    uint8_t timer;
+    uint8_t attr;
+    uint8_t type;         /* first-stage soldier = 5 */
+    uint8_t hp;           /* original state +12: 20 */
+    uint8_t cosmo_damage; /* original state +13 */
+    uint8_t life_damage;  /* original state +14: 2 counters = 4 LIFE */
+    uint8_t seventh;      /* original state +15 */
+} Enemy;
+
+static Enemy enemies[MAX_ENEMIES];
+static uint8_t enemy_clock;
+static uint8_t cosmo_drain;
 
 static uint8_t px, py, py_high, pface;
 static uint8_t action, previous_action;
@@ -491,6 +515,230 @@ static void draw_projectile(void) {
     }
 }
 
+static void enemies_reset(void) {
+    uint8_t i;
+    for (i = 0; i < MAX_ENEMIES; i++) {
+        Enemy *e = &enemies[i];
+        e->active = (i == 0);
+        e->action = (i == 0) ? ACTION_WALK : 0x50;
+        e->x = (i == 0) ? 0xF7 : 0;
+        e->y = (i == 0) ? 0x80 : 0;
+        e->jump_step = 0;
+        e->anim = 0;
+        e->ground = 0xE7;
+        e->timer = (i == 0) ? 59 : 90;
+        e->attr = 0;
+        e->type = 5;
+        e->hp = 20;
+        e->cosmo_damage = 0;
+        e->life_damage = 2;
+        e->seventh = 2;
+    }
+    enemy_clock = 0;
+}
+
+static void enemy_land(Enemy *e) {
+    uint8_t low;
+    if (e->y >= 0x86 || e->ground < 0xA8) return;
+    low = e->y & 0x0F;
+    if (e->ground >= 0xF0) {
+        if (low < 8) return;
+        e->y = (e->y & 0xF0) | 8;
+    } else {
+        if (low >= 6) return;
+        e->y &= 0xF0;
+    }
+    e->jump_step = 0;
+    e->action = ACTION_WALK;
+}
+
+static void enemy_jump(Enemy *e) {
+    static const uint8_t deltas[32] = {
+        8,8,7,7,6,5,4,3,3,2,2,1,1,1,0,0,
+        0,0,0xFF,0xFF,0xFF,0xFF,0xFE,0xFE,0xFE,0xFE,0xFE,0xFD,0xFD,0xFD,0xFD,0xFD
+    };
+    int8_t delta;
+    if (!e->jump_step) return;
+    if (e->jump_step >= 16) {
+        enemy_land(e);
+        if (!e->jump_step) return;
+    }
+    e->jump_step++;
+    if (e->jump_step >= 32) {
+        e->y += 3;
+    } else {
+        delta = (int8_t)deltas[e->jump_step - 2];
+        if (delta > 0) e->y -= delta;
+        else if (delta < 0) e->y += (uint8_t)(-delta);
+    }
+}
+
+static void enemy_face_player(Enemy *e) {
+    if (e->x >= px) e->attr &= ~0x40;
+    else e->attr |= 0x40;
+}
+
+static void enemy_trigger(Enemy *e) {
+    int16_t distance;
+    e->timer = (frame & 0x3F) + 0x1F;
+    enemy_face_player(e);
+    if (jump_step == 0 && (uint8_t)(e->y - 1) >= py) return;
+    distance = (int16_t)e->x - (int16_t)px;
+    if (distance > 48 || distance < -48) e->attr ^= 0x40;
+    if (e->x >= 0xC0) return;
+    e->action = (distance >= 32) ? 0x31 : 0x32;
+    e->jump_step = 1;
+}
+
+static uint8_t enemy_touching_player(const Enemy *e) {
+    int16_t ey = (int16_t)e->y;
+    int16_t ex = (int16_t)e->x;
+    return ey - 29 < (int16_t)py && ey + 7 >= (int16_t)py &&
+           ex - 10 < (int16_t)px && ex + 6 >= (int16_t)px;
+}
+
+static uint8_t projectile_touching_enemy(const Enemy *e) {
+    int16_t ey = (int16_t)e->y;
+    int16_t ex = (int16_t)e->x;
+    return ey - 5 < (int16_t)projectile_y && ey + 7 >= (int16_t)projectile_y &&
+           ex - 6 < (int16_t)projectile_x && ex + 6 >= (int16_t)projectile_x;
+}
+
+static void enemy_hit(Enemy *e) {
+    if (char_sel != 0 && char_sel != 1) projectile_active = 0;
+    if (e->hp > 2) {
+        e->hp -= 2;
+        e->action = 0x40;
+    } else {
+        e->hp = 0;
+        e->action = 0xD0;
+        /* The first temple awards no Seventh Sense from ordinary soldiers. */
+    }
+}
+
+static void enemy_update_one(uint8_t index) {
+    Enemy *e = &enemies[index];
+    uint8_t speed;
+    if (!e->active) return;
+    e->ground = map_at(world_x + e->x + 8, e->y + 32);
+
+    if (e->action >= 0xD0) {
+        if ((frame & 3) == 0) {
+            e->action++;
+            e->y += 2;
+            if (e->action >= 0xE0) e->active = 0;
+        }
+        e->x -= scroll_delta;
+        return;
+    }
+
+    if (e->action == 0x40) {
+        e->action++;
+        if (e->action >= 0x50) e->action = ACTION_WALK;
+        e->x -= scroll_delta;
+        return;
+    }
+
+    if (e->action == 0x70) {
+        if (frame & 1) e->action++;
+        if (e->action >= 0x80) e->action = ACTION_WALK;
+        e->x -= scroll_delta;
+        return;
+    }
+
+    e->timer--;
+    if (e->timer == 0) enemy_trigger(e);
+
+    if (e->action == 0x31 || e->action == 0x32) enemy_jump(e);
+
+    speed = (frame & 3) ? 1 : 2;
+    if (e->action == 0x31) e->x += speed;
+    else if (e->action == 0x32) e->x -= speed;
+    else if (e->action == ACTION_WALK) {
+        if (e->attr & 0x40) e->x += speed;
+        else e->x -= speed;
+    }
+    e->x -= scroll_delta;
+    if (e->x >= 0xF8 || (e->y >= 0xB0 && e->y < 0xC0)) {
+        e->active = 0;
+        return;
+    }
+
+    if (projectile_active && e->action != 0x40 && projectile_touching_enemy(e)) {
+        enemy_hit(e);
+    } else if (hurt_timer == 0 && enemy_touching_player(e)) {
+        hurt_timer = 0x20;
+        life_drain = e->life_damage;
+        cosmo_drain = e->cosmo_damage;
+    }
+}
+
+static void enemies_update(void) {
+    enemy_clock++;
+    /* FCEUX trace: slot 1 enters 48 frames after slot 0, at X=$F7. */
+    if (enemy_clock == 48 && !enemies[1].active && enemies[1].action == 0x50) {
+        enemies[1].active = 1;
+        enemies[1].action = ACTION_WALK;
+        enemies[1].x = 0xF7;
+        enemies[1].y = 0x80;
+    }
+    enemy_update_one(0);
+    enemy_update_one(1);
+}
+
+static const ActionFrame *enemy_frame(const Enemy *e) {
+    uint8_t group = ACTION_FRAME_IDLE;
+    if (e->action == 0x31 || e->action == 0x32 || e->action == 0x40 || e->action >= 0x70) {
+        group = ACTION_FRAME_JUMP;
+    } else if ((e->action & 0xF0) == ACTION_WALK) {
+        group = ACTION_FRAME_WALK0 + (e->action & 3);
+        if (idle_counter == 0) group = ACTION_FRAME_WALK0 + ((e->action + 1) & 3);
+    }
+    return action_enemy_frames[e->type - 5][group];
+}
+
+static void draw_actor(const ActionFrame *frame_data, uint8_t direction,
+                       uint8_t actor_x, uint8_t actor_y, uint8_t sprite_base) {
+    const uint8_t *record = action_frame_records + frame_data->record_offset * 4;
+    uint8_t i;
+    for (i = 0; i < 12; i++) {
+        uint8_t tile, attr, rx, ry;
+        int16_t sx, sy;
+        uint8_t sprite = sprite_base + i;
+        if (i >= frame_data->count) {
+            move_sprite(sprite, 0, 0);
+            continue;
+        }
+        tile = record[0];
+        attr = record[1] | direction;
+        rx = record[2];
+        ry = record[3];
+        record += 4;
+        sx = actor_x + ((direction & 0x40) ? (int16_t)(8 - (int8_t)rx) : (int8_t)rx);
+        sy = (int16_t)actor_y + ry - NES_SCREEN_CROP_Y;
+        if (sy < 0 || sy >= 112 || sx < -8 || sx >= 160) {
+            move_sprite(sprite, 0, 0);
+            continue;
+        }
+        set_sprite_tile(sprite, tile);
+        set_sprite_prop(sprite, (attr & 0x40) ? S_FLIPX : 0);
+        move_sprite(sprite, (uint8_t)(sx + 8), (uint8_t)(sy + 16));
+    }
+}
+
+static void enemies_draw(void) {
+    uint8_t i;
+    for (i = 0; i < MAX_ENEMIES; i++) {
+        Enemy *e = &enemies[i];
+        if (!e->active || (e->action == 0x40 && (frame & 4))) {
+            uint8_t j;
+            for (j = 0; j < 12; j++) move_sprite((i ? ENEMY1_SPRITE : ENEMY0_SPRITE) + j, 0, 0);
+        } else {
+            draw_actor(enemy_frame(e), e->attr, e->x, e->y, i ? ENEMY1_SPRITE : ENEMY0_SPRITE);
+        }
+    }
+}
+
 static void field_reset_position(void) {
     px = 0x40;
     py = 0x80;  /* stage $02 starts at NES Y=$80 ($CB3E-$CB4C). */
@@ -502,9 +750,10 @@ static void field_reset_position(void) {
     attack_step = attack_hold = 0;
     drop_lock = landing_lock = 0;
     projectile_active = 0;
-    pit_timer = life_drain = 0;
+    pit_timer = life_drain = cosmo_drain = 0;
     hurt_timer = 0;
     scroll_delta = 0;
+    enemies_reset();
 }
 
 void field_init(void) BANKED {
@@ -543,6 +792,10 @@ void field_frame(void) BANKED {
         life_drain--;
         life = (life >= 2) ? life - 2 : 0;
     }
+    if (cosmo_drain) {
+        cosmo_drain--;
+        if (cosmo) cosmo--;
+    }
     if (hurt_timer) hurt_timer--;
     if (pit_timer) {
         pit_timer--;
@@ -571,6 +824,7 @@ void field_frame(void) BANKED {
                 ground_input();
             }
         }
+        enemies_update();
         projectile_update();
     }
 
@@ -578,4 +832,5 @@ void field_frame(void) BANKED {
     hud_update();
     draw_player();
     draw_projectile();
+    enemies_draw();
 }

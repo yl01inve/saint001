@@ -43,7 +43,7 @@ DISPLAY_TILE_ROW0 = 8
 DISPLAY_TILE_ROWS = 14
 CHR_4K_BANK = 0x0F
 CHR_SPRITE_4K_BANK = 0x19
-CURRENT_BG_TILE_COUNT = 87  # stage_bank5.c: HUD, digits and legacy shared tiles.
+CURRENT_BG_TILE_COUNT = 68  # stage_bank5.c: remapped HUD and digit tiles.
 
 # Original player frame pointer groups in PRG bank 3.  See bank 3 $B94B.
 FRAME_GROUPS = {
@@ -59,6 +59,7 @@ FRAME_GROUPS = {
     "attack_jump": 0xB7B1,
 }
 CHARACTERS = ("seiya", "shiryu", "hyoga", "shun")
+ENEMY_ACTORS = (5, 6)  # First-stage soldier animation sets; shared metasprite tables.
 
 VERTICAL_LENGTHS = (0x3C, 0x32, 0x28, 0x28, 0x32)  # $BCF0
 DIRECTION_LENGTHS = (0x36, 0x28, 0x2C, 0x2C, 0x36)  # $BCF5
@@ -290,6 +291,13 @@ def extract_players(rom: Rom, allocator: TileAllocator):
             key = f"{name}_{group}"
             frames[key] = frame
             frame_addresses[key] = address
+    for actor in ENEMY_ACTORS:
+        for group, table in FRAME_GROUPS.items():
+            address = rom.read_ptr(3, table + actor * 2)
+            frame = parse_frame(rom, address)
+            key = f"actor{actor}_{group}"
+            frames[key] = frame
+            frame_addresses[key] = address
 
     emitted_records = bytearray()
     frame_offsets = {}
@@ -386,11 +394,21 @@ def main():
             key = f"{name}_{group}"
             lines.append(f"const ActionFrame action_{key} = {{{frame_offsets[key]},{frames[key]['count']}}};")
         lines.append("")
+    for actor in ENEMY_ACTORS:
+        for group in FRAME_GROUPS:
+            key = f"actor{actor}_{group}"
+            lines.append(f"const ActionFrame action_{key} = {{{frame_offsets[key]},{frames[key]['count']}}};")
+        lines.append("")
     for name in CHARACTERS:
         lines.append(f"const uint8_t action_{name}_projectile[2] = {{{projectile[name][0]},{projectile[name][1]}}};")
     lines.append("const ActionFrame * const action_player_frames[4][10] = {")
     for name in CHARACTERS:
         refs = ",".join(f"&action_{name}_{group}" for group in FRAME_GROUPS)
+        lines.append(f"  {{{refs}}},")
+    lines.append("};")
+    lines.append("const ActionFrame * const action_enemy_frames[2][10] = {")
+    for actor in ENEMY_ACTORS:
+        refs = ",".join(f"&action_actor{actor}_{group}" for group in FRAME_GROUPS)
         lines.append(f"  {{{refs}}},")
     lines.append("};")
     lines.append("const uint8_t * const action_projectiles[4] = {action_seiya_projectile,action_shiryu_projectile,action_hyoga_projectile,action_shun_projectile};")
@@ -447,12 +465,16 @@ extern const uint8_t action_normal_vertical[{len(jumps['normal_vertical'])}];
 extern const uint8_t * const action_high_vertical[4];
 extern const uint8_t * const action_directional[4];
 extern const ActionFrame * const action_player_frames[4][10];
+extern const ActionFrame * const action_enemy_frames[2][10];
 extern const uint8_t * const action_projectiles[4];
 """
     for name in CHARACTERS:
         for group in FRAME_GROUPS:
             header += f"extern const ActionFrame action_{name}_{group};\n"
         header += f"extern const uint8_t action_{name}_projectile[2];\n"
+    for actor in ENEMY_ACTORS:
+        for group in FRAME_GROUPS:
+            header += f"extern const ActionFrame action_actor{actor}_{group};\n"
     header += "\nvoid action_load_vram(uint8_t char_id) BANKED;\n#endif\n"
     OUT_H.write_text(header)
 

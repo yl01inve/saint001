@@ -8,10 +8,10 @@
 #define ACTION_WORLD_TILE_WIDTH 224
 #define ACTION_WORLD_TILE_ROWS 14
 #define ACTION_WORLD_PIXEL_WIDTH 1792
-#define ACTION_BG_BASE 87
-#define ACTION_BG_NEW_COUNT 74
-#define ACTION_PLAYER_BASE 161
-#define ACTION_PLAYER_NEW_COUNT 65
+#define ACTION_BG_BASE 68
+#define ACTION_BG_NEW_COUNT 82
+#define ACTION_PLAYER_BASE 150
+#define ACTION_PLAYER_NEW_COUNT 102
 #define ACTION_FRAME_RECORD_SIZE 4
 #define ACTION_FRAME_IDLE 0
 #define ACTION_FRAME_WALK0 1
@@ -31,15 +31,16 @@ typedef struct {
 
 extern const uint8_t action_collision[1232];
 extern const uint8_t action_world_map[3136];
-extern const uint8_t action_bg_tiles[1184];
-extern const uint8_t action_player_tiles[1040];
-extern const uint8_t action_frame_records[1272];
+extern const uint8_t action_bg_tiles[1312];
+extern const uint8_t action_player_tiles[1632];
+extern const uint8_t action_frame_records[1880];
 extern const uint8_t action_vertical_lengths[4];
 extern const uint8_t action_direction_lengths[4];
 extern const uint8_t action_normal_vertical[60];
 extern const uint8_t * const action_high_vertical[4];
 extern const uint8_t * const action_directional[4];
 extern const ActionFrame * const action_player_frames[4][10];
+extern const ActionFrame * const action_enemy_frames[2][10];
 extern const uint8_t * const action_projectiles[4];
 extern const ActionFrame action_seiya_idle;
 extern const ActionFrame action_seiya_walk0;
@@ -85,6 +86,26 @@ extern const ActionFrame action_shun_attack_stand;
 extern const ActionFrame action_shun_attack_crouch;
 extern const ActionFrame action_shun_attack_jump;
 extern const uint8_t action_shun_projectile[2];
+extern const ActionFrame action_actor5_idle;
+extern const ActionFrame action_actor5_walk0;
+extern const ActionFrame action_actor5_walk1;
+extern const ActionFrame action_actor5_walk2;
+extern const ActionFrame action_actor5_walk3;
+extern const ActionFrame action_actor5_crouch;
+extern const ActionFrame action_actor5_jump;
+extern const ActionFrame action_actor5_attack_stand;
+extern const ActionFrame action_actor5_attack_crouch;
+extern const ActionFrame action_actor5_attack_jump;
+extern const ActionFrame action_actor6_idle;
+extern const ActionFrame action_actor6_walk0;
+extern const ActionFrame action_actor6_walk1;
+extern const ActionFrame action_actor6_walk2;
+extern const ActionFrame action_actor6_walk3;
+extern const ActionFrame action_actor6_crouch;
+extern const ActionFrame action_actor6_jump;
+extern const ActionFrame action_actor6_attack_stand;
+extern const ActionFrame action_actor6_attack_crouch;
+extern const ActionFrame action_actor6_attack_jump;
 
 void action_load_vram(uint8_t char_id) BANKED;
 #endif

@@ -18,7 +18,7 @@ SOURCES   := src_gb/main.c \
              src/gen/stage_bank5.c \
              src/gen/screens_bank6.c
 
-.PHONY: all assets action-assets reverse demo test-action clean
+.PHONY: all assets action-assets reverse demo test-action test-combat clean
 
 all: $(ROM)
 
@@ -47,6 +47,9 @@ demo: $(ROM)
 # Requires a local server: python3 -m http.server 8081 -d docs/web_demo
 test-action: demo
 	node tools/action_test.js
+
+test-combat: demo
+	node tools/combat_test.js
 
 clean:
 	rm -rf $(BUILD_DIR)
