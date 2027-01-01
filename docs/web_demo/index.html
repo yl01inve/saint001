@@ -366,9 +366,57 @@
                 <button class="dmg-btn-ab btn-a" data-key="a" aria-label="A">A</button>
             </div>
             
+            <div class="dmg-system-buttons">
+                <button class="dmg-btn-ss" data-key="pause" aria-label="Pause" id="btn-pause">PAUSE</button>
+                <button class="dmg-btn-ss" data-key="reset" aria-label="Reset" id="btn-reset">RESET</button>
+            </div>
+            
             <div class="dmg-select-start">
-                <button class="dmg-btn-ss" data-key="select" aria-label="Select">SELECT</button>
-                <button class="dmg-btn-ss" data-key="start" aria-label="Start">START</button>
+                <button class="dmg-btn-ss" data-key="select" aria-label="Select" id="btn-select">SELECT</button>
+                <button class="dmg-btn-ss" data-key="start" aria-label="Start" id="btn-start">START</button>
+            </div>
+        </div>
+        
+        <div class="dmg-bottom-label">GAME BOY</div>
+        
+        <!-- 虛擬鍵盤 (觸控操作) -->
+        <div class="virtual-keyboard" id="virtual-keyboard">
+            <div class="vk-section vk-dpad">
+                <button class="vk-btn vk-up" data-key="up" aria-label="上">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>
+                </button>
+                <div class="vk-middle">
+                    <button class="vk-btn vk-left" data-key="left" aria-label="左">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                    </button>
+                    <button class="vk-btn vk-down" data-key="down" aria-label="下">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 7.84L12 12.42l4.59-4.58L18 9.25l-6 6-6-6z"/></svg>
+                    </button>
+                    <button class="vk-btn vk-right" data-key="right" aria-label="右">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="vk-section vk-buttons">
+                <button class="vk-btn vk-pause" data-key="pause" aria-label="Pause">
+                    PAUSE
+                </button>
+                <button class="vk-btn vk-reset" data-key="reset" aria-label="Reset">
+                    RESET
+                </button>
+                <button class="vk-btn vk-select" data-key="select" aria-label="Select">
+                    SELECT
+                </button>
+                <button class="vk-btn vk-start" data-key="start" aria-label="Start">
+                    START
+                </button>
+                <button class="vk-btn vk-a" data-key="a" aria-label="A 鍵">
+                    A
+                </button>
+                <button class="vk-btn vk-b" data-key="b" aria-label="B 鍵">
+                    B
+                </button>
             </div>
         </div>
         
@@ -383,7 +431,7 @@
         </div>
     </div>
     
-    <button class="fs-btn" id="fsBtn" aria-label="全螢幕" title="全螢幕">
+    <button class="fs-btn" id="btn-fullscreen" aria-label="全螢幕" title="全螢幕">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>
         </svg>
@@ -1231,6 +1279,8 @@
             'KeyZ': 'a',
             'KeyX': 'b',
             'Enter': 'start',
+            'KeyP': 'pause',
+            'KeyR': 'reset',
             'ShiftRight': 'select',
             'ShiftLeft': 'select'
         };
@@ -1324,17 +1374,22 @@
             window.addEventListener('blur', () => {
                 activeKeys.forEach(key => releaseKey(key));
             });
-        }
+            }
 
         // 初始化虛擬鍵盤
         setupVirtualKeyboard();
 
-        // 如果 DOMContentLoaded 已經觸發，直接執行；否則等待事件
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initGame);
-        } else {
-            initGame();
-        }
+        // 啟動
+        loadROM()
+    }
+
+    // 如果 DOMContentLoaded 已經觸發，直接執行；否則等待事件
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initGame);
+    } else {
+
+        initGame();
+    }
     </script>
 </body>
 </html>
