@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>聖鬥士星矢 - Game Boy DMG-01 Port (binjgb v20250101-1)</title>
+    <title>聖鬥士星矢 - Game Boy DMG-01 Port (binjgb v20250101-3)</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
@@ -376,11 +376,24 @@
             .dmg-battery { border-radius: 0; }
             .status-overlay { left: 8px; right: 8px; transform: none; }
         }
+
+        /* Virtual controls: no scroll/zoom on touch, pressed feedback */
+        .dmg-dpad-btn, .dmg-btn-ab, .dmg-btn-ss {
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            cursor: pointer;
+        }
+        .dmg-dpad-btn.pressed, .dmg-btn-ab.pressed, .dmg-btn-ss.pressed {
+            transform: translateY(1px);
+            filter: brightness(1.25);
+        }
     </style>
 </head>
 <body>
     <div class="status-overlay">
-        <div class="status-item"><span class="status-label">VER</span><span class="status-value">20250101-1</span></div>
+        <div class="status-item"><span class="status-label">VER</span><span class="status-value">20250101-3</span></div>
         <div class="status-item"><span class="status-label">FPS</span><span class="status-value" id="fps-counter">60</span></div>
         <div class="status-item"><span class="status-label">FRAME</span><span class="status-value" id="frame-counter">0</span></div>
         <div class="status-item"><span class="status-label">STATUS</span><span class="status-value" id="game-status">INIT</span></div>
@@ -448,13 +461,13 @@
     <script src="./binjgb.js"></script>
     <script>
         // ===== 初始化 binjgb 模擬器 =====
+        const VERSION = '20250101-3';
         let emulator = null;
         let binjgbModule = null;
-        let animationId = null;
-        let lastTime = 0;
         let frameCount = 0;
         let isRunning = false;
-        
+        let isPaused = false;
+
         const canvas = document.getElementById('lcd');
         const loadingOverlay = document.getElementById('loading-overlay');
         const btnStart = document.getElementById('btn-start');
@@ -465,59 +478,65 @@
         const fpsCounter = document.getElementById('fps-counter');
         const frameCounter = document.getElementById('frame-counter');
         const gameStatus = document.getElementById('game-status');
-        
-        // Canvas setup
+
+        // Canvas setup (160x144, 4-shade DMG)
         canvas.width = 160;
         canvas.height = 144;
         const ctx = canvas.getContext('2d');
         ctx.imageSmoothingEnabled = false;
-        
-        // Key mapping
-        const keyMap = {
-            'ArrowUp': 'up', 'ArrowDown': 'down', 'ArrowLeft': 'left', 'ArrowRight': 'right',
-            'KeyZ': 'a', 'KeyX': 'b', 'Enter': 'start', 'KeyP': 'pause',
-            'KeyR': 'reset', 'ShiftRight': 'select', 'ShiftLeft': 'select'
+
+        const JOY_FUNCS = {
+            up: '_set_joyp_up', down: '_set_joyp_down', left: '_set_joyp_left', right: '_set_joyp_right',
+            a: '_set_joyp_A', b: '_set_joyp_B', start: '_set_joyp_start', select: '_set_joyp_select'
         };
-        
+
+        function setJoypad(key, pressed) {
+            if (!emulator || !emulator.e) return;
+            const fn = JOY_FUNCS[key];
+            if (fn) emulator.module[fn](emulator.e, pressed);
+        }
+
+        function updateButtons() {
+            btnPause.textContent = isPaused ? 'RESUME' : 'PAUSE';
+            btnPause.disabled = !emulator;
+            btnReset.disabled = !emulator;
+        }
+
         async function initEmulator() {
             try {
                 gameStatus.textContent = '載入 binjgb...';
-                
+
                 // Load binjgb module (WebAssembly)
                 binjgbModule = await Binjgb();
-                
+
                 gameStatus.textContent = '載入 ROM...';
-                
+
                 // Fetch ROM
                 const response = await fetch('./saint001.gb');
                 if (!response.ok) throw new Error('ROM 載入失敗: ' + response.status);
-                const arrayBuffer = await response.arrayBuffer();
-                const romBuffer = new Uint8Array(arrayBuffer);
-                
+                const romBuffer = new Uint8Array(await response.arrayBuffer());
+
                 gameStatus.textContent = '啟動模擬器...';
-                
-                // Start emulator
+
                 startEmulator(romBuffer);
-                
+
                 loadingOverlay.classList.add('hidden');
-                btnStart.disabled = false;
-                btnReset.disabled = false;
-                gameStatus.textContent = '執行中';
                 isRunning = true;
-                
+                isPaused = false;
+                updateButtons();
+                gameStatus.textContent = '執行中';
             } catch (error) {
                 console.error('載入錯誤:', error);
                 gameStatus.textContent = '錯誤: ' + error.message;
                 loadingOverlay.innerHTML = `<p style="color: #ff4444;">載入失敗: ${error.message}</p>`;
             }
         }
-        
+
         function startEmulator(romBuffer) {
-            // binjgb API
             emulator = createEmulator(binjgbModule, romBuffer);
             emulator.run();
         }
-        
+
         function createEmulator(module, romBuffer) {
             // Align size up to 32k
             const size = (romBuffer.byteLength + 0x7fff) & ~0x7fff;
@@ -525,52 +544,48 @@
             const romView = new Uint8Array(module.HEAP8.buffer, romDataPtr, size);
             romView.fill(0);
             romView.set(romBuffer);
-            
+
             const CPU_TICKS_PER_SECOND = 4194304;
             const AUDIO_FRAMES = 4096;
-            const AUDIO_CTX = new AudioContext();
-            
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            const AUDIO_CTX = new AudioCtx();
+
             const e = module._emulator_new_simple(
                 romDataPtr, size, AUDIO_CTX.sampleRate, AUDIO_FRAMES, 2
             );
-            
+
             if (e === 0) {
                 module._free(romDataPtr);
                 throw new Error('Invalid ROM');
             }
-            
-            // Get pointers
+
+            // Install joypad callback so _set_joyp_* button state reaches JOYP reads
+            const joypadBufferPtr = module._joypad_new();
+            module._emulator_set_default_joypad_callback(e, joypadBufferPtr);
+
+            // Get frame buffer (RGBA 160x144)
             const frameBufferPtr = module._get_frame_buffer_ptr(e);
             const frameBufferSize = module._get_frame_buffer_size(e);
-            const audioBufferPtr = module._get_audio_buffer_ptr(e);
-            const audioBufferCapacity = module._get_audio_buffer_capacity(e);
-            
             const frameBuffer = new Uint8Array(module.HEAP8.buffer, frameBufferPtr, frameBufferSize);
-            const audioBuffer = new Float32Array(module.HEAP8.buffer, audioBufferPtr, audioBufferCapacity / 4);
-            
+
             let lastRafSec = 0;
             let leftoverTicks = 0;
             let rafCancelToken = null;
-            let startSec = 0;
-            
+
             const CPU_TICKS_PER_60HZ = Math.floor(CPU_TICKS_PER_SECOND / 60);
-            
+
             function getNext60HzTicks(currentTicks) {
                 const mod1SecTicks = currentTicks - Math.floor(currentTicks / CPU_TICKS_PER_SECOND) * CPU_TICKS_PER_SECOND;
                 const next1SecTicks = Math.ceil(Math.ceil((mod1SecTicks + 1) / CPU_TICKS_PER_60HZ) * CPU_TICKS_PER_60HZ);
                 return currentTicks + (next1SecTicks - mod1SecTicks);
             }
-            
+
             function runUntil(untilTicks) {
                 let next60hzTicks = getNext60HzTicks(module._emulator_get_ticks_f64(e));
                 while (true) {
                     const event = module._emulator_run_until_f64(e, Math.min(untilTicks, next60hzTicks));
                     if (event & 1) { // EVENT_NEW_FRAME
-                        // Frame ready - render it
                         renderFrame();
-                    }
-                    if (event & 2) { // EVENT_AUDIO_BUFFER_FULL
-                        pushAudio();
                     }
                     if (event & 4) { // EVENT_UNTIL_TICKS
                         const currentTicks = module._emulator_get_ticks_f64(e);
@@ -582,150 +597,112 @@
                     }
                 }
             }
-            
+
             function renderFrame() {
-                // binjgb frame buffer is RGBA 160x144 (SCREEN_WIDTH x SCREEN_HEIGHT)
                 const imgData = ctx.createImageData(160, 144);
                 imgData.data.set(frameBuffer);
                 ctx.putImageData(imgData, 0, 0);
                 frameCount++;
                 frameCounter.textContent = frameCount;
             }
-            
-            function pushAudio() {
-                // Audio handled by binjgb internally via AudioContext
-            }
-            
+
             function rafCallback(startMs) {
-                rafCancelToken = requestAnimationFrame(rafCallback);
-                
+                rafCancelToken = window.requestAnimationFrame(rafCallback);
+
                 const startSec = startMs / 1000;
                 const deltaSec = Math.max(startSec - (lastRafSec || startSec), 0);
                 lastRafSec = startSec;
-                
+
                 const startTicks = module._emulator_get_ticks_f64(e);
                 const deltaTicks = Math.min(deltaSec, 5/60) * CPU_TICKS_PER_SECOND;
                 const runUntilTicks = (startTicks + deltaTicks - leftoverTicks) | 0;
-                
+
                 runUntil(runUntilTicks);
                 leftoverTicks = (module._emulator_get_ticks_f64(e) - runUntilTicks) | 0;
-                
+
                 // Update FPS
                 const fps = Math.min(1 / deltaSec, 10000) || 60;
                 fpsCounter.textContent = fps.toFixed(0);
-                
+
                 // Debug
                 if (frameCount % 60 === 0) {
                     console.log('RAF:', frameCount, 'ticks:', module._emulator_get_ticks_f64(e), 'fps:', fps.toFixed(0));
                 }
             }
-            
-            function requestAnimationFrame() {
-                rafCancelToken = window.requestAnimationFrame(rafCallback);
+
+            function startRaf() {
+                if (rafCancelToken === null) {
+                    lastRafSec = 0;
+                    rafCancelToken = window.requestAnimationFrame(rafCallback);
+                }
             }
-            
-            function cancelAnimationFrame() {
-                if (rafCancelToken) {
+
+            function stopRaf() {
+                if (rafCancelToken !== null) {
                     window.cancelAnimationFrame(rafCancelToken);
                     rafCancelToken = null;
                 }
             }
-            
-            // Input handling
-            const keyFuncs = {
-                'ArrowUp': () => module._set_joyp_up(e, true),
-                'ArrowDown': () => module._set_joyp_down(e, true),
-                'ArrowLeft': () => module._set_joyp_left(e, true),
-                'ArrowRight': () => module._set_joyp_right(e, true),
-                'KeyZ': () => module._set_joyp_B(e, true),
-                'KeyX': () => module._set_joyp_A(e, true),
-                'Enter': () => module._set_joyp_start(e, true),
-                'Tab': () => module._set_joyp_select(e, true),
-            };
-            
-            const keyUpFuncs = {
-                'ArrowUp': () => module._set_joyp_up(e, false),
-                'ArrowDown': () => module._set_joyp_down(e, false),
-                'ArrowLeft': () => module._set_joyp_left(e, false),
-                'ArrowRight': () => module._set_joyp_right(e, false),
-                'KeyZ': () => module._set_joyp_B(e, false),
-                'KeyX': () => module._set_joyp_A(e, false),
-                'Enter': () => module._set_joyp_start(e, false),
-                'Tab': () => module._set_joyp_select(e, false),
-            };
-            
-            window.addEventListener('keydown', (event) => {
-                if (event.code in keyFuncs) {
-                    keyFuncs[event.code]();
-                    event.preventDefault();
-                }
-            });
-            
-            window.addEventListener('keyup', (event) => {
-                if (event.code in keyUpFuncs) {
-                    keyUpFuncs[event.code]();
-                    event.preventDefault();
-                }
-            });
-            
+
             return {
                 e,
                 module,
                 romDataPtr,
-                run: requestAnimationFrame,
-                stop: cancelAnimationFrame,
+                audioCtx: AUDIO_CTX,
+                run: startRaf,
+                stop: stopRaf,
                 pause: () => {
-                    cancelAnimationFrame();
-                    AUDIO_CTX.suspend();
+                    stopRaf();
+                    if (AUDIO_CTX.state === 'running') AUDIO_CTX.suspend().catch(() => {});
                 },
                 resume: () => {
-                    requestAnimationFrame();
-                    AUDIO_CTX.resume();
+                    if (AUDIO_CTX.state === 'suspended') AUDIO_CTX.resume().catch(() => {});
+                    startRaf();
                 },
                 reset: () => {
-                    // Reset by reloading
+                    stopRaf();
                     module._emulator_delete(e);
+                    module._joypad_delete(joypadBufferPtr);
                     module._free(romDataPtr);
+                    if (AUDIO_CTX.close) AUDIO_CTX.close().catch(() => {});
                     startEmulator(romBuffer);
                 }
             };
         }
-        
+
         function pauseGame() {
-            if (emulator) {
-                emulator.pause();
-                isRunning = false;
-                gameStatus.textContent = '已暫停';
-                btnStart.disabled = false;
-                btnStart.textContent = '繼續';
-                btnPause.disabled = true;
-            }
+            if (!emulator || isPaused) return;
+            emulator.pause();
+            isRunning = false;
+            isPaused = true;
+            gameStatus.textContent = '已暫停';
+            updateButtons();
         }
-        
+
         function resumeGame() {
-            if (emulator) {
-                emulator.resume();
-                isRunning = true;
-                gameStatus.textContent = '執行中';
-                btnStart.disabled = true;
-                btnStart.textContent = '開始遊戲';
-                btnPause.disabled = false;
-            }
+            if (!emulator || !isPaused) return;
+            emulator.resume();
+            isRunning = true;
+            isPaused = false;
+            gameStatus.textContent = '執行中';
+            updateButtons();
         }
-        
+
+        function togglePause() {
+            if (isPaused) resumeGame(); else pauseGame();
+        }
+
         function resetGame() {
-            if (emulator) {
-                emulator.reset();
-                frameCount = 0;
-                frameCounter.textContent = 0;
-                gameStatus.textContent = '已重置並執行中';
-                isRunning = true;
-                btnStart.disabled = true;
-                btnStart.textContent = '開始遊戲';
-                btnPause.disabled = false;
-            }
+            if (!emulator) return;
+            emulator.reset();
+            frameCount = 0;
+            frameCounter.textContent = '0';
+            isRunning = true;
+            isPaused = false;
+            gameStatus.textContent = '已重置並執行中';
+            updateButtons();
         }
-        
+
         function toggleFullscreen() {
             if (!document.fullscreenElement) {
                 canvas.parentElement.requestFullscreen().catch(err => console.warn('全螢幕失敗:', err));
@@ -733,55 +710,105 @@
                 document.exitFullscreen();
             }
         }
-        
+
         // Virtual button handlers
+        function bindJoyButton(btn, key) {
+            let active = false;
+            let pressedAt = 0;
+            let releaseTimer = null;
+            const MIN_PRESS_MS = 60; // guarantee short taps span at least a few frames
+
+            const press = (ev) => {
+                if (ev && ev.cancelable) ev.preventDefault();
+                if (active) return;
+                if (releaseTimer) { clearTimeout(releaseTimer); releaseTimer = null; }
+                active = true;
+                pressedAt = performance.now();
+                btn.classList.add('pressed');
+                setJoypad(key, true);
+            };
+
+            const release = (ev) => {
+                if (ev && ev.cancelable) ev.preventDefault();
+                if (!active) return;
+                active = false;
+                btn.classList.remove('pressed');
+                const wait = Math.max(0, MIN_PRESS_MS - (performance.now() - pressedAt));
+                releaseTimer = setTimeout(() => {
+                    releaseTimer = null;
+                    if (!active) setJoypad(key, false);
+                }, wait);
+            };
+
+            if (window.PointerEvent) {
+                btn.addEventListener('pointerdown', (ev) => {
+                    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+                    try { btn.setPointerCapture(ev.pointerId); } catch (_) {}
+                    press(ev);
+                });
+                btn.addEventListener('pointerup', release);
+                btn.addEventListener('pointercancel', release);
+                btn.addEventListener('lostpointercapture', release);
+            } else {
+                btn.addEventListener('mousedown', press);
+                btn.addEventListener('mouseup', release);
+                btn.addEventListener('mouseleave', release);
+                btn.addEventListener('touchstart', press, { passive: false });
+                btn.addEventListener('touchend', release, { passive: false });
+                btn.addEventListener('touchcancel', release);
+            }
+            btn.addEventListener('contextmenu', (ev) => ev.preventDefault());
+        }
+
         document.querySelectorAll('[data-key]').forEach(btn => {
             const key = btn.dataset.key;
-            const isDirectional = ['up','down','left','right'].includes(key);
-            const isAction = ['a','b','start','select'].includes(key);
-            const isSystem = ['pause','reset'].includes(key);
-            
-            if (isDirectional || isAction) {
-                const downFunc = () => {
-                    if (key === 'up') emulator.module._set_joyp_up(emulator.e, true);
-                    else if (key === 'down') emulator.module._set_joyp_down(emulator.e, true);
-                    else if (key === 'left') emulator.module._set_joyp_left(emulator.e, true);
-                    else if (key === 'right') emulator.module._set_joyp_right(emulator.e, true);
-                    else if (key === 'a') emulator.module._set_joyp_A(emulator.e, true);
-                    else if (key === 'b') emulator.module._set_joyp_B(emulator.e, true);
-                    else if (key === 'start') emulator.module._set_joyp_start(emulator.e, true);
-                    else if (key === 'select') emulator.module._set_joyp_select(emulator.e, true);
-                };
-                const upFunc = () => {
-                    if (key === 'up') emulator.module._set_joyp_up(emulator.e, false);
-                    else if (key === 'down') emulator.module._set_joyp_down(emulator.e, false);
-                    else if (key === 'left') emulator.module._set_joyp_left(emulator.e, false);
-                    else if (key === 'right') emulator.module._set_joyp_right(emulator.e, false);
-                    else if (key === 'a') emulator.module._set_joyp_A(emulator.e, false);
-                    else if (key === 'b') emulator.module._set_joyp_B(emulator.e, false);
-                    else if (key === 'start') emulator.module._set_joyp_start(emulator.e, false);
-                    else if (key === 'select') emulator.module._set_joyp_select(emulator.e, false);
-                };
-                
-                btn.addEventListener('mousedown', (e) => { e.preventDefault(); downFunc(); });
-                btn.addEventListener('mouseup', (e) => { e.preventDefault(); upFunc(); });
-                btn.addEventListener('mouseleave', upFunc);
-                btn.addEventListener('touchstart', (e) => { e.preventDefault(); downFunc(); });
-                btn.addEventListener('touchend', (e) => { e.preventDefault(); upFunc(); });
-                btn.addEventListener('touchcancel', upFunc);
-            } else if (isSystem) {
-                btn.addEventListener('click', () => {
-                    if (key === 'pause') pauseGame();
-                    if (key === 'reset') resetGame();
-                });
+            if (JOY_FUNCS[key]) {
+                bindJoyButton(btn, key);
+            } else if (key === 'pause') {
+                btn.addEventListener('click', togglePause);
+            } else if (key === 'reset') {
+                btn.addEventListener('click', resetGame);
             }
         });
-        
-        btnStart.addEventListener('click', () => { if (isRunning) pauseGame(); else resumeGame(); });
-        btnPause.addEventListener('click', () => { if (isRunning) pauseGame(); });
-        btnReset.addEventListener('click', resetGame);
+
+        // Physical keyboard support (registered once, always uses current emulator)
+        const KEY_TO_JOY = {
+            'ArrowUp': 'up', 'ArrowDown': 'down', 'ArrowLeft': 'left', 'ArrowRight': 'right',
+            'KeyZ': 'b', 'KeyX': 'a', 'Enter': 'start', 'Tab': 'select',
+            'ShiftRight': 'select', 'ShiftLeft': 'select'
+        };
+
+        window.addEventListener('keydown', (event) => {
+            if (event.code in KEY_TO_JOY) {
+                setJoypad(KEY_TO_JOY[event.code], true);
+                event.preventDefault();
+            } else if (event.code === 'KeyP' && !event.repeat) {
+                togglePause();
+                event.preventDefault();
+            } else if (event.code === 'KeyR' && !event.repeat) {
+                resetGame();
+                event.preventDefault();
+            }
+        });
+
+        window.addEventListener('keyup', (event) => {
+            if (event.code in KEY_TO_JOY) {
+                setJoypad(KEY_TO_JOY[event.code], false);
+                event.preventDefault();
+            }
+        });
+
+        // Resume WebAudio on first user gesture
+        function unlockAudio() {
+            if (emulator && emulator.audioCtx && emulator.audioCtx.state === 'suspended' && !isPaused) {
+                emulator.audioCtx.resume().catch(() => {});
+            }
+        }
+        window.addEventListener('pointerdown', unlockAudio, { passive: true });
+        window.addEventListener('keydown', unlockAudio);
+
         btnFullscreen.addEventListener('click', toggleFullscreen);
-        
+
         // Start initialization
         initEmulator();
     </script>
