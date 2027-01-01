@@ -398,4 +398,4 @@ class Gameboy {
         else if(t&0x10){ this.if&=~0x10; this.pushWord(this.regs.pc); this.regs.pc=0x60; }
     }
 }
-window.Gameboy = Gameboy;
+window.Gameboy = Gameboy;// force rebuild Fri Jan  1 08:38:45 UTC 2027
