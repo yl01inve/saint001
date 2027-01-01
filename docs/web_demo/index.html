@@ -1102,69 +1102,77 @@
     
     <script>
         // ===== 初始化遊戲 =====
-        const canvas = document.getElementById('lcd');
-        const loadingOverlay = document.getElementById('loading-overlay');
-        const btnStart = document.getElementById('btn-start');
-        const btnPause = document.getElementById('btn-pause');
-        const btnReset = document.getElementById('btn-reset');
-        const btnFullscreen = document.getElementById('btn-fullscreen');
-        const fpsCounter = document.getElementById('fps-counter');
-        const frameCounter = document.getElementById('frame-counter');
-        const gameStatus = document.getElementById('game-status');
+        // 等待 DOM 完全載入
+        document.addEventListener('DOMContentLoaded', async () => {
+            const canvas = document.getElementById('lcd');
+            const loadingOverlay = document.getElementById('loading-overlay');
+            const btnStart = document.getElementById('btn-start');
+            const btnPause = document.getElementById('btn-pause');
+            const btnReset = document.getElementById('btn-reset');
+            const btnFullscreen = document.getElementById('btn-fullscreen');
+            const fpsCounter = document.getElementById('fps-counter');
+            const frameCounter = document.getElementById('frame-counter');
+            const gameStatus = document.getElementById('game-status');
 
-        let gb = null;
-        let animationId = null;
-        let lastTime = 0;
-        let frameCount = 0;
-        let isRunning = false;
-
-        // 設置 Canvas 尺寸
-        const SCALE = 3;
-        canvas.width = 160 * SCALE;
-        canvas.height = 144 * SCALE;
-        const ctx = canvas.getContext('2d');
-        ctx.imageSmoothingEnabled = false;
-
-        // 載入 ROM 並啟動模擬器
-        async function loadROM() {
-            try {
-                gameStatus.textContent = '下載 ROM...';
-                const response = await fetch('./saint001.gb');
-                if (!response.ok) throw new Error('ROM 載入失敗: ' + response.status);
-                const arrayBuffer = await response.arrayBuffer();
-                const rom = new Uint8Array(arrayBuffer);
-                
-                gameStatus.textContent = '初始化模擬器...';
-                
-                // 創建 Gameboy 實例
-                if (typeof Gameboy === 'undefined') {
-                    throw new Error('Gameboy library not loaded');
-                }
-                
-                gb = new Gameboy();
-                window.gb = gb; // Expose globally for testing
-                
-                // 載入 ROM
-                gb.loadROM(rom);
-                
-                // 設置畫面回調
-                gb.setCanvas(canvas);
-                
-                // 啟動模擬器
-                gb.start();
-                
-                loadingOverlay.classList.add('hidden');
-                btnStart.disabled = false;
-                btnReset.disabled = false;
-                gameStatus.textContent = '執行中';
-                isRunning = true;
-                
-            } catch (error) {
-                console.error('載入錯誤:', error);
-                gameStatus.textContent = '錯誤: ' + error.message;
-                loadingOverlay.innerHTML = `<p style="color: #ff4444;">載入失敗: ${error.message}</p>`;
+            // 驗證所有元素存在
+            if (!canvas || !loadingOverlay || !btnStart || !btnPause || !btnReset || !btnFullscreen || !fpsCounter || !frameCounter || !gameStatus) {
+                console.error('DOM elements not found!');
+                return;
             }
-        }
+
+            let gb = null;
+            let animationId = null;
+            let lastTime = 0;
+            let frameCount = 0;
+            let isRunning = false;
+
+            // 設置 Canvas 尺寸
+            const SCALE = 3;
+            canvas.width = 160 * SCALE;
+            canvas.height = 144 * SCALE;
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = false;
+
+            // 載入 ROM 並啟動模擬器
+            async function loadROM() {
+                try {
+                    gameStatus.textContent = '下載 ROM...';
+                    const response = await fetch('./saint001.gb');
+                    if (!response.ok) throw new Error('ROM 載入失敗: ' + response.status);
+                    const arrayBuffer = await response.arrayBuffer();
+                    const rom = new Uint8Array(arrayBuffer);
+                    
+                    gameStatus.textContent = '初始化模擬器...';
+                    
+                    // 創建 Gameboy 實例
+                    if (typeof Gameboy === 'undefined') {
+                        throw new Error('Gameboy library not loaded');
+                    }
+                    
+                    gb = new Gameboy();
+                    window.gb = gb; // Expose globally for testing
+                    
+                    // 載入 ROM
+                    gb.loadROM(rom);
+                    
+                    // 設置畫面回調
+                    gb.setCanvas(canvas);
+                    
+                    // 啟動模擬器
+                    gb.start();
+                    
+                    loadingOverlay.classList.add('hidden');
+                    btnStart.disabled = false;
+                    btnReset.disabled = false;
+                    gameStatus.textContent = '執行中';
+                    isRunning = true;
+                    
+                } catch (error) {
+                    console.error('載入錯誤:', error);
+                    gameStatus.textContent = '錯誤: ' + error.message;
+                    loadingOverlay.innerHTML = `<p style="color: #ff4444;">載入失敗: ${error.message}</p>`;
+                }
+            }
 
         function pauseGame() {
             if (gb) {
@@ -1257,7 +1265,7 @@
 
         // 虛擬鍵盤觸控處理
         function setupVirtualKeyboard() {
-            const vkButtons = document.queryAll('.vk-btn[data-key]');
+            const vkButtons = document.querySelectorAll('.vk-btn[data-key]');
             const activeKeys = new Set();
 
             function pressKey(key) {
@@ -1276,9 +1284,6 @@
                 }
             }
 
-            // Touch events
-            const vkButtons = document.querySelectorAll('.vk-btn[data-key]');
-            
             vkButtons.forEach(btn => {
                 const key = btn.dataset.key;
                 
