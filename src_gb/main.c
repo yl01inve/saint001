@@ -12,13 +12,11 @@
 /* ------------------------------------------------------------------ */
 /* states                                                              */
 /* ------------------------------------------------------------------ */
-#define ST_STARS    0
-#define ST_TITLE    1
-#define ST_NOSAVE   2
-#define ST_STORY1   3
-#define ST_STORY2   4
-#define ST_MAP      5
-#define ST_PARTY    6
+#define ST_STARS     0
+#define ST_TITLE     1
+#define ST_NOSAVE    2
+#define ST_GAMESTART 3   /* NES "GAME START !!" sanctuary banner */
+#define ST_PARTY     6
 #define ST_STATUS   7
 #define ST_BATTLE   8
 #define ST_PAUSE    9
@@ -489,14 +487,8 @@ static void state_enter(uint8_t st) {
         case ST_NOSAVE:
             load_nosave();
             break;
-        case ST_STORY1:
-            load_story1();
-            break;
-        case ST_STORY2:
-            load_story2();
-            break;
-        case ST_MAP:
-            load_map();
+        case ST_GAMESTART:
+            load_gamestart();
             break;
         case ST_PARTY:
             if (party_sel == 0) load_party0();
@@ -561,7 +553,7 @@ void main(void) {
                 }
                 if (pressed & (J_START | J_A)) {
                     if (menu_sel == 0) {
-                        state_enter(ST_STORY1);
+                        state_enter(ST_GAMESTART);
                     } else {
                         state_enter(ST_NOSAVE);
                     }
@@ -575,18 +567,12 @@ void main(void) {
                 }
                 break;
 
-            case ST_STORY1:
-                if (pressed & (J_START | J_A)) state_enter(ST_STORY2);
+            /* NES: "GAME START !!" banner advances on START (not A). */
+            case ST_GAMESTART:
+                if (pressed & J_START) state_enter(ST_PARTY);
                 break;
 
-            case ST_STORY2:
-                if (pressed & (J_START | J_A)) state_enter(ST_MAP);
-                break;
-
-            case ST_MAP:
-                if (pressed & (J_START | J_A)) state_enter(ST_PARTY);
-                break;
-
+            /* NES: D-pad moves the cursor, START confirms the Saint. */
             case ST_PARTY:
                 if (pressed & (J_LEFT | J_RIGHT | J_UP | J_DOWN)) {
                     uint8_t old;
@@ -604,7 +590,7 @@ void main(void) {
                     }
                     place_cursor_party();
                 }
-                if (pressed & (J_START | J_A)) {
+                if (pressed & J_START) {
                     char_sel = party_sel;
                     state_enter(ST_STATUS);
                 }

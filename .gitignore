@@ -8,6 +8,10 @@ test.gb
 
 # Local tooling / screenshots from verification runs
 node_modules/
+package.json
+package-lock.json
+test_demo.js
+test_rom.asm
 __pycache__/
 *.pyc
 *.bak

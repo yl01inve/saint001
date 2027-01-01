@@ -12,17 +12,9 @@
    "bank": 1,
    "ntiles": 69
   },
-  "story1": {
+  "gamestart": {
    "bank": 2,
-   "ntiles": 205
-  },
-  "story2": {
-   "bank": 2,
-   "ntiles": 173
-  },
-  "map": {
-   "bank": 2,
-   "ntiles": 233
+   "ntiles": 216
   },
   "party0": {
    "bank": 3,

@@ -227,7 +227,47 @@ def build_nosave():
     return idx
 
 # ==========================================================================
-# story screens
+# SCREEN: authentic NES "GAME START !!" sanctuary banner (localized)
+# Replaces the invented story pages so the opening flow matches the NES ROM:
+#   title starfield -> title menu -> GAME START banner -> party select
+# ==========================================================================
+def build_gamestart():
+    idx = new_idx(3)
+    rgb = load_nes('nes-gamestart.png')
+    mapping = {
+        (0, 0, 0): 3,
+        (255, 255, 255): 0,
+        (190, 190, 190): 0,
+        (117, 117, 117): 1,
+        (60, 190, 255): 1,
+        (203, 77, 12): 2,
+        (0, 113, 239): 2,
+        (36, 24, 142): 2,
+    }
+    ci = map_colors(rgb, mapping, default=3)
+    # Scale NES sanctuary/temple art (256x170) to 160x104, keeping dark strokes
+    src = ci[:170, :]
+    th, tw = 104, W
+    sh, sw = src.shape
+    for ty in range(th):
+        y0 = int(ty * sh / th); y1 = max(y0 + 1, int((ty + 1) * sh / th))
+        for tx in range(tw):
+            x0 = int(tx * sw / tw); x1 = max(x0 + 1, int((tx + 1) * sw / tw))
+            blk = src[y0:y1, x0:x1]
+            nz = blk[blk != 3]
+            idx[ty, tx] = nz.min() if len(nz) else 3
+    # NES light-gray message box (localized "GAME START !!" -> "遊戲開始！！")
+    idx[104:144, :] = 0
+    idx[104:106, :] = 2
+    idx[106:108, 4:156] = 3
+    idx[142:144, :] = 2
+    idx[108:142, 4:6] = 3
+    idx[108:142, 154:156] = 3
+    draw_cn_centered(idx, 117, '遊戲開始！！', 3)
+    return idx
+
+# ==========================================================================
+# story screens (unused in faithful opening flow; kept as reference)
 # ==========================================================================
 def build_story(page):
     idx = new_idx(3)
@@ -469,7 +509,7 @@ if __name__=='__main__':
     preview(build_title_stars(),'title_stars')
     preview(build_title_menu(),'title_menu')
     preview(build_nosave(),'nosave')
-    preview(build_story(1),'story1')
+    preview(build_gamestart(),'gamestart')
     preview(build_story(2),'story2')
     preview(build_map(),'map')
     for i in range(4):
@@ -747,9 +787,7 @@ def export_all():
         ('title_stars', build_title_stars(), 1),
         ('title_menu', build_title_menu(), 1),
         ('nosave', build_nosave(), 1),
-        ('story1', build_story(1), 2),
-        ('story2', build_story(2), 2),
-        ('map', build_map(), 2),
+        ('gamestart', build_gamestart(), 2),
         ('party0', build_party(0), 3),
         ('party1', build_party(1), 3),
         ('party2', build_party(2), 6),

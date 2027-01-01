@@ -5,9 +5,7 @@
 void load_title_stars(void) BANKED;
 void load_title_menu(void) BANKED;
 void load_nosave(void) BANKED;
-void load_story1(void) BANKED;
-void load_story2(void) BANKED;
-void load_map(void) BANKED;
+void load_gamestart(void) BANKED;
 void load_party0(void) BANKED;
 void load_party1(void) BANKED;
 void load_party2(void) BANKED;
