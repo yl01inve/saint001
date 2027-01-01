@@ -1,5 +1,5 @@
 // Game Boy DMG-01 Emulator - Minimal Working Implementation
-// Based on the original Saint Seiya NES ROM reverse engineering
+// Simplified but functional implementation for web demo
 
 class Gameboy {
     constructor() {
@@ -11,7 +11,7 @@ class Gameboy {
         this.oam = new Uint8Array(0xA0);
         
         // Registers
-        this.regs = { a:0, f:0xB0, b:0, c:0x13, d:0, e:0xD8, h:0x01, l:0x4D, sp:0xFFFE, pc:0x0100 };
+        this.regs = { a:0, f:0xB0, b:0, c:0, d:0, e:0, h:0, l:0, sp:0xFFFE, pc:0x0100 };
         this.ime = false;
         this.halted = false;
         
@@ -33,7 +33,13 @@ class Gameboy {
         this.cycles = 0;
         this.divCycles = 0;
         this.timerCycles = 0;
-        this.lcd = { line: 0, lyc: 0, scx: 0, scy: 0, wx: 0, wy: 0, bgp: 0xFC, obp0: 0xFF, obp1: 0xFF, lineCycles: 0 };
+        this.lcd = { 
+            canvas: null, ctx: null, 
+            frameBuffer: new Uint8Array(160 * 144),
+            line: 0, lyc: 0, scx: 0, scy: 0, wx: 0, wy: 0, 
+            bgp: 0xFC, obp0: 0xFF, obp1: 0xFF, 
+            lineCycles: 0 
+        };
         this.frameBuffer = new Uint8Array(160 * 144);
         this.frameCount = 0;
         
@@ -94,7 +100,8 @@ class Gameboy {
         this.lcd.canvas = canvas;
         this.lcd.ctx = canvas.getContext('2d');
         this.lcd.ctx.imageSmoothingEnabled = false;
-        canvas.width = 160; canvas.height = 144;
+        canvas.width = 160;
+        canvas.height = 144;
     }
     
     run() {
@@ -106,7 +113,7 @@ class Gameboy {
         const step = 1000/60;
         while (this.accumTime >= step) {
             this.stepFrame(16.67);
-            this.accumTime = (this.accumTime || 0) - 16.67;
+            this.accumTime = (this.accumTime || 0) - step;
         }
         this.render();
         if (this.frameCallback) this.frameCallback(this.lcd.frameBuffer);
@@ -209,6 +216,7 @@ class Gameboy {
         } else if (addr < 0xFEA0) {
             this.oam[addr & 0xFF] = val;
         } else if (addr < 0xFF00) {
+            return 0xFF;
         } else if (addr < 0xFF80) {
             this.ioWrite(addr & 0x7F, val);
         } else if (addr < 0xFFFF) {
