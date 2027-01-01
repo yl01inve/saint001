@@ -44,11 +44,12 @@
 5. `CHARACTER POWER LEVEL DATA / SEVENSENSES 0000`，四人 COSMO/LIFE 099（按 START）
 6. 橫向卷軸移動／戰場（HUD `セイヤ COSMO 099 LIFE 099`，地名如 `シリウス`）
 
-## 內容規模
+## 已驗證的動作資料
 
-- 十二宮（`CPX #$0C` @ `$D762`），加上 `$C588`/`$C92D`/`$C54B` 等閾值推測另有約 10–20 個事件／子關卡。
-- 約 50–100 筆敵人／Boss／動畫參數記錄（bank 4/5 結構化表格）；四位可用角色；數十組對話／UI 字串（`$CBD8` 5 項指標表、`$CBC2` `$FF` 結尾字串寫入器）。未發現傳統道具庫，屬 COSMO 消耗＋LIFE 的動作戰鬥系統。
-- 文字為 **CHR 點陣 tile-index 字串**，非 Shift-JIS：ASCII/小假名 1×1 tile、漢字／假名 2×2 tile 夾 `$0F` 空白；2bpp planar 與 GB 相同但 plane 順序相反，可腳本轉換、tile index 直接對應。
+- 第一動作關 `$02` 的世界指標位於固定 bank `$D0A2`，共有七頁；每頁是 16 欄 × 11 列地形與 64 bytes attribute。
+- 地形 byte 是 metatile／碰撞索引，**不是敵人 HP 或座標**。完整位址、跳躍表與 metasprite 對照見 `docs/reverse/action_engine.md`。
+- 文字為 **CHR 點陣 tile-index 字串**，非 Shift-JIS。NES 每 tile 是 8 bytes plane 0 後接 8 bytes plane 1；GB 則是每列兩個 plane 交錯，必須逐列重排，不能誤稱 plane 順序相反。
+- 舊版曾把 bank 4/5 未引用區域猜成敵人表並填入零值；該資料已移除，不作為移植依據。
 
 ## DMG-01 移植的硬體落差（1:1 所需工作量）
 

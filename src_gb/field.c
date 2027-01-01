@@ -1,376 +1,581 @@
 /*
- * Horizontal scrolling field engine — faithful port of NES side-scrolling
- * temple travel mode (NES state $00=$71..$75, $0200=FF).
- * Based on MMC1-aware disassembly of fixed bank 7 $C180-$C7B6+.
+ * NES action-stage player/kernel port for DMG-01.
+ *
+ * Directly transcribed from the verified Japanese ROM:
+ *   bank 0 $B3E2  collision probes
+ *   bank 1 $9211/$924D/$926C/$927A  speed/animation/attack/life counters
+ *   bank 3 $AAE4/$AB3F  action dispatch and ground movement
+ *   bank 3 $BB76/$BBCA/$BCD3  jump/attack/jump physics
+ *   bank 3 $A250  straight projectile movement
+ *   bank 3 $B94B/$BAD3  metasprite selection and OAM output
+ *
+ * Enemy objects, temple events and the APU score are separate, unported
+ * modules.  No substitute enemy AI, damage, healing or stage progression is
+ * implemented here.
  */
 
 #include <gb/gb.h>
 #include <stdint.h>
 #include "../src/gen/assets.h"
+#include "../src/gen/action_data.h"
 #include "common.h"
-#include "stage_data.h"
 
-/* forward declare sfx (defined in main.c) */
-extern void sfx(uint8_t pitch, uint8_t decay);
+#pragma bank 7
 
-/* ------------------------------------------------------------------ */
-/* field state                                                          */
-/* ------------------------------------------------------------------ */
-#define GROUND_Y      96    /* player feet Y on ground (160x144 screen) */
-#define PLAYER_W      16
-#define PLAYER_H      32
-#define MAX_ENEMIES   3
+#define NES_SCREEN_CROP_Y 64
+#define PLAYER_MIN_X 0x10
+#define PLAYER_SCROLL_X 0x80
+#define PLAYER_MAX_X 0xE0
+#define WORLD_MAX_PAGE 6
+#define ACTION_WALK 0x10
+#define ACTION_CROUCH 0x20
+#define ACTION_JUMP 0x30
+#define ACTION_DROP 0x50
+#define ACTION_PIT 0x80
+#define DIR_RIGHT 0x40
+#define MAX_PLAYER_SPRITES 12
+#define PROJECTILE_SPRITE 12
 
-static uint8_t px;              /* player screen X (0..159) */
-static uint8_t pface;           /* 0=right, 1=left */
-static uint8_t patk, patk_hit;  /* attack timer, hit mask */
-static uint8_t phurt;           /* hurt flash timer */
-static uint8_t pdead, dead_timer;
-static uint16_t py16;           /* player height above ground (half-pixels) */
-static int8_t pvy;              /* vertical velocity (half-pixels/frame) */
+static uint8_t px, py, py_high, pface;
+static uint8_t action, previous_action;
+static uint8_t jump_step, jump_hold, high_jump;
+static uint8_t attack_step, attack_hold;
+static uint8_t drop_lock, landing_lock;
+static uint8_t speed_ground, speed_same, speed_opposite;
+static uint8_t idle_counter;
+static uint8_t pit_timer, life_drain;
+static uint8_t hurt_timer;
+static uint16_t world_x;
+static uint8_t scroll_delta;
+static uint16_t camera_tile;
 static uint8_t life, cosmo;
-static uint8_t star_timer, star_x, star_y;
-static uint8_t scroll_x;        /* background scroll offset in pixels (0..255) */
+static uint8_t last_life, last_cosmo;
 
-/* ------------------------------------------------------------------ */
-/* helpers                                                              */
-/* ------------------------------------------------------------------ */
+/* Collision probes use the original zero-page names in comments. */
+static uint8_t col_4f, col_50, col_51, col_52, col_53, col_54, col_55, col_56;
 
-static uint8_t player_base(void) {
-    return (char_sel == 0) ? SPR_PLAYER0 :
-           (char_sel == 1) ? SPR_PLAYER1 :
-           (char_sel == 2) ? SPR_PLAYER2 : SPR_PLAYER3;
+static uint8_t projectile_active, projectile_x, projectile_y;
+static uint8_t projectile_direction, projectile_range, chain_length;
+
+static const uint8_t projectile_ranges[20] = {
+    /* bank 3 $BCAE: indexed by ((COSMO_high >> 1) * 4 + character). */
+    0x03,0x01,0x04,0x06, 0x06,0x03,0x0A,0x0A,
+    0x0C,0x08,0x10,0x0E, 0x18,0x0C,0x16,0x12,
+    0x30,0x10,0x1C,0x16
+};
+
+static uint8_t map_at(uint16_t x, uint8_t y) {
+    uint16_t column = x >> 4;
+    uint8_t row = y >> 4;
+    if (column >= ACTION_SCREEN_COUNT * 16 || row >= 11) return 0x02;
+    return action_collision[column * 11 + row];
 }
 
-static uint8_t player_top(void) {
-    return (uint8_t)(GROUND_Y - PLAYER_H - (py16 >> 1));
+static void collision_update(void) {
+    uint16_t base_x = world_x + px;
+    uint8_t aligned_y = (py + 8) & 0xF0;
+    uint8_t lower_y = aligned_y + ((py == 0x88) ? 0x18 : 0x10);
+
+    col_4f = map_at(base_x + 8, py + 32);             /* $4F: feet */
+    col_56 = map_at(base_x + 8, aligned_y);           /* $56: head/body */
+    col_50 = map_at(base_x + 16, lower_y);            /* $50: right lower */
+    col_53 = map_at(base_x, lower_y);                 /* $53: left lower */
+    col_51 = map_at(base_x + 16, aligned_y);          /* $51: right upper */
+    col_54 = map_at(base_x, aligned_y);               /* $54: left upper */
+    col_52 = map_at(base_x + 24, py + 32);            /* $52: right ahead */
+    col_55 = map_at(base_x - 8, py + 32);             /* $55: left ahead */
 }
 
-static void spawn_star(uint8_t sx, uint8_t sy) {
-    star_timer = 12; star_x = sx; star_y = sy;
+static uint8_t right_solid(uint8_t value) {
+    return (value >= 0x80 && value < 0x88) || (value >= 0xE0 && value < 0xF0);
+}
+
+static uint8_t left_solid_lower(uint8_t value) {
+    return (value >= 0x78 && value < 0x80) ||
+           (value >= 0x88 && value < 0x90) || (value >= 0xE0 && value < 0xF0);
+}
+
+static uint8_t left_solid_upper(uint8_t value) {
+    return (value >= 0x88 && value < 0x90) || (value >= 0xE0 && value < 0xF0);
+}
+
+static void load_world_column(uint16_t source_column) {
+    uint8_t data[ACTION_WORLD_TILE_ROWS];
+    uint8_t row;
+    if (source_column >= ACTION_WORLD_TILE_WIDTH) return;
+    for (row = 0; row < ACTION_WORLD_TILE_ROWS; row++) {
+        data[row] = action_world_map[(uint16_t)row * ACTION_WORLD_TILE_WIDTH + source_column];
+    }
+    set_bkg_tiles((uint8_t)(source_column & 31), 0, 1, ACTION_WORLD_TILE_ROWS, data);
+}
+
+static void camera_update(void) {
+    uint16_t new_tile = world_x >> 3;
+    if (new_tile != camera_tile) {
+        camera_tile = new_tile;
+        load_world_column(camera_tile + 20);
+    }
+    SCX_REG = (uint8_t)world_x;
+    SCY_REG = 0;
 }
 
 static void hud_update(void) {
-    static uint8_t last_cosmo = 255, last_life = 255;
-    uint8_t buf[3];
+    uint8_t digits[3];
     if (cosmo != last_cosmo) {
         last_cosmo = cosmo;
-        buf[0] = STAGE_DIGIT_BASE + (cosmo / 100);
-        buf[1] = STAGE_DIGIT_BASE + ((cosmo / 10) % 10);
-        buf[2] = STAGE_DIGIT_BASE + (cosmo % 10);
-        set_bkg_tiles(2, 0, 3, 1, buf);  /* COSMO at top-left area */
+        digits[0] = STAGE_DIGIT_BASE + cosmo / 100;
+        digits[1] = STAGE_DIGIT_BASE + (cosmo / 10) % 10;
+        digits[2] = STAGE_DIGIT_BASE + cosmo % 10;
+        set_win_tiles(14, 1, 3, 1, digits);
     }
     if (life != last_life) {
         last_life = life;
-        buf[0] = STAGE_DIGIT_BASE + (life / 100);
-        buf[1] = STAGE_DIGIT_BASE + ((life / 10) % 10);
-        buf[2] = STAGE_DIGIT_BASE + (life % 10);
-        set_bkg_tiles(12, 0, 3, 1, buf); /* LIFE nearby */
+        digits[0] = STAGE_DIGIT_BASE + life / 100;
+        digits[1] = STAGE_DIGIT_BASE + (life / 10) % 10;
+        digits[2] = STAGE_DIGIT_BASE + life % 10;
+        set_win_tiles(14, 3, 3, 1, digits);
     }
 }
 
-/* ------------------------------------------------------------------ */
-/* background scroll (256-pixel wide map, 160-pixel window)            */
-/* ------------------------------------------------------------------ */
-static void scroll_bg(int8_t dx) {
-    if (dx > 0) {
-        scroll_x = (scroll_x + dx) & 0xFF;
-    } else if (dx < 0) {
-        scroll_x = (scroll_x - (uint8_t)(-dx)) & 0xFF;
-    }
-    /* Update visible 20-column window from 32-column map */
-    uint8_t tile_col = scroll_x >> 3;        /* which map column is at screen left */
-    uint8_t fine_x = scroll_x & 7;           /* fine scroll 0..7 */
-    SCX_REG = fine_x;
-
-    /* In a full implementation we'd update the tilemap columns as we cross
-       8-pixel boundaries. For now, the static map in VRAM covers enough. */
-    /* TODO: dynamic column loading for maps wider than 32 tiles */
-}
-
-/* ------------------------------------------------------------------ */
-/* player drawing                                                       */
-/* ------------------------------------------------------------------ */
-static void draw_player(void) {
-    uint8_t r, c, i, src_col, top, hide, base;
-    top = player_top();
-    base = player_base();
-    hide = pdead || (phurt && (phurt & 4));
-    for (r = 0; r < 4; r++) {
-        for (c = 0; c < 2; c++) {
-            i = r * 2 + c;
-            if (hide) { move_sprite(i, 0, 0); continue; }
-            src_col = pface ? (1 - c) : c;
-            set_sprite_tile(i, base + r * 2 + src_col);
-            set_sprite_prop(i, pface ? S_FLIPX : 0);
-            move_sprite(i, (uint8_t)(px + c * 8 + 8), (uint8_t)(top + r * 8 + 16));
-        }
+static void speed_update(void) {
+    uint8_t alternating = (frame & 1) + 1;  /* $30 */
+    if (char_sel == 1) {
+        speed_ground = alternating;
+        speed_same = 2;
+        speed_opposite = 1;
+    } else {
+        speed_ground = 1;
+        speed_same = alternating;
+        speed_opposite = frame & 1;
     }
 }
 
-/* ------------------------------------------------------------------ */
-/* enemy drawing                                                        */
-/* ------------------------------------------------------------------ */
-static void draw_enemy(uint8_t idx, Enemy *e) {
-    uint8_t base_s, r, c, i, src_col, flip, blink, jump, top, rows;
-    base_s = 8 + idx * 10;
-    blink = e->active && e->flash && (e->flash & 2);
-    if (!e->active || blink) {
-        for (i = 0; i < 10; i++) move_sprite(base_s + i, 0, 0);
-        return;
-    }
-    flip = e->facing_left;
-    jump = (e->y16 > 0 || e->vy != 0);
-    rows = jump ? 5 : 4;
-    top = (uint8_t)((jump ? 56 : 64) - (e->y16 >> 1));
-    for (r = 0; r < rows; r++) {
-        for (c = 0; c < 2; c++) {
-            i = r * 2 + c;
-            src_col = flip ? (1 - c) : c;
-            set_sprite_tile(base_s + i,
-                (jump ? SPR_ENEMY_JUMP : SPR_ENEMY_STAND) + r * 2 + src_col);
-            set_sprite_prop(base_s + i, flip ? S_FLIPX : 0);
-            move_sprite(base_s + i, (uint8_t)(e->x + c * 8 + 8),
-                        (uint8_t)(top + r * 8 + 16));
-        }
-    }
-    for (i = rows * 2; i < 10; i++) move_sprite(base_s + i, 0, 0);
+static void walk_action(void) {
+    action = (action & 0x0F) | ACTION_WALK;
 }
 
-static void draw_star(void) {
-    if (star_timer == 0) {
-        move_sprite(38, 0, 0); move_sprite(39, 0, 0);
-        return;
+static void move_right(uint8_t amount) {
+    if (amount == 0) return;
+    if (px < PLAYER_SCROLL_X) {
+        px += amount;
+        scroll_delta = 0;
+    } else if (world_x < WORLD_MAX_PAGE * 256 + 0xF8) {
+        world_x += amount;
+        scroll_delta = amount;
+    } else if (px < PLAYER_MAX_X) {
+        px += amount;
+        scroll_delta = 0;
+    } else {
+        action = 0;
+        scroll_delta = 0;
     }
-    set_sprite_tile(38, SPR_STAR); set_sprite_prop(38, 0);
-    set_sprite_tile(39, SPR_STAR + 1); set_sprite_prop(39, 0);
-    move_sprite(38, star_x + 8, star_y + 16);
-    move_sprite(39, star_x + 16, star_y + 16);
 }
 
-/* ------------------------------------------------------------------ */
-/* player physics & input                                               */
-/* ------------------------------------------------------------------ */
-static uint8_t move_blocked(uint8_t nx) {
-    for (uint8_t i = 0; i < MAX_ENEMIES; i++) {
-        if (!enemies[i].active) continue;
-        uint8_t ex = enemies[i].x;
-        if ((ex + 14 > nx) && (ex < nx + 14)) return 1;
-    }
-    return 0;
+static void move_left(uint8_t amount) {
+    if (px >= PLAYER_MIN_X && amount <= px) px -= amount;
+    scroll_delta = 0;
 }
 
-static void player_update(void) {
-    if (phurt) phurt--;
-    if (patk) patk--;
-
-    /* horizontal movement */
-    if (joy & J_LEFT) {
-        uint8_t nx = (px > 2) ? px - 2 : 2;
-        if (!move_blocked(nx)) px = nx;
-        pface = 1;
-    }
+static void ground_input(void) {
     if (joy & J_RIGHT) {
-        uint8_t nx = (px < 142) ? px + 2 : 142;
-        if (!move_blocked(nx)) px = nx;
+        pface = DIR_RIGHT;
+        walk_action();
+        if (!right_solid(col_50) && !right_solid(col_51)) move_right(speed_ground);
+    } else if (joy & J_LEFT) {
         pface = 0;
-    }
-
-    /* jump */
-    if ((pressed & J_A) && py16 == 0) {
-        pvy = 12; sfx(0x3C, 0xF1);
-    }
-    if (py16 > 0 || pvy > 0) {
-        int16_t ny = (int16_t)py16 + pvy;
-        pvy--;
-        if (ny <= 0) { ny = 0; pvy = 0; }
-        py16 = (uint16_t)ny;
-    }
-
-    /* attack */
-    if (pressed & J_B) {
-        if (patk == 0) {
-            patk = 18; patk_hit = 0;
-            if (cosmo > 0) cosmo--;
-            sfx(0x38, 0xF0);
+        if (!left_solid_lower(col_53) && !left_solid_upper(col_54)) {
+            if (px >= PLAYER_MIN_X) {
+                px -= speed_ground;
+                walk_action();
+            } else {
+                action = 0;
+            }
+        } else {
+            walk_action();
         }
     }
 
-    /* attack hit detection */
-    if (patk > 2) {
-        uint8_t ptop = player_top();
-        uint8_t x0, x1;
-        if (pface) { x0 = (px > 12) ? px - 12 : 0; x1 = px + 8; }
-        else       { x0 = px + 8; x1 = px + 26; }
-        for (uint8_t i = 0; i < MAX_ENEMIES; i++) {
-            Enemy *e = &enemies[i];
-            if (!e->active || (patk_hit & (1 << i))) continue;
-            uint8_t ex = e->x;
-            uint8_t ey = (uint8_t)(GROUND_Y - 32 - (e->y16 >> 1));
-            if (x0 < ex + 14 && x1 > ex &&
-                ptop < ey + 30 && ptop + 30 > ey) {
-                patk_hit |= (1 << i);
-                uint8_t dmg = 12 + (cosmo / 34) + (rng & 3);
-                rng = (rng << 1) ^ 0x1021;
-                if (dmg >= e->hp) {
-                    e->hp = 0; e->active = 0;
-                    cosmo = (cosmo + 10 > 99) ? 99 : cosmo + 10;
-                    spawn_star(ex + 4, ey + 8);
-                    sfx(0x5C, 0xF2);
-                } else {
-                    e->hp -= dmg;
-                    e->hitstun = 16; e->atk_wind = 0; e->flash = 14;
-                    spawn_star(ex + 6, ey + 8);
-                    sfx(0x4E, 0xF1);
-                    if (px < ex) {
-                        e->x = (ex + 8 > 140) ? 140 : ex + 8;
-                    } else {
-                        e->x = (ex < 12) ? 2 : ex - 8;
-                    }
-                }
+    if (joy & J_DOWN) {
+        action = ACTION_CROUCH;
+    } else if (!(joy & (J_RIGHT | J_LEFT | J_DOWN))) {
+        action = 0;
+    }
+}
+
+static void jump_input(void) {
+    if (joy & J_A) {
+        if (jump_step == 0 && jump_hold == 0 && !(joy & J_DOWN) && landing_lock == 0) {
+            jump_step = 1;
+            jump_hold = 1;
+            high_jump = 0;
+            if (joy & (J_RIGHT | J_LEFT)) {
+                action = ACTION_JUMP | (joy & J_RIGHT ? 1 : 2);
+            } else {
+                action = ACTION_JUMP;
+            }
+            if (joy & J_UP) high_jump = 0x30;
+        }
+    } else {
+        jump_hold = 0;
+    }
+}
+
+static void drop_input(void) {
+    if (previous_action != ACTION_CROUCH) return;
+    if (joy & J_RIGHT) pface = DIR_RIGHT;
+    else if (joy & J_LEFT) pface = 0;
+
+    if (!(joy & J_DOWN)) {
+        action = 0;
+    } else if ((joy & J_A) && drop_lock == 0) {
+        drop_lock = 0x80;
+        if (!(col_4f >= 0xE0 && col_4f < 0xF0) && py < 0x80) {
+            action = ACTION_DROP;
+            py += 6;
+        }
+    }
+    if (!(joy & J_A)) drop_lock = 0;
+}
+
+static void land_check(void) {
+    if (py < 0x86) {
+        if (col_4f < 0x80) return;
+        if (col_4f >= 0xF0) {
+            if ((py & 0x0F) < 8) return;
+            py = (py & 0xF0) | 8;
+        } else {
+            if ((py & 0x0F) >= 6) return;
+            py &= 0xF0;
+        }
+        jump_step = 0;
+        action = 0;
+        landing_lock = 0;
+    } else if (col_4f == 0xF8 || col_4f == 0xF9) {
+        py = 0x88;
+        if (hurt_timer == 0) hurt_timer = 1;
+        jump_step = 0;
+        action = 0;
+        landing_lock = 0;
+    } else if (py >= 0xA0 && py_high == 0 && action != ACTION_PIT) {
+        action = ACTION_PIT;
+        hurt_timer = 0x20;
+        pit_timer = 0x20;
+        life_drain = 0x0A;  /* $7F: ten decrements of two LIFE = 20. */
+        jump_step = 0;
+    }
+}
+
+static void air_horizontal(void) {
+    uint8_t direction_mode = previous_action & 3;
+    uint8_t amount = speed_ground;
+    uint8_t move = 0;
+
+    if (direction_mode == 1 || (direction_mode == 0 && (joy & J_RIGHT))) {
+        move = 1;
+        if (direction_mode == 1) {
+            if (joy & J_LEFT) amount = speed_opposite;
+            else if (joy & J_RIGHT) amount = speed_same;
+        } else {
+            amount = frame & 1;
+        }
+    } else if (direction_mode == 2 || (direction_mode == 0 && (joy & J_LEFT))) {
+        move = 2;
+        if (direction_mode == 2) {
+            if (joy & J_RIGHT) amount = speed_opposite;
+            else if (joy & J_LEFT) amount = speed_same;
+        } else {
+            amount = frame & 1;
+        }
+    }
+
+    if (move == 1) {
+        if (right_solid(col_50) || right_solid(col_51) ||
+            (jump_step >= landing_lock && right_solid(col_52))) {
+            action = ACTION_JUMP;
+            scroll_delta = 0;
+        } else {
+            move_right(amount);
+        }
+    } else if (move == 2) {
+        if (left_solid_lower(col_53) || left_solid_upper(col_54) ||
+            (jump_step >= landing_lock && left_solid_upper(col_55))) {
+            action = ACTION_JUMP;
+            scroll_delta = 0;
+        } else {
+            move_left(amount);
+        }
+    }
+}
+
+static void jump_physics(void) {
+    const uint8_t *table;
+    uint8_t length, half, index;
+    int8_t delta;
+
+    if (jump_step == 0) return;
+    if ((previous_action & 0xF0) == ACTION_JUMP && previous_action != ACTION_JUMP) {
+        length = action_direction_lengths[char_sel];
+        table = action_directional[char_sel];
+    } else if (high_jump) {
+        length = 0x20;
+        table = action_high_vertical[char_sel];
+    } else {
+        length = action_vertical_lengths[char_sel];
+        table = action_normal_vertical;
+    }
+    half = length >> 1;
+    landing_lock = half;
+
+    if (jump_step >= half) {
+        land_check();
+        if (jump_step == 0) return;
+    }
+
+    jump_step++;
+    if (jump_step >= length) {
+        py += 3;
+        if (py < 3) py_high--;
+    } else {
+        index = jump_step - 2;
+        delta = (int8_t)table[index];
+        if (delta > 0) {
+            py -= delta;
+            if (py > 0xFF - delta) py_high--;
+        } else if (delta < 0) {
+            py += (uint8_t)(-delta);
+            if (py < (uint8_t)(-delta)) py_high++;
+        }
+    }
+
+    if (col_56 >= 0xE0 && col_56 < 0xF0) {
+        jump_step = 0;
+        action = ACTION_DROP;
+    } else {
+        air_horizontal();
+    }
+}
+
+static void projectile_spawn(void) {
+    uint8_t index;
+    if (projectile_active || py >= 0x90) return;
+    projectile_active = 1;
+    projectile_y = py + 7 + ((previous_action == ACTION_CROUCH) ? 8 : 0);
+    projectile_direction = pface;
+    projectile_x = px + ((pface == DIR_RIGHT) ? 0x12 : 0xF7);
+    index = ((cosmo / 200) * 4) + char_sel;
+    if (index >= 20) index = 19;
+    projectile_range = projectile_ranges[index];
+    chain_length = 5;
+}
+
+static void projectile_update(void) {
+    if (!projectile_active) return;
+    if (char_sel == 1) {
+        /* Shiryu's chain ($A311): extend, then retract by five pixels. */
+        if (projectile_range) {
+            projectile_range--;
+            chain_length += 5;
+        } else {
+            chain_length -= 5;
+            if (chain_length > 0x80) {
+                projectile_active = 0;
+                return;
             }
         }
-    }
-}
-
-/* ------------------------------------------------------------------ */
-/* enemy AI                                                             */
-/* ------------------------------------------------------------------ */
-static void enemy_physics(Enemy *e) {
-    if (e->y16 > 0 || e->vy > 0) {
-        int16_t ny = (int16_t)e->y16 + e->vy;
-        e->vy--;
-        if (ny <= 0) { ny = 0; e->vy = 0; }
-        e->y16 = (uint16_t)ny;
-    }
-}
-
-static void damage_player(uint8_t dmg) {
-    if (phurt || pdead) return;
-    if (dmg >= life) life = 0; else life -= dmg;
-    phurt = 64;
-    spawn_star(px + 4, player_top() + 8);
-    sfx(0x2A, 0xF1);
-    if (life == 0) { pdead = 1; dead_timer = 45; sfx(0x18, 0xF2); }
-}
-
-static void enemy_update(uint8_t idx) {
-    Enemy *e = &enemies[idx];
-    if (!e->active) return;
-    if (e->flash) e->flash--;
-    if (e->atk_cd) e->atk_cd--;
-    if (e->hitstun) { e->hitstun--; enemy_physics(e); return; }
-    if (e->atk_wind) {
-        e->atk_wind--;
-        if (e->atk_wind == 10) {
-            int16_t dx = (int16_t)px - (int16_t)e->x;
-            if (dx < 0) dx = -dx;
-            if (dx <= 26 && !phurt && !pdead &&
-                (uint8_t)((py16 >> 1) - (e->y16 >> 1)) < 24) {
-                damage_player(7 + (rng & 3));
-                rng = (rng << 1) ^ 0x1021;
-            }
+        projectile_y = py + 7 + ((previous_action == ACTION_CROUCH) ? 8 : 0);
+        if (projectile_direction == DIR_RIGHT) {
+            projectile_x = px + 24 + chain_length;
+        } else {
+            projectile_x = px - 16 - chain_length;
         }
-        enemy_physics(e); return;
-    }
-
-    int16_t dx = (int16_t)px - (int16_t)e->x;
-    uint8_t adx = dx < 0 ? -dx : dx;
-
-    if (e->y16 == 0 && e->vy == 0 && (rng & 0x7F) == 0) {
-        e->vy = 9; rng = (rng << 1) ^ 0x1021;
-    }
-
-    if (adx <= 20) {
-        if (e->atk_cd == 0 && e->y16 == 0) {
-            e->atk_wind = 24; e->atk_cd = 70 + (rng & 31);
-            rng = (rng << 1) ^ 0x1021; sfx(0x1E, 0xF1);
-        }
-    } else if (e->y16 == 0) {
-        if ((frame & 1) == 0) {
-            if (dx > 0) { if (e->x < 140) e->x++; }
-            else { if (e->x > 2) e->x--; }
-            e->facing_left = (dx < 0);
-        }
-    }
-    enemy_physics(e);
-}
-
-/* ------------------------------------------------------------------ */
-/* field initialization (called when entering ST_FIELD from status)    */
-/* ------------------------------------------------------------------ */
-void field_init(void) {
-    /* deterministic seed per session */
-    rng = 0x4A3B;
-
-    px = 16; py16 = 0; pvy = 0; pface = 0;
-    patk = 0; patk_hit = 0; phurt = 0; pdead = 0; dead_timer = 0;
-    life = 99; cosmo = 99; star_timer = 0;
-    scroll_x = 0; map_segment = 0; temple_id = 0; /* Aries first */
-
-    /* initialize enemy array */
-    for (uint8_t i = 0; i < MAX_ENEMIES; i++) {
-        enemies[i].active = 0;
-    }
-
-    /* load temple data (CHR banks, encounter wave) */
-    load_temple(temple_id);
-
-    /* load field background + sprites from stage bank */
-    stage_load_assets(char_sel);
-
-    hud_update();
-    for (uint8_t i = 0; i < 40; i++) move_sprite(i, 0, 0);
-}
-
-/* ------------------------------------------------------------------ */
-/* main field frame update                                              */
-/* ------------------------------------------------------------------ */
-void field_frame(void) {
-    frame++;
-
-    if (pressed & J_START) {
-        /* pause handled by main state machine */
-        return;
-    }
-
-    if (pdead) {
-        if (dead_timer) dead_timer--;
-        if (dead_timer == 0) {
-            /* game over - handled by main */
+    } else {
+        if (projectile_range) projectile_range--;
+        if (projectile_range == 0) {
+            projectile_active = 0;
             return;
         }
-        if (star_timer) star_timer--;
-        hud_update();
-        draw_player();
-        for (uint8_t i = 0; i < MAX_ENEMIES; i++) draw_enemy(i, &enemies[i]);
-        draw_star();
+        projectile_x += (projectile_direction == DIR_RIGHT) ? 5 : (uint8_t)-5;
+    }
+    if ((projectile_x & 0xF8) == 0xF8) projectile_active = 0;
+}
+
+static void attack_update(void) {
+    if (attack_step) {
+        attack_step++;
+        if (attack_step >= 8) attack_step = 0;
+    }
+
+    if (joy & J_B) {
+        if (attack_hold == 0) {
+            attack_hold = 1;
+            if (attack_step == 0) {
+                attack_step = 1;
+                projectile_spawn();
+            }
+        }
+    } else {
+        attack_hold = 0;
+    }
+}
+
+static const ActionFrame *select_player_frame(void) {
+    uint8_t group = ACTION_FRAME_IDLE;
+    uint8_t render_action = previous_action;
+
+    if (attack_step) {
+        if ((render_action & 0xF0) == ACTION_CROUCH) group = ACTION_FRAME_ATTACK_CROUCH;
+        else if ((render_action & 0xF0) == ACTION_JUMP || render_action == ACTION_DROP) group = ACTION_FRAME_ATTACK_JUMP;
+        else group = ACTION_FRAME_ATTACK_STAND;
+    } else if ((render_action & 0xF0) == ACTION_CROUCH) {
+        group = ACTION_FRAME_CROUCH;
+    } else if ((render_action & 0xF0) == ACTION_JUMP || render_action == ACTION_DROP || render_action == ACTION_PIT) {
+        group = ACTION_FRAME_JUMP;
+    } else if ((render_action & 0xF0) == ACTION_WALK) {
+        group = ACTION_FRAME_WALK0 + (action & 3);
+    } else if (idle_counter == 0) {
+        group = ACTION_FRAME_WALK0 + ((render_action + 1) & 3);
+    }
+    return action_player_frames[char_sel][group];
+}
+
+static void draw_player(void) {
+    const ActionFrame *frame_data = select_player_frame();
+    const uint8_t *record = action_frame_records + frame_data->record_offset * 4;
+    uint8_t i;
+    for (i = 0; i < MAX_PLAYER_SPRITES; i++) {
+        uint8_t tile, attr, rx, ry;
+        int16_t sx, sy;
+        if (i >= frame_data->count) {
+            move_sprite(i, 0, 0);
+            continue;
+        }
+        tile = record[0];
+        attr = record[1] | pface;
+        rx = record[2];
+        ry = record[3];
+        record += 4;
+        sx = px + ((pface == DIR_RIGHT) ? (int16_t)(8 - (int8_t)rx) : (int8_t)rx);
+        sy = (int16_t)py + ry - NES_SCREEN_CROP_Y;
+        if (sy < 0 || sy >= 112 || sx < -8 || sx >= 160) {
+            move_sprite(i, 0, 0);
+            continue;
+        }
+        set_sprite_tile(i, tile);
+        set_sprite_prop(i, (attr & 0x40) ? S_FLIPX : 0);
+        move_sprite(i, (uint8_t)(sx + 8), (uint8_t)(sy + 16));
+    }
+}
+
+static void draw_projectile(void) {
+    int16_t sy;
+    if (!projectile_active) {
+        move_sprite(PROJECTILE_SPRITE, 0, 0);
+        move_sprite(PROJECTILE_SPRITE + 1, 0, 0);
         return;
     }
-
-    if (star_timer) star_timer--;
-    rng = (rng << 1) ^ 0x1021; if (rng == 0) rng = 0x4A3B;
-
-    player_update();
-    for (uint8_t i = 0; i < MAX_ENEMIES; i++) enemy_update(i);
-
-    /* check if all enemies defeated -> advance temple */
-    uint8_t any_active = 0;
-    for (uint8_t i = 0; i < MAX_ENEMIES; i++) {
-        if (enemies[i].active) { any_active = 1; break; }
+    sy = (int16_t)projectile_y - NES_SCREEN_CROP_Y;
+    if (sy < 0 || sy >= 112) {
+        move_sprite(PROJECTILE_SPRITE, 0, 0);
+        move_sprite(PROJECTILE_SPRITE + 1, 0, 0);
+        return;
     }
-    if (!any_active && temple_id < 11) {
-        temple_id++;
-        load_temple(temple_id);
-        px = 16; /* reset player position */
+    set_sprite_tile(PROJECTILE_SPRITE, action_projectiles[char_sel][frame & 1]);
+    set_sprite_prop(PROJECTILE_SPRITE, (projectile_direction == DIR_RIGHT) ? S_FLIPX : 0);
+    move_sprite(PROJECTILE_SPRITE, projectile_x + 8, (uint8_t)(sy + 16));
+    if (char_sel == 1) {
+        set_sprite_tile(PROJECTILE_SPRITE + 1, action_projectiles[1][1]);
+        set_sprite_prop(PROJECTILE_SPRITE + 1, (projectile_direction == DIR_RIGHT) ? S_FLIPX : 0);
+        move_sprite(PROJECTILE_SPRITE + 1, projectile_x + ((projectile_direction == DIR_RIGHT) ? 0 : 8), (uint8_t)(sy + 16));
+    } else {
+        move_sprite(PROJECTILE_SPRITE + 1, 0, 0);
+    }
+}
+
+static void field_reset_position(void) {
+    px = 0x40;
+    py = 0x80;  /* stage $02 starts at NES Y=$80 ($CB3E-$CB4C). */
+    py_high = 0;
+    pface = DIR_RIGHT;
+    world_x = 0;
+    action = previous_action = 0;
+    jump_step = jump_hold = high_jump = 0;
+    attack_step = attack_hold = 0;
+    drop_lock = landing_lock = 0;
+    projectile_active = 0;
+    pit_timer = life_drain = 0;
+    hurt_timer = 0;
+    scroll_delta = 0;
+}
+
+void field_init(void) BANKED {
+    uint16_t column;
+    DISPLAY_OFF;
+    HIDE_SPRITES;
+    HIDE_WIN;
+    field_reset_position();
+    life = cosmo = 99;
+    last_life = last_cosmo = 0xFF;
+    idle_counter = 0;
+    stage_load_assets(char_sel);
+    action_load_vram(char_sel);
+    for (column = 0; column <= 20; column++) load_world_column(column);
+    camera_tile = 0;
+    camera_update();
+    collision_update();
+    hud_update();
+    move_win(7, 112);
+    SHOW_BKG;
+    SHOW_WIN;
+    SHOW_SPRITES;
+    DISPLAY_ON;
+}
+
+void field_frame(void) BANKED {
+    uint8_t i;
+    frame++;
+    scroll_delta = 0;
+    previous_action = action;
+    speed_update();
+    idle_counter++;
+    if (idle_counter >= 6) idle_counter = 0;
+
+    if (life_drain) {
+        life_drain--;
+        life = (life >= 2) ? life - 2 : 0;
+    }
+    if (hurt_timer) hurt_timer--;
+    if (pit_timer) {
+        pit_timer--;
+        if (pit_timer == 0 && life != 0) {
+            field_reset_position();
+            DISPLAY_OFF;
+            for (i = 0; i <= 20; i++) load_world_column(i);
+            camera_tile = 0;
+            DISPLAY_ON;
+        }
     }
 
-    /* simple camera follow: keep player centered-ish */
-    if (px > 88) scroll_bg(2);
-    else if (px < 72) scroll_bg(-2);
+    collision_update();
+    if (action != ACTION_PIT) {
+        attack_update();
+        if (previous_action == ACTION_CROUCH) {
+            drop_input();
+        } else if (previous_action == ACTION_DROP) {
+            py += 3;
+            land_check();
+        } else {
+            jump_input();
+            if (jump_step || (previous_action & 0xF0) == ACTION_JUMP) {
+                jump_physics();
+            } else {
+                ground_input();
+            }
+        }
+        projectile_update();
+    }
 
+    camera_update();
     hud_update();
     draw_player();
-    for (uint8_t i = 0; i < MAX_ENEMIES; i++) draw_enemy(i, &enemies[i]);
-    draw_star();
+    draw_projectile();
 }

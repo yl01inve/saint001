@@ -890,9 +890,9 @@ def export_all():
         f.write('const uint8_t * const stage_maps_ptr[4] = { stage_map0, stage_map1, stage_map2, stage_map3 };\n')
         emit_c_array(f,'stage_sprite_tiles',b''.join(sprite_tiles))
         f.write(f'void stage_load_assets(uint8_t char_idx) BANKED {{\n')
+        f.write('  /* HUD/digits only; action_data.c supplies the original map and sprites. */\n')
         f.write(f'  set_bkg_data(0, {bg_count}, stage_bg_tiles);\n')
-        f.write(f'  set_sprite_data({sprite_base}, {len(sprite_tiles)}, stage_sprite_tiles);\n')
-        f.write(f'  set_bkg_tiles(0, 0, 20, 18, stage_maps_ptr[char_idx]);\n')
+        f.write('  set_win_tiles(0, 0, 20, 4, stage_maps_ptr[char_idx] + 20 * 14);\n')
         f.write('}\n')
     # header with constants
     hdr=os.path.join(gen,'assets.h')

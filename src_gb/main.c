@@ -12,8 +12,8 @@
 #include "common.h"
 
 /* field engine prototypes */
-void field_init(void);
-void field_frame(void);
+void field_init(void) BANKED;
+void field_frame(void) BANKED;
 
 /* ------------------------------------------------------------------ */
 /* states                                                              */
@@ -37,24 +37,6 @@ static uint8_t party_sel = 0;
 uint8_t char_sel = 0;
 uint8_t joy, prev_joy, pressed;
 uint16_t frame = 0;
-uint16_t rng = 0x4A3B;
-Enemy enemies[3];
-uint8_t temple_id = 0;
-uint8_t map_segment = 0;
-
-/* ------------------------------------------------------------------ */
-/* sound helpers                                                       */
-/* ------------------------------------------------------------------ */
-void sfx(uint8_t pitch, uint8_t decay) {
-    NR52_REG = 0x80;
-    NR51_REG = 0x11;
-    NR50_REG = 0x77;
-    NR10_REG = 0x00;
-    NR11_REG = 0x80;
-    NR12_REG = decay;
-    NR13_REG = pitch;
-    NR14_REG = 0x80;
-}
 
 /* ------------------------------------------------------------------ */
 /* sprite helpers                                                      */
@@ -94,8 +76,8 @@ static void resume_field(void) {
 /* ------------------------------------------------------------------ */
 void main(void) {
     BGP_REG = 0xE4;   /* 0=white 1=light 2=dark 3=black */
-    OBP0_REG = 0xE0;  /* sprite: 1=white 2=dark 3=black, 0=transparent */
-    OBP1_REG = 0xE0;
+    OBP0_REG = 0xE4;  /* same four shades as the original converted 2bpp art */
+    OBP1_REG = 0xE4;
     SPRITES_8x8;
     for (frame = 0; frame < 40; frame++) move_sprite(frame, 0, 0);
     set_sprite_data(0, 1, cursor_tile_data);
@@ -113,7 +95,7 @@ void main(void) {
 
         switch (state) {
             case ST_STARS:
-                if (pressed & (J_START | J_A)) {
+                if (pressed & J_START) {
                     menu_sel = 0;
                     state_enter(ST_TITLE);
                 }
@@ -124,7 +106,7 @@ void main(void) {
                     menu_sel ^= 1;
                     place_cursor_title();
                 }
-                if (pressed & (J_START | J_A)) {
+                if (pressed & J_START) {
                     /* NES CONTINUE opens the password-entry screen, which is not
                        ported yet; do NOT substitute an invented "no save" screen. */
                     if (menu_sel == 0) state_enter(ST_GAMESTART);
@@ -166,21 +148,23 @@ void main(void) {
             case ST_STATUS:
                 if (pressed & J_START) {
                     state_enter(ST_FIELD);
+                } else if (pressed & J_SELECT) {
+                    /* Original manual: SELECT returns to character select. */
+                    state_enter(ST_PARTY);
                 }
                 break;
 
             case ST_FIELD:
                 field_frame();
                 if (pressed & J_START) {
-                    state_enter(ST_PAUSE);
+                    /* Original pause freezes the action; it has no custom menu. */
+                    state = ST_PAUSE;
                 }
                 break;
 
             case ST_PAUSE:
                 if (pressed & J_START) {
                     resume_field();
-                } else if (pressed & J_SELECT) {
-                    state_enter(ST_STARS);  /* return to title */
                 }
                 break;
 

@@ -1,0 +1,88 @@
+{
+  "rom_sha1": "f871d9b3dafddcdad5f2acd71044292e5169064e",
+  "stage_id": 2,
+  "stage_root": "D0A2",
+  "screen_pointers_prg_bank2": [
+    "8800",
+    "8DA0",
+    "89E0",
+    "8710",
+    "9430",
+    "9160",
+    "8CB0"
+  ],
+  "screen_bytes": 240,
+  "collision_bytes_per_screen": 176,
+  "display_original_tile_rows": [
+    8,
+    21
+  ],
+  "chr_4k_bank": 15,
+  "chr_sprite_4k_bank": 25,
+  "frame_source_addresses_prg_bank3": {
+    "seiya_idle": "AEEE",
+    "seiya_walk0": "AC7C",
+    "seiya_walk1": "AC63",
+    "seiya_walk2": "AC7C",
+    "seiya_walk3": "AC8F",
+    "seiya_crouch": "B16F",
+    "seiya_jump": "B35B",
+    "seiya_attack_stand": "B01F",
+    "seiya_attack_crouch": "B239",
+    "seiya_attack_jump": "B425",
+    "shiryu_idle": "AF07",
+    "shiryu_walk0": "ACC4",
+    "shiryu_walk1": "ACA8",
+    "shiryu_walk2": "ACC4",
+    "shiryu_walk3": "ACDA",
+    "shiryu_crouch": "B182",
+    "shiryu_jump": "B377",
+    "shiryu_attack_stand": "B03B",
+    "shiryu_attack_crouch": "B24F",
+    "shiryu_attack_jump": "B444",
+    "hyoga_idle": "AF23",
+    "hyoga_walk0": "AD0F",
+    "hyoga_walk1": "ACF6",
+    "hyoga_walk2": "AD0F",
+    "hyoga_walk3": "AD22",
+    "hyoga_crouch": "B198",
+    "hyoga_jump": "B396",
+    "hyoga_attack_stand": "B05A",
+    "hyoga_attack_crouch": "B268",
+    "hyoga_attack_jump": "B466",
+    "shun_idle": "AF3C",
+    "shun_walk0": "AD54",
+    "shun_walk1": "AD3B",
+    "shun_walk2": "AD54",
+    "shun_walk3": "AD67",
+    "shun_crouch": "B1AB",
+    "shun_jump": "B3B2",
+    "shun_attack_stand": "B076",
+    "shun_attack_crouch": "B27E",
+    "shun_attack_jump": "B485"
+  },
+  "jump_tables": {
+    "normal_vertical": "bank3:BF49",
+    "high_vertical": [
+      "BF69",
+      "BFA5",
+      "D8D6",
+      "D8D6"
+    ],
+    "directional": [
+      "D8FE",
+      "D934",
+      "D95C",
+      "D95C"
+    ]
+  },
+  "vram": {
+    "legacy_tiles": 87,
+    "new_background_tiles": 74,
+    "player_base": 161,
+    "new_player_tiles": 65,
+    "total_allocated": 226,
+    "background_source_tiles": 90,
+    "background_palette_policy": "first-appearance NES palette per source tile"
+  }
+}

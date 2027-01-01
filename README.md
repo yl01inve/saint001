@@ -1,90 +1,65 @@
-# 聖鬥士星矢 黃金傳說完結篇 — Game Boy (DMG-01) Port
+# 聖鬥士星矢 黃金傳說完結篇 — Game Boy（DMG-01）移植
 
-From Software (NES) **聖闘士星矢 黄金伝説完結編**（1988, Bandai, Mapper 1 / MMC1, 128KB PRG + 128KB CHR）的 Game Boy (DMG-01) 移植工程，含繁體中文化與可線上遊玩的網頁 Demo。
+以原 NES《聖闘士星矢 黄金伝説完結編》（1988，Mapper 1／MMC1）為來源的反組譯、重構、繁體中文化與 DMG-01 移植工程。ROM 名稱與分支為 `saint001`／`Gameboy`。
 
-**👉 [線上 Demo](https://yl01inve.github.io/saint001/web_demo/)**（binjgb 開源模擬器，頁面顯示版本號 `VER 20270101-P1f-stage`）
+**[線上 Demo](https://yl01inve.github.io/saint001/web_demo/)** — 真正的 GB ROM 在開源 **binjgb** 模擬器中執行；頁面版本 `VER 20270101-P2-action`。
 
-## 目前實作範圍（老實說）
+## 目前完成範圍
 
-本專案以**原始 NES ROM 的真實畫面與素材**製作，不是手寫模擬器，也不是替代小遊戲。
+這是**持續移植中的版本，不是完整遊戲**。目前包含：
 
-### Phase 1 — 忠實開場流程（已對照 FCEUX 逐幀原作流程）
+- 原作開場順序：星空標題 → 標題選單 → `GAME START !!` → 四人選角 → 角色能力資料。
+- 上述畫面的繁體中文與原作素材轉換。
+- 第一動作關的完整七頁原始地形與 1,232 bytes 碰撞資料，不再使用單張背景循環。
+- 依原作程式轉寫的左右移動、世界捲軸、蹲下、A 跳躍、上＋A 大跳、B 出拳與 projectile 顯示。
+- 四位角色的原始站立／走路／蹲下／跳躍／出拳 metasprite 動畫。
+- START 暫停／恢復；能力畫面 SELECT 返回選角。
+- 原作落穴 LIFE 每次減 2、共 10 次（合計 20）的處理。
 
-原作開場順序：標題星空 → 標題選單 → `GAME START !!` 聖域畫面 → 四人選角 → `CHARACTER POWER LEVEL DATA` → 橫向卷軸戰場。
-Phase 1 已移除原先自創的「序幕劇情 ×2」與「聖域地圖」，改為與原作一致：
-
-- 標題星空 × 星座畫面（取自 NES 標題畫面）
-- 標題 LOGO 畫面（NES 標題 LOGO + 繁體中文副標、`遊戲開始` / `遊戲繼續` 選單；原作 CONTINUE 為密碼輸入畫面，尚未移植前不顯示任何自創替代畫面）
-- `GAME START !!` 聖域畫面（`nes-gamestart.png` 轉 4 色，本地化為「遊戲開始！！」；按 START 前進，與原作相同）
-- 四人選角畫面：星矢、紫龍、冰河、阿瞬四張 NES 頭像；**方向鍵移動、START 確定**（與原作一致）
-- 角色能力資料畫面：`CHARACTER POWER LEVEL DATA` →「角色能力資料」，`SEVENSENSES 0000` →「第七感 0000」，四人宇宙／生命 099
-
-- 全畫面繁體中文字型以文泉驛正黑（WenQuanYi Zen Hei）點陣化烘焙進 ROM
-
-### 尚未移植的部分
-
-**先前版本的「白羊宮固定畫面戰鬥」已完全移除**（它與原作玩法不同，違反不新增／不修改玩法的要求）。角色能力資料畫面之後目前**刻意不提供任何替代畫面或佔位玩法**，直到原作橫向卷軸戰場引擎依反組譯結果完整移植為止。完整的 1988 年作品另含十二宮各宮關卡、Boss、對話、道具、音樂等；**現階段不是 1:1 完成品**。
+**尚未移植：**敵人與命中、隕石、宮殿事件、回合制 Boss、完整劇情、密碼、APU 音樂與後續宮殿。這些模組不會以隨機 AI、自創血量、出拳扣 COSMO、擊殺回血或自動跳下一宮代替。
 
 ## 操作
 
 | Game Boy | 網頁鍵盤 | 功能 |
-|----------|----------|------|
-| 十字鍵 | 方向鍵 | 移動游標（選角） |
-| A | `X` | 確定（開場選單） |
-| B | `Z` | （尚未對應） |
-| START | `Enter` | 前進／選角確定 |
-| SELECT | `Tab` 或 `Shift` | （尚未對應） |
+|---|---|---|
+| 十字鍵 | 方向鍵 | 選角／移動；下為蹲下 |
+| A | `X` | 跳躍；上＋A 為大跳 |
+| B | `Z` | 出拳／衝擊波 |
+| START | `Enter` | 開場前進、選角確定、暫停／恢復 |
+| SELECT | `Tab` 或 `Shift` | 能力畫面返回選角 |
 
-網頁 Demo 下方也有可點擊的虛擬按鍵（方向鍵、A、B、START、SELECT），另有 PAUSE / RESET 按鈕。
+網頁也提供虛擬方向鍵、A、B、START、SELECT、PAUSE 與 RESET。
 
-## 建置
+## 建置與驗證
 
-需求：GBDK-2020（`/opt/gbdk`，可覆寫 `GBDK_HOME`）。
-
-```bash
-make            # 產生 build_gb/saint001.gb (128KB, MBC5)
-make demo       # 並複製到 docs/web_demo/saint001.gb
-make clean
-```
-
-ROM 為 MBC5、8 個 16KB bank：bank 0 主程式（狀態機＋戰鬥引擎）、bank 1 標題/無存檔、bank 2 劇情/地圖、bank 3/6 選角畫面、bank 4 狀態/暫停/勝負畫面、bank 5 戰鬥背景與角色圖塊。
-
-### 素材產生
-
-`tools/gen_assets.py` 由 NES 擷取畫面（專案根目錄的 `nes-title.png`、`nes-s1.png`、`st-map.png`、`one-c0-party-sel.png`、`stage-bg-clean2.png` 等）產生 160x144 四色畫面、去重 2bpp 圖塊、20x18 tilemap 與 C 陣列，輸出到 `src/gen/`，並在 `assets/preview/` 產生預覽 PNG。`make assets` 可重新產生（需 Pillow、numpy、文泉驛字型，以及 `/tmp/sprites/` 的 NES 精靈擷取資料；已產生的 `src/gen/` 已隨專案提交，直接 `make` 不需重跑）。
-
-## 反組譯與忠實度
-
-原作 NES ROM 為 **128 KiB PRG（8 × 16 KiB）+ 128 KiB CHR（16 × 8 KiB）、MMC1（mapper 1）**。
-`tools/disasm_mmc1.py` 以 MMC1 的 16 KiB banking 模型（`$8000-$BFFF` 可切換、`$C000-$FFFF` 固定 bank 7）做遞迴下降反組譯，修正舊版線性掃描與向量錯誤（NMI `$C000`、RESET `$C100`、IRQ `$C003`）：
+需求：GBDK-2020（預設 `/opt/gbdk`，可用 `GBDK_HOME` 覆寫）、Python 3、Pillow；網頁測試使用 Node.js 與 Playwright。
 
 ```bash
-python3 tools/disasm_mmc1.py 聖鬥士星矢.nes -o docs/reverse
+make                 # build_gb/saint001.gb，128 KiB，MBC5，8 banks
+make action-assets   # 從原始 NES ROM 重新產生第一關地形／跳躍／動畫資料
+make reverse         # 重新產生 MMC1 與動作核心反組譯
+make demo            # 複製 ROM 到 docs/web_demo/saint001.gb
 ```
 
-結果見 `docs/reverse/prg_mmc1.asm` 與 `docs/reverse/bank_map.md`：引擎絕大多數位於固定 bank 7（約 12 KiB 已辨識程式碼），其餘 7 個可切換 bank 主要是關卡／圖形／文字資料表。
+網頁操作測試：
 
-**忠實度聲明**：目前 `saint001.gb` 是**開場 + 白羊宮第一戰的縱向切片**，且序幕兩頁文字為移植時撰寫，並非 NES 原作台詞；原作的十二宮關卡、Boss、完整對話／道具／音樂尚未移植。若要求「完全不新增、不修改原作玩法與劇情」，需依反組譯結果逐段重寫，本分支會持續往此目標收斂，現階段請勿視為 1:1 完成品。
-
-## 專案結構
-
-```
-tools/disasm_mmc1.py    MMC1 分組感知 6502 遞迴下降反組譯器
-tools/convert_chr.py    NES CHR → GB 2bpp 無損轉換（全部 16 bank / 8192 tiles）
-src/data/chr_gb.bin     128 KiB 無損轉換後 GB 2bpp 圖塊（round-trip 驗證通過）
-docs/reverse/           反組譯清單、PRG bank 對照表與已驗證狀態機／RAM 地圖
-src_gb/main.c           GBDK C 主程式：狀態機、戰鬥、精靈、HUD、音效
-src/gen/                由 tools/gen_assets.py 產生的圖塊、tilemap、banked 載入函式
-tools/gen_assets.py     NES 畫面 / 精靈 → Game Boy 素材管線
-tools/flow_test.js      Playwright 全流程驗證腳本（本機）
-tools/battle_test.js    Playwright 戰鬥/勝負驗證腳本（本機）
-assets/preview/         160x144 畫面預覽（2x）
-docs/web_demo/          GitHub Pages 網頁 Demo（binjgb.js / binjgb.wasm / index.html / saint001.gb）
-src/, Makefile.legacy?  舊的 RGBDS 骨架（未使用，僅保留參考）
+```bash
+python3 -m http.server 8081 -d docs/web_demo
+# 另一個 shell：
+make test-action
 ```
 
-## 素材與參考
+測試會以 binjgb 實跑並擷取開場、捲軸、跳躍、出拳、蹲下與暫停畫面，輸出到 `/tmp/opencode/saint001-action-test/`。`assets/preview/action_stage_full.png` 是完整七頁地圖預覽。
 
-- 原始 NES ROM：`聖鬥士星矢.nes`（使用者提供，SHA1 `f871d9b3dafddcdad5f2acd71044292e5169064e`，Mapper 1）
-- 網頁模擬器：[binjgb](https://github.com/binji/binjgb)（`docs/web_demo/binjgb.js`、`binjgb.wasm`）
-- 原作品版權屬車田正美／集英社、東映動畫、Bandai 所有；本專案僅為技術移植與中文化示範。
+## 反組譯與資料來源
+
+- `tools/disasm_mmc1.py`：MMC1 bank-aware 6502 遞迴下降反組譯。
+- `tools/disasm_field_fast.py`：動作核心定向反組譯；依真實指令長度前進，不會把 operand 當成 opcode。
+- `docs/reverse/prg_mmc1.asm`、`docs/reverse/field_engine.asm`：反組譯結果。
+- `docs/reverse/action_engine.md`：動作引擎位址、RAM、地形、跳躍與 DMG 對照。
+- `tools/extract_action_data.py`：只輸出能指回原始位址的資料；同時輸出 `assets/action_data.json` 的來源與 ROM SHA-1。
+- `src_gb/field.c`：DMG 動作核心；不使用猜測性的敵人 AI 或數值。
+- `src/gen/action_data.c`：原始地形、碰撞、跳躍表、metasprite 與 tile 資料。
+- `docs/web_demo/`：GitHub Pages Demo（binjgb.js／binjgb.wasm／saint001.gb）。
+
+原始 ROM SHA-1：`f871d9b3dafddcdad5f2acd71044292e5169064e`。原作權利屬車田正美／集英社、東映動畫、Bandai 等權利人；本專案作為技術移植與中文化示範。網頁模擬器為 [binjgb](https://github.com/binji/binjgb)。

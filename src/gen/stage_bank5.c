@@ -251,7 +251,8 @@ const uint8_t stage_sprite_tiles[] = {
   0x00,0x00,0x40,0x40,0x60,0x60,0x70,0x70,0x78,0x78,0x70,0x70,0x60,0x60,0x40,0x40,
 };
 void stage_load_assets(uint8_t char_idx) BANKED {
+  /* Shared HUD/digit tiles stay at 0..86.  The action engine supplies the
+     original scrolling map and all player/projectile tiles separately. */
   set_bkg_data(0, 87, stage_bg_tiles);
-  set_sprite_data(87, 55, stage_sprite_tiles);
-  set_bkg_tiles(0, 0, 20, 18, stage_maps_ptr[char_idx]);
+  set_win_tiles(0, 0, 20, 4, stage_maps_ptr[char_idx] + 20 * 14);
 }

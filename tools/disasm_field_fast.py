@@ -1,159 +1,106 @@
 #!/usr/bin/env python3
-"""
-Fast targeted disassembly of field/action engine from fixed PRG bank 7
-($C1D0-$FBFF core) for Saint Seiya.
+"""Targeted, instruction-length-correct 6502 disassembly of the action kernel.
+
+The previous version printed every byte as a new instruction and continued
+after absolute JMP, producing overlapping opcodes and bogus addresses.  This
+version shares the documented opcode table with disasm_mmc1.py, tracks
+instruction starts separately from operand bytes, and stops at JMP/RTS/RTI.
+
+Usage:
+    python3 tools/disasm_field_fast.py 聖鬥士星矢.nes docs/reverse/field_engine.asm
 """
 
+from pathlib import Path
 import sys
-import struct
 
-OP = {
-    0x00: ("BRK", "impl", 1), 0x01: ("ORA", "indx", 2), 0x05: ("ORA", "zp", 2),
-    0x06: ("ASL", "zp", 2),   0x08: ("PHP", "impl", 1), 0x09: ("ORA", "imm", 2),
-    0x0A: ("ASL", "acc", 1),  0x0D: ("ORA", "abs", 3),  0x0E: ("ASL", "abs", 3),
-    0x10: ("BPL", "rel", 2),  0x11: ("ORA", "indy", 2), 0x15: ("ORA", "zpx", 2),
-    0x16: ("ASL", "zpx", 2),  0x18: ("CLC", "impl", 1), 0x19: ("ORA", "absy", 3),
-    0x1D: ("ORA", "absx", 3), 0x1E: ("ASL", "absx", 3), 0x20: ("JSR", "abs", 3),
-    0x21: ("AND", "indx", 2), 0x24: ("BIT", "zp", 2),   0x25: ("AND", "zp", 2),
-    0x26: ("ROL", "zp", 2),   0x28: ("PLP", "impl", 1), 0x29: ("AND", "imm", 2),
-    0x2A: ("ROL", "acc", 1),  0x2C: ("BIT", "abs", 3),  0x2D: ("AND", "abs", 3),
-    0x2E: ("ROL", "abs", 3),  0x30: ("BMI", "rel", 2),  0x31: ("AND", "indy", 2),
-    0x35: ("AND", "zpx", 2),  0x36: ("ROL", "zpx", 2),  0x38: ("SEC", "impl", 1),
-    0x39: ("AND", "absy", 3), 0x3D: ("AND", "absx", 3), 0x3E: ("ROL", "absx", 3),
-    0x40: ("RTI", "impl", 1), 0x41: ("EOR", "indx", 2), 0x45: ("EOR", "zp", 2),
-    0x46: ("LSR", "zp", 2),   0x48: ("PHA", "impl", 1), 0x49: ("EOR", "imm", 2),
-    0x4A: ("LSR", "acc", 1),  0x4C: ("JMP", "abs", 3),  0x4D: ("EOR", "abs", 3),
-    0x4E: ("LSR", "abs", 3),  0x50: ("BVC", "rel", 2),  0x51: ("EOR", "indy", 2),
-    0x55: ("EOR", "zpx", 2),  0x56: ("LSR", "zpx", 2),  0x58: ("CLI", "impl", 1),
-    0x59: ("EOR", "absy", 3), 0x5D: ("EOR", "absx", 3), 0x5E: ("LSR", "absx", 3),
-    0x60: ("RTS", "impl", 1), 0x61: ("ADC", "indx", 2), 0x65: ("ADC", "zp", 2),
-    0x66: ("ROR", "zp", 2),   0x68: ("PLA", "impl", 1), 0x69: ("ADC", "imm", 2),
-    0x6A: ("ROR", "acc", 1),  0x6C: ("JMP", "ind", 3),  0x6D: ("ADC", "abs", 3),
-    0x6E: ("ROR", "abs", 3),  0x70: ("BVS", "rel", 2),  0x71: ("ADC", "indy", 2),
-    0x75: ("ADC", "zpx", 2),  0x76: ("ROR", "zpx", 2),  0x78: ("SEI", "impl", 1),
-    0x79: ("ADC", "absy", 3), 0x7D: ("ADC", "absx", 3), 0x7E: ("ROR", "absx", 3),
-    0x81: ("STA", "indx", 2), 0x84: ("STY", "zp", 2),   0x85: ("STA", "zp", 2),
-    0x86: ("STX", "zp", 2),   0x88: ("DEY", "impl", 1), 0x8A: ("TXA", "impl", 1),
-    0x8C: ("STY", "abs", 3),  0x8D: ("STA", "abs", 3),  0x8E: ("STX", "abs", 3),
-    0x90: ("BCC", "rel", 2),  0x91: ("STA", "indy", 2), 0x94: ("STY", "zpx", 2),
-    0x95: ("STA", "zpx", 2),  0x96: ("STX", "zpy", 2),  0x98: ("TYA", "impl", 1),
-    0x99: ("STA", "absy", 3), 0x9A: ("TXS", "impl", 1), 0x9D: ("STA", "absx", 3),
-    0xA0: ("LDY", "imm", 2),  0xA1: ("LDA", "indx", 2), 0xA2: ("LDX", "imm", 2),
-    0xA4: ("LDY", "zp", 2),   0xA5: ("LDA", "zp", 2),   0xA6: ("LDX", "zp", 2),
-    0xA8: ("TAY", "impl", 1), 0xA9: ("LDA", "imm", 2),  0xAA: ("TAX", "impl", 1),
-    0xAC: ("LDY", "abs", 3),  0xAD: ("LDA", "abs", 3),  0xAE: ("LDX", "abs", 3),
-    0xB0: ("BCS", "rel", 2),  0xB1: ("LDA", "indy", 2), 0xB4: ("LDY", "zpx", 2),
-    0xB5: ("LDA", "zpx", 2),  0xB6: ("LDX", "zpy", 2),  0xB8: ("CLV", "impl", 1),
-    0xB9: ("LDA", "absy", 3), 0xBA: ("TSX", "impl", 1), 0xBC: ("LDY", "absx", 3),
-    0xBD: ("LDA", "absx", 3), 0xBE: ("LDX", "absy", 3), 0xC0: ("CPY", "imm", 2),
-    0xC1: ("CMP", "indx", 2), 0xC4: ("CPY", "zp", 2),   0xC5: ("CMP", "zp", 2),
-    0xC6: ("DEC", "zp", 2),   0xC8: ("INY", "impl", 1), 0xC9: ("CMP", "imm", 2),
-    0xCA: ("DEX", "impl", 1), 0xCC: ("CPY", "abs", 3),  0xCD: ("CMP", "abs", 3),
-    0xCE: ("DEC", "abs", 3),  0xD0: ("BNE", "rel", 2),  0xD1: ("CMP", "indy", 2),
-    0xD5: ("CMP", "zpx", 2),  0xD6: ("DEC", "zpx", 2),  0xD8: ("CLD", "impl", 1),
-    0xD9: ("CMP", "absy", 3), 0xDD: ("CMP", "absx", 3), 0xDE: ("DEC", "absx", 3),
-    0xE0: ("CPX", "imm", 2),  0xE1: ("SBC", "indx", 2), 0xE4: ("CPX", "zp", 2),
-    0xE5: ("SBC", "zp", 2),   0xE6: ("INC", "zp", 2),   0xE8: ("INX", "impl", 1),
-    0xE9: ("SBC", "imm", 2),  0xEA: ("NOP", "impl", 1), 0xEC: ("CPX", "abs", 3),
-    0xED: ("SBC", "abs", 3),  0xEE: ("INC", "abs", 3),  0xF0: ("BEQ", "rel", 2),
-    0xF1: ("SBC", "indy", 2), 0xF5: ("SBC", "zpx", 2),  0xF6: ("INC", "zpx", 2),
-    0xF8: ("SED", "impl", 1), 0xF9: ("SBC", "absy", 3), 0xFD: ("SBC", "absx", 3),
-    0xFE: ("INC", "absx", 3),
-}
+from disasm_mmc1 import OP, fmt_operand
 
-PPU = {0x2000:"PPUCTRL",0x2001:"PPUMASK",0x2002:"PPUSTATUS",0x2003:"OAMADDR",
-       0x2004:"OAMDATA",0x2005:"PPUSCROLL",0x2006:"PPUADDR",0x2007:"PPUDATA",
-       0x4014:"OAMDMA"}
-MMC1 = {0x8000:"CTRL",0xA000:"CHR0",0xC000:"CHR1",0xE000:"PRG"}
-
-def fmt_op(buf, pc):
-    opc = buf[pc]
-    info = OP.get(opc)
-    if not info:
-        return ".db $%02X" % opc
-    mnem, mode, length = info
-    if mode == "impl": return mnem
-    if mode == "acc": return mnem + " A"
-    if mode == "imm": return mnem + " #$%02X" % buf[pc+1]
-    if mode == "rel":
-        off = buf[pc+1]
-        if off >= 0x80: off -= 0x100
-        return "%s $%04X" % (mnem, (pc + 2 + off) & 0xFFFF)
-    a = buf[pc+1] | (buf[pc+2] << 8) if length == 3 else buf[pc+1]
-    if mode in ("zp","zpx","zpy","indx","indy"):
-        opstr = "$%02X" % a
-    else:
-        opstr = "$%04X" % a
-    suffix = {"zpx":",X","zpy":",Y","absx":",X","absy":",Y",
-              "indx":",X","indy":",Y"}.get(mode, "")
-    annot = ""
-    if a in PPU: annot = " ; " + PPU[a]
-    if a in MMC1: annot = " ; MMC1 " + MMC1[a]
-    return "%s %s%s%s" % (mnem, opstr, suffix, annot)
+BRANCHES = {"BPL", "BMI", "BVC", "BVS", "BCC", "BCS", "BNE", "BEQ"}
+SEEDS = (
+    0xC1D0, 0xC538, 0xC5CC, 0xC659, 0xC710, 0xC7A1, 0xC7A8,
+    0xC7B6, 0xC812, 0xC88D, 0xC8D4, 0xC95D, 0xC9BB,
+    0xCA5C, 0xCA6D, 0xCA7E, 0xCA94, 0xCAA1, 0xCAE1,
+    0xCB04, 0xCB6A, 0xCB96, 0xCBC2, 0xCC4B, 0xCC63,
+    0xCC77, 0xCDCB, 0xCDDA, 0xCDE8, 0xCECC, 0xCED3,
+    0xCEEA, 0xCF7B, 0xCFC0, 0xCFC8, 0xD19A, 0xD1B6,
+)
 
 
-def disasm_range(buf, start_off, end_off):
-    """Disassemble buf[start_off:end_off] assuming CPU base $C000."""
-    code = bytearray(len(buf))
-    subs = set()
-    work = [start_off]
-    subs.add(start_off)
+def analyze(rom_path: Path):
+    raw = rom_path.read_bytes()
+    if raw[:4] != b"NES\x1a":
+        raise SystemExit("not an iNES ROM")
+    prg = raw[16:16 + raw[4] * 16384]
+    fixed = prg[(raw[4] - 1) * 16384:raw[4] * 16384]
+    starts = bytearray(16384)  # 1=opcode, 2=operand; zero=unvisited/data
+    labels = set(SEEDS)
+    work = list(SEEDS)
+
+    def queue(address):
+        if 0xC000 <= address < 0x10000:
+            offset = address - 0xC000
+            if not starts[offset]:
+                work.append(address)
+                labels.add(address)
 
     while work:
-        off = work.pop()
-        while off < end_off:
-            if code[off]: break
-            opc = buf[off]
-            if opc not in OP: break
-            mnem, mode, length = OP[opc]
-            code[off] = 1
-            for k in range(1, min(length, end_off - off)):
-                code[off + k] = 1
-            # control flow
-            if mnem in ("JMP", "JSR") and mode == "abs":
-                tgt = buf[off+1] | (buf[off+2] << 8)
-                if 0xC000 <= tgt < 0x10000:
-                    toff = tgt - 0xC000
-                    if start_off <= toff < end_off and not code[toff]:
-                        work.append(toff)
-                        subs.add(toff)
-                elif 0x8000 <= tgt < 0xC000:
-                    pass  # external bank call
-            elif mnem in ("BPL","BMI","BVC","BVS","BCC","BCS","BNE","BEQ"):
-                rel = buf[off+1]
-                if rel >= 0x80: rel -= 0x100
-                tgt = (off + 2 + rel) & 0x3FFF
-                if start_off <= tgt < end_off and not code[tgt]:
-                    work.append(tgt)
-            elif mnem in ("RTS","RTI","BRK"): break
-            off += length
+        address = work.pop()
+        while 0xC000 <= address < 0x10000:
+            offset = address - 0xC000
+            if starts[offset]:
+                break
+            opcode = fixed[offset]
+            info = OP.get(opcode)
+            if info is None:
+                break
+            mnemonic, mode, length = info
+            if offset + length > 0x4000:
+                break
+            starts[offset] = 1
+            for i in range(1, length):
+                starts[offset + i] = 2
+            if mnemonic in ("JMP", "JSR") and mode == "abs":
+                target = fixed[offset + 1] | (fixed[offset + 2] << 8)
+                queue(target)
+            elif mnemonic in BRANCHES:
+                relative = fixed[offset + 1]
+                if relative >= 0x80:
+                    relative -= 0x100
+                queue(address + 2 + relative)
+            if mnemonic in ("RTS", "RTI", "BRK") or mnemonic == "JMP":
+                break
+            address += length
 
-    lines = []
-    for off in range(start_off, end_off):
-        if not code[off]: continue
-        if off in subs:
-            lines.append("")
-            lines.append("sub_%04X:" % (0xC000 + off))
-        lines.append("  $%04X: %s" % (0xC000 + off, fmt_op(buf, off)))
-    return lines
+    lines = [
+        "; Action kernel - fixed PRG bank 7",
+        "; Instruction-length-correct recursive descent; see disasm_field_fast.py",
+        "; Calls below $C000 refer to the currently selected MMC1 bank.",
+        "",
+    ]
+    offset = 0
+    while offset < 0x4000:
+        if starts[offset] != 1:
+            offset += 1
+            continue
+        address = 0xC000 + offset
+        if address in labels:
+            lines += ["", f"sub_{address:04X}:"]
+        opcode = fixed[offset]
+        mnemonic, mode, length = OP[opcode]
+        operand = fmt_operand(mode, fixed, offset, 0xC000)
+        raw_bytes = " ".join(f"{x:02X}" for x in fixed[offset:offset + length])
+        lines.append(f"  ${address:04X}: {mnemonic:<4} {operand:<25} ; {raw_bytes}")
+        offset += length
+    return "\n".join(lines) + "\n", sum(x == 1 for x in starts)
 
 
 def main():
-    raw = open(sys.argv[1], "rb").read()
-    prg = raw[16:16 + raw[4]*16384]
-    last = raw[4] - 1
-    fixed = prg[last*16384:(last+1)*16384]
-
-    # Field core $C1D0-$FBFF → offsets 0x1D0 - 0x3BFF
-    lines = []
-    lines.append("; Field/action engine - fixed bank 7 $C1D0-$FBFF")
-    lines.append("; Saint Seiya (MMC1) - recursive descent from known entries")
-    lines.append("")
-    lines += disasm_range(fixed, 0x1D0, 0x3C00)
-
-    with open(sys.argv[2], "w") as f:
-        f.write("\n".join(lines))
-    print("wrote", sys.argv[2], "(%d lines)" % len(lines))
+    rom = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("聖鬥士星矢.nes")
+    output = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("docs/reverse/field_engine.asm")
+    text, count = analyze(rom)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(text)
+    print(f"wrote {output} ({count} verified instruction starts)")
 
 
 if __name__ == "__main__":

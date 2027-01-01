@@ -1,7560 +1,4602 @@
-; Field/action engine - fixed bank 7 $C1D0-$FBFF
-; Saint Seiya (MMC1) - recursive descent from known entries
+; Action kernel - fixed PRG bank 7
+; Instruction-length-correct recursive descent; see disasm_field_fast.py
+; Calls below $C000 refer to the currently selected MMC1 bank.
 
+
+sub_C00A:
+  $C00A: JMP  $DBB6                     ; 4C B6 DB
+
+sub_C00D:
+  $C00D: JMP  $DB9C                     ; 4C 9C DB
+
+sub_C010:
+  $C010: STA  $3B                       ; 85 3B
+  $C012: PHA                            ; 48
+  $C013: LDA  #$00                      ; A9 00
+  $C015: STA  $3A                       ; 85 3A
+  $C017: PLA                            ; 68
+  $C018: PHA                            ; 48
+  $C019: INC  $FFFF                     ; EE FF FF
+  $C01C: STA  $C000                     ; 8D 00 C0
+  $C01F: LSR  A                         ; 4A
+  $C020: STA  $C000                     ; 8D 00 C0
+  $C023: LSR  A                         ; 4A
+  $C024: STA  $C000                     ; 8D 00 C0
+  $C027: LSR  A                         ; 4A
+  $C028: STA  $C000                     ; 8D 00 C0
+  $C02B: LSR  A                         ; 4A
+  $C02C: STA  $C000                     ; 8D 00 C0
+  $C02F: LDA  $3A                       ; A5 3A
+  $C031: BNE  $C013                     ; D0 E0
+  $C033: PLA                            ; 68
+  $C034: RTS                            ; 60
+
+sub_C035:
+  $C035: STA  $3B                       ; 85 3B
+  $C037: PHA                            ; 48
+  $C038: LDA  #$00                      ; A9 00
+  $C03A: STA  $3A                       ; 85 3A
+  $C03C: PLA                            ; 68
+  $C03D: PHA                            ; 48
+  $C03E: INC  $FFFF                     ; EE FF FF
+  $C041: STA  $E000                     ; 8D 00 E0
+  $C044: LSR  A                         ; 4A
+  $C045: STA  $E000                     ; 8D 00 E0
+  $C048: LSR  A                         ; 4A
+  $C049: STA  $E000                     ; 8D 00 E0
+  $C04C: LSR  A                         ; 4A
+  $C04D: STA  $E000                     ; 8D 00 E0
+  $C050: LSR  A                         ; 4A
+  $C051: STA  $E000                     ; 8D 00 E0
+  $C054: LDA  $3A                       ; A5 3A
+  $C056: BNE  $C038                     ; D0 E0
+  $C058: PLA                            ; 68
+  $C059: RTS                            ; 60
+
+sub_C05A:
+  $C05A: LDX  #$00                      ; A2 00
+  $C05C: STX  $041B                     ; 8E 1B 04
+  $C05F: STA  $8000                     ; 8D 00 80
+  $C062: LSR  A                         ; 4A
+  $C063: STA  $8000                     ; 8D 00 80
+  $C066: LSR  A                         ; 4A
+  $C067: STA  $8000                     ; 8D 00 80
+  $C06A: LSR  A                         ; 4A
+  $C06B: STA  $8000                     ; 8D 00 80
+  $C06E: LSR  A                         ; 4A
+  $C06F: STA  $8000                     ; 8D 00 80
+  $C072: LDA  $041B                     ; AD 1B 04
+  $C075: BNE  $C0D2                     ; D0 5B
+  $C077: RTS                            ; 60
+
+sub_C078:
+  $C078: LDX  #$00                      ; A2 00
+  $C07A: STX  $041B                     ; 8E 1B 04
+  $C07D: STA  $BFFF                     ; 8D FF BF
+  $C080: LSR  A                         ; 4A
+  $C081: STA  $BFFF                     ; 8D FF BF
+  $C084: LSR  A                         ; 4A
+  $C085: STA  $BFFF                     ; 8D FF BF
+  $C088: LSR  A                         ; 4A
+  $C089: STA  $BFFF                     ; 8D FF BF
+  $C08C: LSR  A                         ; 4A
+  $C08D: STA  $BFFF                     ; 8D FF BF
+  $C090: LDA  $041B                     ; AD 1B 04
+  $C093: BNE  $C0D2                     ; D0 3D
+  $C095: RTS                            ; 60
+
+sub_C096:
+  $C096: LDX  #$00                      ; A2 00
+  $C098: STX  $041B                     ; 8E 1B 04
+  $C09B: STA  $C000                     ; 8D 00 C0
+  $C09E: LSR  A                         ; 4A
+  $C09F: STA  $C000                     ; 8D 00 C0
+  $C0A2: LSR  A                         ; 4A
+  $C0A3: STA  $C000                     ; 8D 00 C0
+  $C0A6: LSR  A                         ; 4A
+  $C0A7: STA  $C000                     ; 8D 00 C0
+  $C0AA: LSR  A                         ; 4A
+  $C0AB: STA  $C000                     ; 8D 00 C0
+  $C0AE: LDA  $041B                     ; AD 1B 04
+  $C0B1: BNE  $C0D2                     ; D0 1F
+  $C0B3: RTS                            ; 60
+
+sub_C0B4:
+  $C0B4: LDX  #$00                      ; A2 00
+  $C0B6: STX  $041B                     ; 8E 1B 04
+  $C0B9: STA  $E000                     ; 8D 00 E0
+  $C0BC: LSR  A                         ; 4A
+  $C0BD: STA  $E000                     ; 8D 00 E0
+  $C0C0: LSR  A                         ; 4A
+  $C0C1: STA  $E000                     ; 8D 00 E0
+  $C0C4: LSR  A                         ; 4A
+  $C0C5: STA  $E000                     ; 8D 00 E0
+  $C0C8: LSR  A                         ; 4A
+  $C0C9: STA  $E000                     ; 8D 00 E0
+  $C0CC: LDA  $041B                     ; AD 1B 04
+  $C0CF: BNE  $C0D2                     ; D0 01
+  $C0D1: RTS                            ; 60
+
+sub_C0D2:
+  $C0D2: RTS                            ; 60
+
+sub_C154:
+  $C154: LDA  #$00                      ; A9 00
+  $C156: STA  $2000 ; PPUCTRL           ; 8D 00 20
+  $C159: STA  $2001 ; PPUMASK           ; 8D 01 20
+  $C15C: RTS                            ; 60
+
+sub_C163:
+  $C163: LSR  A                         ; 4A
+
+sub_C164:
+  $C164: LSR  A                         ; 4A
+  $C165: LSR  A                         ; 4A
+  $C166: LSR  A                         ; 4A
+  $C167: LSR  A                         ; 4A
+  $C168: RTS                            ; 60
+
+sub_C180:
+  $C180: LDA  #$10                      ; A9 10
+  $C182: STA  $77                       ; 85 77
+  $C184: LDA  #$80                      ; A9 80
+  $C186: BIT  $2002 ; PPUSTATUS         ; 2C 02 20
+  $C189: BEQ  $C184                     ; F0 F9
+  $C18B: LDA  #$00                      ; A9 00
+  $C18D: STA  $0386                     ; 8D 86 03
+  $C190: LDA  $00                       ; A5 00
+  $C192: CMP  #$10                      ; C9 10
+  $C194: BEQ  $C20E                     ; F0 78
+  $C196: CMP  #$90                      ; C9 90
+  $C198: BEQ  $C211                     ; F0 77
+  $C19A: JSR  $CAE1                     ; 20 E1 CA
+  $C19D: LDA  #$10                      ; A9 10
+  $C19F: STA  $77                       ; 85 77
+  $C1A1: JSR  $CC77                     ; 20 77 CC
+  $C1A4: JSR  $CECC                     ; 20 CC CE
+  $C1A7: JSR  $D7F2                     ; 20 F2 D7
+  $C1AA: JSR  $CA7E                     ; 20 7E CA
+  $C1AD: JSR  $D79B                     ; 20 9B D7
+  $C1B0: JSR  $C4E4                     ; 20 E4 C4
+  $C1B3: LDA  #$20                      ; A9 20
+  $C1B5: STA  $00                       ; 85 00
+  $C1B7: STA  $01                       ; 85 01
+  $C1B9: LDA  #$90                      ; A9 90
+  $C1BB: STA  $77                       ; 85 77
+  $C1BD: STA  $2000 ; PPUCTRL           ; 8D 00 20
+  $C1C0: STA  $0200                     ; 8D 00 02
+  $C1C3: LDA  $0200                     ; AD 00 02
+  $C1C6: BNE  $C1C3                     ; D0 FB
+  $C1C8: LDA  #$FF                      ; A9 FF
+  $C1CA: STA  $0200                     ; 8D 00 02
+  $C1CD: JMP  $C214                     ; 4C 14 C2
 
 sub_C1D0:
-  $C1D0: LDA #$80
-  $C1D1: .db $80
-  $C1D2: BIT $2002 ; PPUSTATUS
-  $C1D3: .db $02
-  $C1D4: JSR $F9F0
-  $C1D5: BEQ $01D0
-  $C1D6: SBC $1EA9,Y
-  $C1D7: LDA #$1E
-  $C1D8: ASL $5A20,X
-  $C1D9: JSR $C05A
-  $C1DA: .db $5A
-  $C1DB: CPY #$A5
-  $C1DC: LDA $01
-  $C1DD: ORA $C9,X
-  $C1DE: CMP #$10
-  $C1DF: BPL $01D1
-  $C1E0: BEQ $0201
-  $C1E1: .db $1F
-  $C1E2: JSR $D5DA
-  $C1E3: .db $DA
-  $C1E4: CMP $A9,X
-  $C1E5: LDA #$20
-  $C1E6: JSR $9E20
-  $C1E7: JSR $D39E
-  $C1E8: .db $9E
-  $C1E9: .db $D3
-  $C1EA: JMP $C214
-  $C1EB: .db $14
-  $C1EC: .db $C2
-  $C1ED: LDA $0100
-  $C1EE: BRK
-  $C1EF: ORA $8D,X
-  $C1F0: STA $067D
-  $C1F1: ADC $AD06,X
-  $C1F2: ASL $AD
-  $C1F3: LDA $0101
-  $C1F4: ORA $01,X
-  $C1F5: ORA $8D,X
-  $C1F6: STA $06CD
-  $C1F7: CMP $A906
-  $C1F8: ASL $A9
-  $C1F9: LDA #$1E
-  $C1FA: ASL $5A20,X
-  $C1FB: JSR $C05A
-  $C1FC: .db $5A
-  $C1FD: CPY #$4C
-  $C1FE: JMP $C20E
-  $C1FF: ASL $A9C2
-  $C200: .db $C2
-  $C201: LDA #$01
-  $C202: ORA $20,X
-  $C203: JSR $C035
-  $C204: AND $C0,X
-  $C205: CPY #$20
-  $C206: JSR $959D
-  $C207: STA $A995,X
-  $C208: STA $A9,X
-  $C209: LDA #$03
-  $C20A: .db $03
-  $C20B: JSR $C035
-  $C20C: AND $C0,X
-  $C20D: CPY #$20
+  $C1D0: LDA  #$80                      ; A9 80
+  $C1D2: BIT  $2002 ; PPUSTATUS         ; 2C 02 20
+  $C1D5: BEQ  $C1D0                     ; F0 F9
+  $C1D7: LDA  #$1E                      ; A9 1E
+  $C1D9: JSR  $C05A                     ; 20 5A C0
+  $C1DC: LDA  $01                       ; A5 01
+  $C1DE: CMP  #$10                      ; C9 10
+  $C1E0: BEQ  $C201                     ; F0 1F
+  $C1E2: JSR  $D5DA                     ; 20 DA D5
+  $C1E5: LDA  #$20                      ; A9 20
+  $C1E7: JSR  $D39E                     ; 20 9E D3
+  $C1EA: JMP  $C214                     ; 4C 14 C2
+
+sub_C201:
+  $C201: LDA  #$01                      ; A9 01
+  $C203: JSR  $C035                     ; 20 35 C0
+  $C206: JSR  $959D                     ; 20 9D 95
+  $C209: LDA  #$03                      ; A9 03
+  $C20B: JSR  $C035                     ; 20 35 C0
 
 sub_C20E:
-  $C20E: JSR $C458
-  $C20F: CLI
-  $C210: CPY $20
-  $C211: JSR $D442
-  $C212: .db $42
-  $C213: .db $D4
+  $C20E: JSR  $C458                     ; 20 58 C4
+
+sub_C211:
+  $C211: JSR  $D442                     ; 20 42 D4
 
 sub_C214:
-  $C214: LDA $77
-  $C215: .db $77
-  $C216: STA $2000 ; PPUCTRL
-  $C217: BRK
-  $C218: JSR $78A5
-  $C219: LDA $78
-  $C21A: SEI
-  $C21B: STA $2001 ; PPUMASK
-  $C21C: ORA $20,X
-  $C21D: JSR $00A5
-  $C21E: LDA $00
-  $C21F: BRK
-  $C220: STA $01
-  $C221: ORA $C9,X
-  $C222: CMP #$3D
-  $C223: AND $03D0,X
-  $C224: BNE $0229
-  $C225: .db $03
-  $C226: JMP $E100
-  $C227: BRK
-  $C228: SBC $A5,X
-  $C229: LDA $44
-  $C22A: .db $44
-  $C22B: TAX
-  $C22C: SEC
-  $C22D: SBC $7D
-  $C22E: ADC $4385,X
-  $C22F: STA $43
-  $C230: .db $43
-  $C231: STX $7D
-  $C232: ADC $00A5,X
-  $C233: LDA $00
-  $C234: BRK
-  $C235: BNE $023A
-  $C236: .db $03
-  $C237: JMP $C3FC
-  $C238: .db $FC
-  $C239: .db $C3
-  $C23A: TAX
-  $C23B: CMP #$15
-  $C23C: ORA $90,X
-  $C23D: BCC $0242
-  $C23E: .db $03
-  $C23F: JMP $C2F5
-  $C240: SBC $C2,X
-  $C241: .db $C2
-  $C242: CMP #$11
-  $C243: ORA $D0,Y
-  $C244: BNE $02A9
-  $C245: .db $63
-  $C246: JSR $C4E4
-  $C247: CPX $C4
-  $C248: CPY $A5
-  $C249: LDA $02
-  $C24A: .db $02
-  $C24B: BEQ $0275
-  $C24C: PLP
-  $C24D: LDY $58
-  $C24E: CLI
-  $C24F: LDA #$08
-  $C250: PHP
-  $C251: BIT $3D
-  $C252: AND $0DF0,X
-  $C253: BEQ $0262
-  $C254: ORA $BEC0
-  $C255: CPY #$BE
-  $C256: LDX $1CF0,Y
-  $C257: BEQ $0275
-  $C258: .db $1C
-  $C259: LDA #$6A
-  $C25A: ROR A
-  $C25B: JSR $DBB6
-  $C25C: LDX $DB,Y
-  $C25D: .db $DB
-  $C25E: LDX #$BE
-  $C25F: LDX $11D0,Y
-  $C260: BNE $0273
-  $C261: ORA $A9,Y
-  $C262: LDA #$04
-  $C263: .db $04
-  $C264: BIT $3D
-  $C265: AND $0DF0,X
-  $C266: BEQ $0275
-  $C267: ORA $CEC0
-  $C268: CPY #$CE
-  $C269: DEC $09F0
-  $C26A: BEQ $0275
-  $C26B: ORA #$A9
-  $C26C: LDA #$6A
-  $C26D: ROR A
-  $C26E: JSR $DBB6
-  $C26F: LDX $DB,Y
-  $C270: .db $DB
-  $C271: LDX #$CE
-  $C272: DEC $5886
-  $C273: STX $58
-  $C274: CLI
-  $C275: LDA #$10
-  $C276: BPL $029C
-  $C277: BIT $3D
-  $C278: AND $2EF0,X
-  $C279: BEQ $02A9
-  $C27A: ROL $05A5
-  $C27B: LDA $05
-  $C27C: ORA $D0
-  $C27D: BNE $02AD
-  $C27E: ROL $02A5
-  $C27F: LDA $02
-  $C280: .db $02
-  $C281: BEQ $02B8
-  $C282: AND $A5,X
-  $C283: LDA $58
-  $C284: CLI
-  $C285: CMP #$C8
-  $C286: INY
-  $C287: BCC $02B8
-  $C288: .db $2F
-  $C289: STA $05
-  $C28A: ORA $A9
-  $C28B: LDA #$6B
-  $C28C: .db $6B
-  $C28D: JSR $DBB6
-  $C28E: LDX $DB,Y
-  $C28F: .db $DB
-  $C290: LDA #$00
-  $C291: BRK
-  $C292: JSR $C0B4
-  $C293: LDY $C0,X
-  $C294: CPY #$20
-  $C295: JSR $AE18
-  $C296: CLC
-  $C297: LDX $12A9
-  $C298: LDA #$12
-  $C299: .db $12
-  $C29A: STA $00
-  $C29B: BRK
-  $C29C: STA $01
-  $C29D: ORA $A9,X
-  $C29E: LDA #$23
-  $C29F: .db $23
-  $C2A0: STA $15
-  $C2A1: ORA $A9,X
-  $C2A2: LDA #$08
-  $C2A3: PHP
-  $C2A4: STA $14
-  $C2A5: .db $14
-  $C2A6: JMP $C3FC
-  $C2A7: .db $FC
-  $C2A8: .db $C3
-  $C2A9: LDA #$00
-  $C2AA: BRK
-  $C2AB: STA $05
-  $C2AC: ORA $A9
-  $C2AD: LDA #$01
-  $C2AE: ORA $20,X
-  $C2AF: JSR $C035
-  $C2B0: AND $C0,X
-  $C2B1: CPY #$20
-  $C2B2: JSR $9363
-  $C2B3: .db $63
-  $C2B4: .db $93
-  $C2B5: JMP $C3FC
-  $C2B6: .db $FC
-  $C2B7: .db $C3
-  $C2B8: LDA #$00
-  $C2B9: BRK
-  $C2BA: STA $04
-  $C2BB: .db $04
-  $C2BC: JSR $CA94
-  $C2BD: STY $CA,X
-  $C2BE: DEX
-  $C2BF: LDA #$3D
-  $C2C0: AND $0085,X
-  $C2C1: STA $00
-  $C2C2: BRK
-  $C2C3: STA $01
-  $C2C4: ORA $20,X
-  $C2C5: JSR $C154
-  $C2C6: .db $54
-  $C2C7: CMP $A2,X
-  $C2C8: LDX #$FF
-  $C2C9: .db $FF
-  $C2CA: TXS
-  $C2CB: JMP $E100
-  $C2CC: BRK
-  $C2CD: SBC $A9,X
-  $C2CE: LDA #$00
-  $C2CF: BRK
-  $C2D0: JSR $C035
-  $C2D1: AND $C0,X
-  $C2D2: CPY #$20
-  $C2D3: JSR $B3E2
-  $C2D4: .db $E2
-  $C2D5: .db $B3
-  $C2D6: RTS
+  $C214: LDA  $77                       ; A5 77
+  $C216: STA  $2000 ; PPUCTRL           ; 8D 00 20
+  $C219: LDA  $78                       ; A5 78
+  $C21B: STA  $2001 ; PPUMASK           ; 8D 01 20
+  $C21E: LDA  $00                       ; A5 00
+  $C220: STA  $01                       ; 85 01
+  $C222: CMP  #$3D                      ; C9 3D
+  $C224: BNE  $C229                     ; D0 03
+  $C226: JMP  $E100                     ; 4C 00 E1
+
+sub_C229:
+  $C229: LDA  $44                       ; A5 44
+  $C22B: TAX                            ; AA
+  $C22C: SEC                            ; 38
+  $C22D: SBC  $7D                       ; E5 7D
+  $C22F: STA  $43                       ; 85 43
+  $C231: STX  $7D                       ; 86 7D
+  $C233: LDA  $00                       ; A5 00
+  $C235: BNE  $C23A                     ; D0 03
+  $C237: JMP  $C3FC                     ; 4C FC C3
+
+sub_C23A:
+  $C23A: TAX                            ; AA
+  $C23B: CMP  #$15                      ; C9 15
+  $C23D: BCC  $C242                     ; 90 03
+  $C23F: JMP  $C2F5                     ; 4C F5 C2
+
+sub_C242:
+  $C242: CMP  #$11                      ; C9 11
+  $C244: BNE  $C2A9                     ; D0 63
+  $C246: JSR  $C4E4                     ; 20 E4 C4
+  $C249: LDA  $02                       ; A5 02
+  $C24B: BEQ  $C275                     ; F0 28
+  $C24D: LDY  $58                       ; A4 58
+  $C24F: LDA  #$08                      ; A9 08
+  $C251: BIT  $3D                       ; 24 3D
+  $C253: BEQ  $C262                     ; F0 0D
+  $C255: CPY  #$BE                      ; C0 BE
+  $C257: BEQ  $C275                     ; F0 1C
+  $C259: LDA  #$6A                      ; A9 6A
+  $C25B: JSR  $DBB6                     ; 20 B6 DB
+  $C25E: LDX  #$BE                      ; A2 BE
+  $C260: BNE  $C273                     ; D0 11
+
+sub_C262:
+  $C262: LDA  #$04                      ; A9 04
+  $C264: BIT  $3D                       ; 24 3D
+  $C266: BEQ  $C275                     ; F0 0D
+  $C268: CPY  #$CE                      ; C0 CE
+  $C26A: BEQ  $C275                     ; F0 09
+  $C26C: LDA  #$6A                      ; A9 6A
+  $C26E: JSR  $DBB6                     ; 20 B6 DB
+  $C271: LDX  #$CE                      ; A2 CE
+
+sub_C273:
+  $C273: STX  $58                       ; 86 58
+
+sub_C275:
+  $C275: LDA  #$10                      ; A9 10
+  $C277: BIT  $3D                       ; 24 3D
+  $C279: BEQ  $C2A9                     ; F0 2E
+  $C27B: LDA  $05                       ; A5 05
+  $C27D: BNE  $C2AD                     ; D0 2E
+  $C27F: LDA  $02                       ; A5 02
+  $C281: BEQ  $C2B8                     ; F0 35
+  $C283: LDA  $58                       ; A5 58
+  $C285: CMP  #$C8                      ; C9 C8
+  $C287: BCC  $C2B8                     ; 90 2F
+  $C289: STA  $05                       ; 85 05
+  $C28B: LDA  #$6B                      ; A9 6B
+  $C28D: JSR  $DBB6                     ; 20 B6 DB
+  $C290: LDA  #$00                      ; A9 00
+  $C292: JSR  $C0B4                     ; 20 B4 C0
+  $C295: JSR  $AE18                     ; 20 18 AE
+  $C298: LDA  #$12                      ; A9 12
+  $C29A: STA  $00                       ; 85 00
+  $C29C: STA  $01                       ; 85 01
+  $C29E: LDA  #$23                      ; A9 23
+  $C2A0: STA  $15                       ; 85 15
+  $C2A2: LDA  #$08                      ; A9 08
+  $C2A4: STA  $14                       ; 85 14
+  $C2A6: JMP  $C3FC                     ; 4C FC C3
+
+sub_C2A9:
+  $C2A9: LDA  #$00                      ; A9 00
+  $C2AB: STA  $05                       ; 85 05
+
+sub_C2AD:
+  $C2AD: LDA  #$01                      ; A9 01
+  $C2AF: JSR  $C035                     ; 20 35 C0
+  $C2B2: JSR  $9363                     ; 20 63 93
+  $C2B5: JMP  $C3FC                     ; 4C FC C3
+
+sub_C2B8:
+  $C2B8: LDA  #$00                      ; A9 00
+
+sub_C2BA:
+  $C2BA: STA  $04                       ; 85 04
+  $C2BC: JSR  $CA94                     ; 20 94 CA
+  $C2BF: LDA  #$3D                      ; A9 3D
+  $C2C1: STA  $00                       ; 85 00
+  $C2C3: STA  $01                       ; 85 01
+  $C2C5: JSR  $C154                     ; 20 54 C1
+  $C2C8: LDX  #$FF                      ; A2 FF
+  $C2CA: TXS                            ; 9A
+  $C2CB: JMP  $E100                     ; 4C 00 E1
+
+sub_C2CE:
+  $C2CE: LDA  #$00                      ; A9 00
+  $C2D0: JSR  $C035                     ; 20 35 C0
+  $C2D3: JSR  $B3E2                     ; 20 E2 B3
+  $C2D6: RTS                            ; 60
 
 sub_C2D7:
-  $C2D7: LDA #$03
-  $C2D8: .db $03
-  $C2D9: JSR $C035
-  $C2DA: AND $C0,X
-  $C2DB: CPY #$20
-  $C2DC: JSR $9B93
-  $C2DD: .db $93
-  $C2DE: .db $9B
-  $C2DF: JSR $96B4
-  $C2E0: LDY $96,X
-  $C2E1: STX $20,Y
-  $C2E2: JSR $9761
-  $C2E3: ADC $97,X
-  $C2E4: .db $97
-  $C2E5: JSR $A442
-  $C2E6: .db $42
-  $C2E7: LDY $20
-  $C2E8: JSR $A22C
-  $C2E9: BIT $60A2
-  $C2EA: LDX #$60
-  $C2EB: RTS
+  $C2D7: LDA  #$03                      ; A9 03
+  $C2D9: JSR  $C035                     ; 20 35 C0
+  $C2DC: JSR  $9B93                     ; 20 93 9B
+  $C2DF: JSR  $96B4                     ; 20 B4 96
+  $C2E2: JSR  $9761                     ; 20 61 97
+  $C2E5: JSR  $A442                     ; 20 42 A4
+  $C2E8: JSR  $A22C                     ; 20 2C A2
+  $C2EB: RTS                            ; 60
 
 sub_C2EC:
-  $C2EC: LDA #$01
-  $C2ED: ORA $20,X
-  $C2EE: JSR $C035
-  $C2EF: AND $C0,X
-  $C2F0: CPY #$20
-  $C2F1: JSR $95FB
-  $C2F2: .db $FB
-  $C2F3: STA $60,X
-  $C2F4: RTS
+  $C2EC: LDA  #$01                      ; A9 01
+  $C2EE: JSR  $C035                     ; 20 35 C0
+  $C2F1: JSR  $95FB                     ; 20 FB 95
+  $C2F4: RTS                            ; 60
 
 sub_C2F5:
-  $C2F5: CMP #$20
-  $C2F6: JSR $43D0
-  $C2F7: BNE $033C
-  $C2F8: .db $43
-  $C2F9: STA $01
-  $C2FA: ORA $A5,X
-  $C2FB: LDA $4D
-  $C2FC: EOR $4E85
-  $C2FD: STA $4E
-  $C2FE: LSR $E420
-  $C2FF: JSR $C4E4
-  $C300: CPX $C4
-  $C301: CPY $AD
-  $C302: LDA $0386
-  $C303: STX $03
-  $C304: .db $03
-  $C305: BNE $0339
-  $C306: .db $32
-  $C307: JSR $C2CE
-  $C308: DEC $20C2
-  $C309: .db $C2
-  $C30A: JSR $B6D0
-  $C30B: BNE $02C3
-  $C30C: LDX $A9,Y
-  $C30D: LDA #$01
-  $C30E: ORA $20,X
-  $C30F: JSR $C035
-  $C310: AND $C0,X
-  $C311: CPY #$20
-  $C312: JSR $969D
-  $C313: STA $A596,X
-  $C314: STX $A5,Y
-  $C315: LDA $00
-  $C316: BRK
-  $C317: BEQ $0339
-  $C318: JSR $0020
-  $C319: JSR $8000 ; MMC1 CTRL
-  $C31A: BRK
-  $C31B: .db $80
-  $C31C: LDA $01
-  $C31D: ORA $C9,X
-  $C31E: CMP #$60
-  $C31F: RTS
-  $C320: BEQ $0339
-  $C321: .db $17
-  $C322: JSR $C52F
-  $C323: .db $2F
-  $C324: CMP $A9
-  $C325: LDA #$03
-  $C326: .db $03
-  $C327: JSR $C035
-  $C328: AND $C0,X
-  $C329: CPY #$20
-  $C32A: JSR $AAE4
-  $C32B: CPX $AA
-  $C32C: TAX
-  $C32D: JSR $B94B
-  $C32E: .db $4B
-  $C32F: LDA $D720,Y
-  $C330: JSR $C2D7
-  $C331: .db $D7
-  $C332: .db $C2
-  $C333: JSR $CECC
-  $C334: CPY $20CE
-  $C335: DEC $EC20
-  $C336: JSR $C2EC
-  $C337: CPX $4CC2
-  $C338: .db $C2
-  $C339: JMP $C3FC
-  $C33A: .db $FC
-  $C33B: .db $C3
-  $C33C: AND #$F0
-  $C33D: BEQ $0308
-  $C33E: CMP #$30
-  $C33F: BMI $0331
-  $C340: BEQ $0346
-  $C341: .db $04
-  $C342: CMP #$40
-  $C343: RTI
-  $C344: BNE $0360
-  $C345: .db $1A
-  $C346: JSR $C4E4
-  $C347: CPX $C4
-  $C348: CPY $A9
-  $C349: LDA #$10
-  $C34A: BPL $0370
-  $C34B: BIT $3D
-  $C34C: AND $0BF0,X
-  $C34D: BEQ $035A
-  $C34E: .db $0B
-  $C34F: LDA #$50
-  $C350: BVC $02D7
-  $C351: STA $00
-  $C352: BRK
-  $C353: STA $01
-  $C354: ORA $A9,X
-  $C355: LDA #$05
-  $C356: ORA $4C
-  $C357: JMP $DA15
-  $C358: ORA $DA,X
-  $C359: .db $DA
-  $C35A: JSR $C659
-  $C35B: EOR $4CC6,Y
-  $C35C: DEC $4C
-  $C35D: JMP $C3FC
-  $C35E: .db $FC
-  $C35F: .db $C3
-  $C360: CMP #$60
-  $C361: RTS
-  $C362: BNE $03AE
-  $C363: LSR A
-  $C364: LDA $4F
-  $C365: .db $4F
-  $C366: CMP #$F0
-  $C367: BEQ $0319
-  $C368: BCS $036E
-  $C369: .db $04
-  $C36A: CMP #$80
-  $C36B: .db $80
-  $C36C: BCS $037C
-  $C36D: ASL $3CA5
-  $C36E: LDA $3C
-  $C36F: .db $3C
-  $C370: AND #$01
-  $C371: ORA $D0,X
-  $C372: BNE $037C
-  $C373: PHP
-  $C374: LDA $40
-  $C375: RTI
-  $C376: CMP #$A0
-  $C377: LDY #$B0
-  $C378: BCS $037C
-  $C379: .db $02
-  $C37A: INC $40
-  $C37B: RTI
-  $C37C: LDX $4D
-  $C37D: EOR $3CA5
-  $C37E: LDA $3C
-  $C37F: .db $3C
-  $C380: AND #$0F
-  $C381: .db $0F
-  $C382: BNE $038E
-  $C383: ASL A
-  $C384: INX
-  $C385: CPX #$E0
-  $C386: CPX #$90
-  $C387: BCC $038E
-  $C388: ORA $A9
-  $C389: LDA #$FF
-  $C38A: .db $FF
-  $C38B: JMP $C2BA
-  $C38C: TSX
-  $C38D: .db $C2
-  $C38E: STX $4D
-  $C38F: EOR $4E86
-  $C390: STX $4E
-  $C391: LSR $03A9
-  $C392: LDA #$03
-  $C393: .db $03
-  $C394: JSR $C035
-  $C395: AND $C0,X
-  $C396: CPY #$20
-  $C397: JSR $B94B
-  $C398: .db $4B
-  $C399: LDA $CE20,Y
-  $C39A: JSR $C2CE
-  $C39B: DEC $A9C2
-  $C39C: .db $C2
-  $C39D: LDA #$01
-  $C39E: ORA $20,X
-  $C39F: JSR $C035
-  $C3A0: AND $C0,X
-  $C3A1: CPY #$20
-  $C3A2: JSR $8841
-  $C3A3: EOR $88,X
-  $C3A4: DEY
-  $C3A5: JSR $C2D7
-  $C3A6: .db $D7
-  $C3A7: .db $C2
-  $C3A8: JSR $C2EC
-  $C3A9: CPX $4CC2
-  $C3AA: .db $C2
-  $C3AB: JMP $C3FC
-  $C3AC: .db $FC
-  $C3AD: .db $C3
-  $C3AE: CMP #$70
-  $C3AF: BVS $0381
-  $C3B0: BNE $03B8
-  $C3B1: ASL $20
-  $C3B2: JSR $C538
-  $C3B3: SEC
-  $C3B4: CMP $4C
-  $C3B5: JMP $C3FC
-  $C3B6: .db $FC
-  $C3B7: .db $C3
-  $C3B8: CPX #$91
-  $C3B9: STA $D0,Y
-  $C3BA: BNE $03BF
-  $C3BB: .db $03
-  $C3BC: JMP $C2AD
-  $C3BD: LDA $E0C2
-  $C3BE: .db $C2
-  $C3BF: CPX #$92
-  $C3C0: .db $92
-  $C3C1: BNE $03F1
-  $C3C2: ROL $57A5
-  $C3C3: LDA $57
-  $C3C4: .db $57
-  $C3C5: BEQ $03CC
-  $C3C6: ORA $C6
-  $C3C7: DEC $57
-  $C3C8: .db $57
-  $C3C9: JMP $C2AD
-  $C3CA: LDA $20C2
-  $C3CB: .db $C2
-  $C3CC: JSR $C4E4
-  $C3CD: CPX $C4
-  $C3CE: CPY $A9
-  $C3CF: LDA #$80
-  $C3D0: .db $80
-  $C3D1: BIT $3D
-  $C3D2: AND $19F0,X
-  $C3D3: BEQ $03EE
-  $C3D4: ORA $6FA9,Y
-  $C3D5: LDA #$6F
-  $C3D6: .db $6F
-  $C3D7: JSR $D39E
-  $C3D8: .db $9E
-  $C3D9: .db $D3
-  $C3DA: LDA #$F0
-  $C3DB: BEQ $036A
-  $C3DC: STA $0764
-  $C3DD: .db $64
-  $C3DE: .db $07
-  $C3DF: STA $0768
-  $C3E0: PLA
-  $C3E1: .db $07
-  $C3E2: STA $076C
-  $C3E3: JMP $8D07
-  $C3E4: .db $07
-  $C3E5: STA $0770
-  $C3E6: BVS $03EF
-  $C3E7: .db $07
-  $C3E8: INC $00
-  $C3E9: BRK
-  $C3EA: LDA #$10
-  $C3EB: BPL $0372
-  $C3EC: STA $57
-  $C3ED: .db $57
-  $C3EE: JMP $C2AD
-  $C3EF: LDA $E0C2
-  $C3F0: .db $C2
-  $C3F1: CPX #$93
-  $C3F2: .db $93
-  $C3F3: BCC $03FC
-  $C3F4: .db $07
-  $C3F5: CPX #$99
-  $C3F6: STA $03B0,Y
-  $C3F7: BCS $03FC
-  $C3F8: .db $03
-  $C3F9: JMP $C2AD
-  $C3FA: LDA $20C2
-  $C3FB: .db $C2
+  $C2F5: CMP  #$20                      ; C9 20
+  $C2F7: BNE  $C33C                     ; D0 43
+  $C2F9: STA  $01                       ; 85 01
+  $C2FB: LDA  $4D                       ; A5 4D
+  $C2FD: STA  $4E                       ; 85 4E
+  $C2FF: JSR  $C4E4                     ; 20 E4 C4
+  $C302: LDA  $0386                     ; AD 86 03
+  $C305: BNE  $C339                     ; D0 32
+  $C307: JSR  $C2CE                     ; 20 CE C2
+  $C30A: JSR  $B6D0                     ; 20 D0 B6
+  $C30D: LDA  #$01                      ; A9 01
+  $C30F: JSR  $C035                     ; 20 35 C0
+  $C312: JSR  $969D                     ; 20 9D 96
+  $C315: LDA  $00                       ; A5 00
+  $C317: BEQ  $C339                     ; F0 20
+  $C319: JSR  $8000                     ; 20 00 80
+  $C31C: LDA  $01                       ; A5 01
+  $C31E: CMP  #$60                      ; C9 60
+  $C320: BEQ  $C339                     ; F0 17
+  $C322: JSR  $C52F                     ; 20 2F C5
+  $C325: LDA  #$03                      ; A9 03
+  $C327: JSR  $C035                     ; 20 35 C0
+  $C32A: JSR  $AAE4                     ; 20 E4 AA
+  $C32D: JSR  $B94B                     ; 20 4B B9
+  $C330: JSR  $C2D7                     ; 20 D7 C2
+  $C333: JSR  $CECC                     ; 20 CC CE
+  $C336: JSR  $C2EC                     ; 20 EC C2
+
+sub_C339:
+  $C339: JMP  $C3FC                     ; 4C FC C3
+
+sub_C33C:
+  $C33C: AND  #$F0                      ; 29 F0
+  $C33E: CMP  #$30                      ; C9 30
+  $C340: BEQ  $C346                     ; F0 04
+  $C342: CMP  #$40                      ; C9 40
+  $C344: BNE  $C360                     ; D0 1A
+
+sub_C346:
+  $C346: JSR  $C4E4                     ; 20 E4 C4
+  $C349: LDA  #$10                      ; A9 10
+  $C34B: BIT  $3D                       ; 24 3D
+  $C34D: BEQ  $C35A                     ; F0 0B
+  $C34F: LDA  #$50                      ; A9 50
+  $C351: STA  $00                       ; 85 00
+  $C353: STA  $01                       ; 85 01
+  $C355: LDA  #$05                      ; A9 05
+  $C357: JMP  $DA15                     ; 4C 15 DA
+
+sub_C35A:
+  $C35A: JSR  $C659                     ; 20 59 C6
+  $C35D: JMP  $C3FC                     ; 4C FC C3
+
+sub_C360:
+  $C360: CMP  #$60                      ; C9 60
+  $C362: BNE  $C3AE                     ; D0 4A
+  $C364: LDA  $4F                       ; A5 4F
+  $C366: CMP  #$F0                      ; C9 F0
+  $C368: BCS  $C36E                     ; B0 04
+  $C36A: CMP  #$80                      ; C9 80
+  $C36C: BCS  $C37C                     ; B0 0E
+
+sub_C36E:
+  $C36E: LDA  $3C                       ; A5 3C
+  $C370: AND  #$01                      ; 29 01
+  $C372: BNE  $C37C                     ; D0 08
+  $C374: LDA  $40                       ; A5 40
+  $C376: CMP  #$A0                      ; C9 A0
+  $C378: BCS  $C37C                     ; B0 02
+  $C37A: INC  $40                       ; E6 40
+
+sub_C37C:
+  $C37C: LDX  $4D                       ; A6 4D
+  $C37E: LDA  $3C                       ; A5 3C
+  $C380: AND  #$0F                      ; 29 0F
+  $C382: BNE  $C38E                     ; D0 0A
+  $C384: INX                            ; E8
+  $C385: CPX  #$E0                      ; E0 E0
+  $C387: BCC  $C38E                     ; 90 05
+  $C389: LDA  #$FF                      ; A9 FF
+  $C38B: JMP  $C2BA                     ; 4C BA C2
+
+sub_C38E:
+  $C38E: STX  $4D                       ; 86 4D
+  $C390: STX  $4E                       ; 86 4E
+  $C392: LDA  #$03                      ; A9 03
+  $C394: JSR  $C035                     ; 20 35 C0
+  $C397: JSR  $B94B                     ; 20 4B B9
+  $C39A: JSR  $C2CE                     ; 20 CE C2
+  $C39D: LDA  #$01                      ; A9 01
+  $C39F: JSR  $C035                     ; 20 35 C0
+  $C3A2: JSR  $8841                     ; 20 41 88
+  $C3A5: JSR  $C2D7                     ; 20 D7 C2
+  $C3A8: JSR  $C2EC                     ; 20 EC C2
+  $C3AB: JMP  $C3FC                     ; 4C FC C3
+
+sub_C3AE:
+  $C3AE: CMP  #$70                      ; C9 70
+  $C3B0: BNE  $C3B8                     ; D0 06
+  $C3B2: JSR  $C538                     ; 20 38 C5
+  $C3B5: JMP  $C3FC                     ; 4C FC C3
+
+sub_C3B8:
+  $C3B8: CPX  #$91                      ; E0 91
+  $C3BA: BNE  $C3BF                     ; D0 03
+  $C3BC: JMP  $C2AD                     ; 4C AD C2
+
+sub_C3BF:
+  $C3BF: CPX  #$92                      ; E0 92
+  $C3C1: BNE  $C3F1                     ; D0 2E
+  $C3C3: LDA  $57                       ; A5 57
+  $C3C5: BEQ  $C3CC                     ; F0 05
+  $C3C7: DEC  $57                       ; C6 57
+  $C3C9: JMP  $C2AD                     ; 4C AD C2
+
+sub_C3CC:
+  $C3CC: JSR  $C4E4                     ; 20 E4 C4
+  $C3CF: LDA  #$80                      ; A9 80
+  $C3D1: BIT  $3D                       ; 24 3D
+  $C3D3: BEQ  $C3EE                     ; F0 19
+  $C3D5: LDA  #$6F                      ; A9 6F
+  $C3D7: JSR  $D39E                     ; 20 9E D3
+  $C3DA: LDA  #$F0                      ; A9 F0
+  $C3DC: STA  $0764                     ; 8D 64 07
+  $C3DF: STA  $0768                     ; 8D 68 07
+  $C3E2: STA  $076C                     ; 8D 6C 07
+  $C3E5: STA  $0770                     ; 8D 70 07
+  $C3E8: INC  $00                       ; E6 00
+  $C3EA: LDA  #$10                      ; A9 10
+  $C3EC: STA  $57                       ; 85 57
+
+sub_C3EE:
+  $C3EE: JMP  $C2AD                     ; 4C AD C2
+
+sub_C3F1:
+  $C3F1: CPX  #$93                      ; E0 93
+  $C3F3: BCC  $C3FC                     ; 90 07
+  $C3F5: CPX  #$99                      ; E0 99
+  $C3F7: BCS  $C3FC                     ; B0 03
+  $C3F9: JMP  $C2AD                     ; 4C AD C2
 
 sub_C3FC:
-  $C3FC: JSR $CB96
-  $C3FD: STX $CB,Y
-  $C3FE: .db $CB
-  $C3FF: JSR $CAA1
-  $C400: LDA $CA,X
-  $C401: DEX
-  $C402: INC $3C
-  $C403: .db $3C
-  $C404: LDA #$01
-  $C405: ORA $20,X
-  $C406: JSR $C035
-  $C407: AND $C0,X
-  $C408: CPY #$20
-  $C409: JSR $924D
-  $C40A: EOR $A992
-  $C40B: .db $92
-  $C40C: LDA #$03
-  $C40D: .db $03
-  $C40E: JSR $C035
-  $C40F: AND $C0,X
-  $C410: CPY #$A5
-  $C411: LDA $3C
-  $C412: .db $3C
-  $C413: AND #$01
-  $C414: ORA $18,X
-  $C415: CLC
-  $C416: ADC #$01
-  $C417: ORA $85,X
-  $C418: STA $30
-  $C419: BMI $03C9
-  $C41A: LDX $038D
-  $C41B: STA $F003
-  $C41C: .db $03
-  $C41D: BEQ $0420
-  $C41E: ORA $CA,X
-  $C41F: DEX
-  $C420: STX $038D
-  $C421: STA $A903
-  $C422: .db $03
-  $C423: LDA #$00
-  $C424: BRK
-  $C425: JSR $C035
-  $C426: AND $C0,X
-  $C427: CPY #$20
-  $C428: JSR $8B50
-  $C429: BVC $03B6
-  $C42A: .db $8B
-  $C42B: INC $48
-  $C42C: PHA
-  $C42D: LDA $0200
-  $C42E: BRK
-  $C42F: .db $02
-  $C430: BNE $042B
-  $C431: SBC $FFA9,Y
-  $C432: LDA #$FF
-  $C433: .db $FF
-  $C434: STA $0200
-  $C435: BRK
-  $C436: .db $02
-  $C437: LDA $77
-  $C438: .db $77
-  $C439: AND #$7F
-  $C43A: .db $7F
-  $C43B: STA $2000 ; PPUCTRL
-  $C43C: BRK
-  $C43D: JSR $75A5
-  $C43E: LDA $75
-  $C43F: ADC $20,X
-  $C440: JSR $C010
-  $C441: BPL $0403
-  $C442: CPY #$4C
-  $C443: JMP $C21E
-  $C444: ASL $A9C2,X
-  $C445: .db $C2
-  $C446: LDA #$80
-  $C447: .db $80
-  $C448: BIT $2002 ; PPUSTATUS
-  $C449: .db $02
-  $C44A: JSR $F9F0
-  $C44B: BEQ $0446
-  $C44C: SBC $EAEA,Y
-  $C44D: NOP
-  $C44E: NOP
-  $C44F: NOP
-  $C450: LDA #$80
-  $C451: .db $80
-  $C452: BIT $2002 ; PPUSTATUS
-  $C453: .db $02
-  $C454: JSR $F9D0
-  $C455: BNE $0450
-  $C456: SBC $A260,Y
-  $C457: RTS
+  $C3FC: JSR  $CB96                     ; 20 96 CB
+  $C3FF: JSR  $CAA1                     ; 20 A1 CA
+  $C402: INC  $3C                       ; E6 3C
+  $C404: LDA  #$01                      ; A9 01
+  $C406: JSR  $C035                     ; 20 35 C0
+  $C409: JSR  $924D                     ; 20 4D 92
+  $C40C: LDA  #$03                      ; A9 03
+  $C40E: JSR  $C035                     ; 20 35 C0
+  $C411: LDA  $3C                       ; A5 3C
+  $C413: AND  #$01                      ; 29 01
+  $C415: CLC                            ; 18
+  $C416: ADC  #$01                      ; 69 01
+  $C418: STA  $30                       ; 85 30
+  $C41A: LDX  $038D                     ; AE 8D 03
+  $C41D: BEQ  $C420                     ; F0 01
+  $C41F: DEX                            ; CA
+
+sub_C420:
+  $C420: STX  $038D                     ; 8E 8D 03
+  $C423: LDA  #$00                      ; A9 00
+  $C425: JSR  $C035                     ; 20 35 C0
+  $C428: JSR  $8B50                     ; 20 50 8B
+  $C42B: INC  $48                       ; E6 48
+  $C42D: LDA  $0200                     ; AD 00 02
+  $C430: BNE  $C42B                     ; D0 F9
+  $C432: LDA  #$FF                      ; A9 FF
+  $C434: STA  $0200                     ; 8D 00 02
+  $C437: LDA  $77                       ; A5 77
+  $C439: AND  #$7F                      ; 29 7F
+  $C43B: STA  $2000 ; PPUCTRL           ; 8D 00 20
+  $C43E: LDA  $75                       ; A5 75
+  $C440: JSR  $C010                     ; 20 10 C0
+  $C443: JMP  $C21E                     ; 4C 1E C2
 
 sub_C458:
-  $C458: LDX #$00
-  $C459: BRK
-  $C45A: LDA $058C,X
-  $C45B: STY $9D05
-  $C45C: ORA $9D
-  $C45D: STA $0110,X
-  $C45E: BPL $0461
-  $C45F: ORA $E8,X
-  $C460: INX
-  $C461: CPX #$14
-  $C462: .db $14
-  $C463: BNE $045A
-  $C464: SBC $AD,X
-  $C465: LDA $05AA
-  $C466: TAX
-  $C467: ORA $8D
-  $C468: STA $0130
-  $C469: BMI $046C
-  $C46A: ORA $AD,X
-  $C46B: LDA $05AB
-  $C46C: .db $AB
-  $C46D: ORA $8D
-  $C46E: STA $0131
-  $C46F: AND $01,Y
-  $C470: ORA $AD,X
-  $C471: LDA $05AC
-  $C472: LDY $8D05
-  $C473: ORA $8D
-  $C474: STA $0132
-  $C475: .db $32
-  $C476: ORA $AD,X
-  $C477: LDA $067D
-  $C478: ADC $8D06,X
-  $C479: ASL $8D
-  $C47A: STA $0133
-  $C47B: .db $33
-  $C47C: ORA $AD,X
-  $C47D: LDA $06CD
-  $C47E: CMP $8D06
-  $C47F: ASL $8D
-  $C480: STA $0134
-  $C481: .db $34
-  $C482: ORA $A2,X
-  $C483: LDX #$00
-  $C484: BRK
-  $C485: LDA $0587,X
-  $C486: .db $87
-  $C487: ORA $9D
-  $C488: STA $0135,X
-  $C489: AND $01,X
-  $C48A: ORA $E8,X
-  $C48B: INX
-  $C48C: CPX #$04
-  $C48D: .db $04
-  $C48E: BNE $0485
-  $C48F: SBC $60,X
-  $C490: RTS
+  $C458: LDX  #$00                      ; A2 00
+  $C45A: LDA  $058C,X                   ; BD 8C 05
+  $C45D: STA  $0110,X                   ; 9D 10 01
+  $C460: INX                            ; E8
+  $C461: CPX  #$14                      ; E0 14
+  $C463: BNE  $C45A                     ; D0 F5
+  $C465: LDA  $05AA                     ; AD AA 05
+  $C468: STA  $0130                     ; 8D 30 01
+  $C46B: LDA  $05AB                     ; AD AB 05
+  $C46E: STA  $0131                     ; 8D 31 01
+  $C471: LDA  $05AC                     ; AD AC 05
+  $C474: STA  $0132                     ; 8D 32 01
+  $C477: LDA  $067D                     ; AD 7D 06
+  $C47A: STA  $0133                     ; 8D 33 01
+  $C47D: LDA  $06CD                     ; AD CD 06
+  $C480: STA  $0134                     ; 8D 34 01
+  $C483: LDX  #$00                      ; A2 00
+  $C485: LDA  $0587,X                   ; BD 87 05
+  $C488: STA  $0135,X                   ; 9D 35 01
+  $C48B: INX                            ; E8
+  $C48C: CPX  #$04                      ; E0 04
+  $C48E: BNE  $C485                     ; D0 F5
+  $C490: RTS                            ; 60
 
 sub_C4E4:
-  $C4E4: LDX #$01
-  $C4E5: ORA $8E,X
-  $C4E6: STX $4016
-  $C4E7: ASL $40,X
-  $C4E8: RTI
-  $C4E9: DEX
-  $C4EA: STX $4016
-  $C4EB: ASL $40,X
-  $C4EC: RTI
-  $C4ED: LDX #$08
-  $C4EE: PHP
-  $C4EF: LDA $4016
-  $C4F0: ASL $40,X
-  $C4F1: RTI
-  $C4F2: STA $31
-  $C4F3: AND $4A,Y
-  $C4F4: LSR A
-  $C4F5: ORA $31
-  $C4F6: AND $6A,Y
-  $C4F7: ROR A
-  $C4F8: ROL $3D
-  $C4F9: AND $D0CA,X
-  $C4FA: DEX
-  $C4FB: BNE $04EF
-  $C4FC: .db $F2
-  $C4FD: LDX #$01
-  $C4FE: ORA $8E,X
-  $C4FF: STX $4017
-  $C500: .db $17
-  $C501: RTI
-  $C502: DEX
-  $C503: STX $4017
-  $C504: .db $17
-  $C505: RTI
-  $C506: LDX #$08
-  $C507: PHP
-  $C508: LDA $4017
-  $C509: .db $17
-  $C50A: RTI
-  $C50B: STA $31
-  $C50C: AND $4A,Y
-  $C50D: LSR A
-  $C50E: ORA $31
-  $C50F: AND $6A,Y
-  $C510: ROR A
-  $C511: ROL $3E
-  $C512: ROL $D0CA,X
-  $C513: DEX
-  $C514: BNE $0508
-  $C515: .db $F2
-  $C516: RTS
+  $C4E4: LDX  #$01                      ; A2 01
+  $C4E6: STX  $4016 ; JOY1              ; 8E 16 40
+  $C4E9: DEX                            ; CA
+  $C4EA: STX  $4016 ; JOY1              ; 8E 16 40
+  $C4ED: LDX  #$08                      ; A2 08
+  $C4EF: LDA  $4016 ; JOY1              ; AD 16 40
+  $C4F2: STA  $31                       ; 85 31
+  $C4F4: LSR  A                         ; 4A
+  $C4F5: ORA  $31                       ; 05 31
+  $C4F7: ROR  A                         ; 6A
+  $C4F8: ROL  $3D                       ; 26 3D
+  $C4FA: DEX                            ; CA
+  $C4FB: BNE  $C4EF                     ; D0 F2
+  $C4FD: LDX  #$01                      ; A2 01
+  $C4FF: STX  $4017 ; JOY2              ; 8E 17 40
+  $C502: DEX                            ; CA
+  $C503: STX  $4017 ; JOY2              ; 8E 17 40
+  $C506: LDX  #$08                      ; A2 08
+  $C508: LDA  $4017 ; JOY2              ; AD 17 40
+  $C50B: STA  $31                       ; 85 31
+  $C50D: LSR  A                         ; 4A
+  $C50E: ORA  $31                       ; 05 31
+  $C510: ROR  A                         ; 6A
+  $C511: ROL  $3E                       ; 26 3E
+  $C513: DEX                            ; CA
+  $C514: BNE  $C508                     ; D0 F2
+  $C516: RTS                            ; 60
 
 sub_C517:
-  $C517: LDA #$00
-  $C518: BRK
-  $C519: LDX #$08
-  $C51A: PHP
-  $C51B: LSR $0380
-  $C51C: .db $80
-  $C51D: .db $03
-  $C51E: BCC $0524
-  $C51F: .db $04
-  $C520: CLC
-  $C521: ADC $0381
-  $C522: STA $03,X
-  $C523: .db $03
-  $C524: ROR A
-  $C525: ROR $0382
-  $C526: .db $82
-  $C527: .db $03
-  $C528: DEX
-  $C529: BNE $051B
-  $C52A: BEQ $04B9
-  $C52B: STA $0383
-  $C52C: .db $83
-  $C52D: .db $03
-  $C52E: RTS
+  $C517: LDA  #$00                      ; A9 00
+  $C519: LDX  #$08                      ; A2 08
+  $C51B: LSR  $0380                     ; 4E 80 03
+  $C51E: BCC  $C524                     ; 90 04
+  $C520: CLC                            ; 18
+  $C521: ADC  $0381                     ; 6D 81 03
+
+sub_C524:
+  $C524: ROR  A                         ; 6A
+  $C525: ROR  $0382                     ; 6E 82 03
+  $C528: DEX                            ; CA
+  $C529: BNE  $C51B                     ; D0 F0
+  $C52B: STA  $0383                     ; 8D 83 03
+  $C52E: RTS                            ; 60
 
 sub_C52F:
-  $C52F: LDA #$01
-  $C530: ORA $20,X
-  $C531: JSR $C035
-  $C532: AND $C0,X
-  $C533: CPY #$20
-  $C534: JSR $8616
-  $C535: ASL $86,X
-  $C536: STX $60
-  $C537: RTS
+  $C52F: LDA  #$01                      ; A9 01
+  $C531: JSR  $C035                     ; 20 35 C0
+  $C534: JSR  $8616                     ; 20 16 86
+  $C537: RTS                            ; 60
 
 sub_C538:
-  $C538: LDA $00
-  $C539: BRK
-  $C53A: CMP #$71
-  $C53B: ADC $D0,Y
-  $C53C: BNE $054B
-  $C53D: ORA $57C6
-  $C53E: DEC $57
-  $C53F: .db $57
-  $C540: BNE $0545
-  $C541: .db $03
-  $C542: INC $00
-  $C543: BRK
-  $C544: RTS
-  $C545: LDX #$0C
-  $C546: .db $0C
-  $C547: JSR $C7B6
-  $C548: LDX $C7,Y
-  $C549: .db $C7
-  $C54A: RTS
-  $C54B: CMP #$72
-  $C54C: .db $72
-  $C54D: BNE $0575
-  $C54E: ROL $A9
-  $C54F: LDA #$03
-  $C550: .db $03
-  $C551: JSR $C035
-  $C552: AND $C0,X
-  $C553: CPY #$A9
-  $C554: LDA #$00
-  $C555: BRK
-  $C556: STA $03
-  $C557: .db $03
-  $C558: STA $57
-  $C559: .db $57
-  $C55A: INC $3F
-  $C55B: .db $3F
-  $C55C: JSR $B94B
-  $C55D: .db $4B
-  $C55E: LDA $3FA5,Y
-  $C55F: LDA $3F
-  $C560: .db $3F
-  $C561: CMP #$65
-  $C562: ADC $90
-  $C563: BCC $0544
-  $C564: .db $DF
-  $C565: LDA #$20
-  $C566: JSR $4D85
-  $C567: STA $4D
-  $C568: EOR $4E85
-  $C569: STA $4E
-  $C56A: LSR $4B20
-  $C56B: JSR $B94B
-  $C56C: .db $4B
-  $C56D: LDA $03A9,Y
-  $C56E: LDA #$03
-  $C56F: .db $03
-  $C570: STA $57
-  $C571: .db $57
-  $C572: INC $00
-  $C573: BRK
-  $C574: RTS
-  $C575: CMP #$74
-  $C576: .db $74
-  $C577: BNE $0582
-  $C578: ORA #$C6
-  $C579: DEC $57
-  $C57A: .db $57
-  $C57B: BNE $0544
-  $C57C: .db $C7
-  $C57D: INC $00
-  $C57E: BRK
-  $C57F: INC $01
-  $C580: ORA $60,X
-  $C581: RTS
-  $C582: CMP #$75
-  $C583: ADC $D0,X
-  $C584: BNE $0544
-  $C585: LDX $57E6,Y
-  $C586: INC $57
-  $C587: .db $57
-  $C588: LDA $57
-  $C589: .db $57
-  $C58A: CMP #$08
-  $C58B: PHP
-  $C58C: BCS $0599
-  $C58D: .db $0B
-  $C58E: LDA #$01
-  $C58F: ORA $20,X
-  $C590: JSR $C035
-  $C591: AND $C0,X
-  $C592: CPY #$A2
-  $C593: LDX #$0A
-  $C594: ASL A
-  $C595: JSR $C7B6
-  $C596: LDX $C7,Y
-  $C597: .db $C7
-  $C598: RTS
-  $C599: CMP #$10
-  $C59A: BPL $054C
-  $C59B: BCS $05A8
-  $C59C: .db $0B
-  $C59D: LDA #$03
-  $C59E: .db $03
-  $C59F: JSR $C035
-  $C5A0: AND $C0,X
-  $C5A1: CPY #$A2
-  $C5A2: LDX #$08
-  $C5A3: PHP
-  $C5A4: JSR $C7B6
-  $C5A5: LDX $C7,Y
-  $C5A6: .db $C7
-  $C5A7: RTS
-  $C5A8: CMP #$60
-  $C5A9: RTS
-  $C5AA: BCS $05C3
-  $C5AB: .db $17
-  $C5AC: LDA #$01
-  $C5AD: ORA $20,X
-  $C5AE: JSR $C035
-  $C5AF: AND $C0,X
-  $C5B0: CPY #$A2
-  $C5B1: LDX #$00
-  $C5B2: BRK
-  $C5B3: STA $4D
-  $C5B4: EOR $4E85
-  $C5B5: STA $4E
-  $C5B6: LSR $B620
-  $C5B7: JSR $C7B6
-  $C5B8: LDX $C7,Y
-  $C5B9: .db $C7
-  $C5BA: LDA #$03
-  $C5BB: .db $03
-  $C5BC: JSR $C035
-  $C5BD: AND $C0,X
-  $C5BE: CPY #$20
-  $C5BF: JSR $B94B
-  $C5C0: .db $4B
-  $C5C1: LDA $A960,Y
-  $C5C2: RTS
-  $C5C3: LDA #$80
-  $C5C4: .db $80
-  $C5C5: STA $00
-  $C5C6: BRK
-  $C5C7: LDA #$20
-  $C5C8: JSR $5785
-  $C5C9: STA $57
-  $C5CA: .db $57
-  $C5CB: RTS
+  $C538: LDA  $00                       ; A5 00
+  $C53A: CMP  #$71                      ; C9 71
+  $C53C: BNE  $C54B                     ; D0 0D
+  $C53E: DEC  $57                       ; C6 57
+  $C540: BNE  $C545                     ; D0 03
+  $C542: INC  $00                       ; E6 00
+  $C544: RTS                            ; 60
+
+sub_C545:
+  $C545: LDX  #$0C                      ; A2 0C
+  $C547: JSR  $C7B6                     ; 20 B6 C7
+  $C54A: RTS                            ; 60
+
+sub_C54B:
+  $C54B: CMP  #$72                      ; C9 72
+  $C54D: BNE  $C575                     ; D0 26
+  $C54F: LDA  #$03                      ; A9 03
+  $C551: JSR  $C035                     ; 20 35 C0
+  $C554: LDA  #$00                      ; A9 00
+  $C556: STA  $03                       ; 85 03
+  $C558: STA  $57                       ; 85 57
+  $C55A: INC  $3F                       ; E6 3F
+  $C55C: JSR  $B94B                     ; 20 4B B9
+  $C55F: LDA  $3F                       ; A5 3F
+  $C561: CMP  #$65                      ; C9 65
+  $C563: BCC  $C544                     ; 90 DF
+  $C565: LDA  #$20                      ; A9 20
+  $C567: STA  $4D                       ; 85 4D
+  $C569: STA  $4E                       ; 85 4E
+  $C56B: JSR  $B94B                     ; 20 4B B9
+  $C56E: LDA  #$03                      ; A9 03
+  $C570: STA  $57                       ; 85 57
+  $C572: INC  $00                       ; E6 00
+  $C574: RTS                            ; 60
+
+sub_C575:
+  $C575: CMP  #$74                      ; C9 74
+  $C577: BNE  $C582                     ; D0 09
+  $C579: DEC  $57                       ; C6 57
+  $C57B: BNE  $C544                     ; D0 C7
+  $C57D: INC  $00                       ; E6 00
+  $C57F: INC  $01                       ; E6 01
+  $C581: RTS                            ; 60
+
+sub_C582:
+  $C582: CMP  #$75                      ; C9 75
+  $C584: BNE  $C544                     ; D0 BE
+  $C586: INC  $57                       ; E6 57
+  $C588: LDA  $57                       ; A5 57
+  $C58A: CMP  #$08                      ; C9 08
+  $C58C: BCS  $C599                     ; B0 0B
+  $C58E: LDA  #$01                      ; A9 01
+  $C590: JSR  $C035                     ; 20 35 C0
+  $C593: LDX  #$0A                      ; A2 0A
+  $C595: JSR  $C7B6                     ; 20 B6 C7
+  $C598: RTS                            ; 60
+
+sub_C599:
+  $C599: CMP  #$10                      ; C9 10
+  $C59B: BCS  $C5A8                     ; B0 0B
+  $C59D: LDA  #$03                      ; A9 03
+  $C59F: JSR  $C035                     ; 20 35 C0
+  $C5A2: LDX  #$08                      ; A2 08
+  $C5A4: JSR  $C7B6                     ; 20 B6 C7
+  $C5A7: RTS                            ; 60
+
+sub_C5A8:
+  $C5A8: CMP  #$60                      ; C9 60
+  $C5AA: BCS  $C5C3                     ; B0 17
+  $C5AC: LDA  #$01                      ; A9 01
+  $C5AE: JSR  $C035                     ; 20 35 C0
+  $C5B1: LDX  #$00                      ; A2 00
+  $C5B3: STA  $4D                       ; 85 4D
+  $C5B5: STA  $4E                       ; 85 4E
+  $C5B7: JSR  $C7B6                     ; 20 B6 C7
+  $C5BA: LDA  #$03                      ; A9 03
+  $C5BC: JSR  $C035                     ; 20 35 C0
+  $C5BF: JSR  $B94B                     ; 20 4B B9
+  $C5C2: RTS                            ; 60
+
+sub_C5C3:
+  $C5C3: LDA  #$80                      ; A9 80
+  $C5C5: STA  $00                       ; 85 00
+  $C5C7: LDA  #$20                      ; A9 20
+  $C5C9: STA  $57                       ; 85 57
+  $C5CB: RTS                            ; 60
+
+sub_C5CC:
+  $C5CC: LDA  $4E                       ; A5 4E
+  $C5CE: CLC                            ; 18
+  $C5CF: ADC  #$01                      ; 69 01
+  $C5D1: CMP  #$50                      ; C9 50
+  $C5D3: BNE  $C5E1                     ; D0 0C
+  $C5D5: LDA  #$00                      ; A9 00
+  $C5D7: STA  $4D                       ; 85 4D
+  $C5D9: LDA  $40                       ; A5 40
+  $C5DB: SEC                            ; 38
+  $C5DC: SBC  #$0F                      ; E9 0F
+  $C5DE: STA  $40                       ; 85 40
+  $C5E0: RTS                            ; 60
+
+sub_C5E1:
+  $C5E1: STA  $4D                       ; 85 4D
+  $C5E3: INC  $40                       ; E6 40
+  $C5E5: RTS                            ; 60
 
 sub_C659:
-  $C659: LDA #$03
-  $C65A: .db $03
-  $C65B: JSR $C035
-  $C65C: AND $C0,X
-  $C65D: CPY #$A5
-  $C65E: LDA $00
-  $C65F: BRK
-  $C660: CMP #$31
-  $C661: AND $D0,Y
-  $C662: BNE $06BA
-  $C663: LSR $A9,X
-  $C664: LDA #$01
-  $C665: ORA $85,X
-  $C666: STA $03
-  $C667: .db $03
-  $C668: DEC $3F
-  $C669: .db $3F
-  $C66A: LDA $3F
-  $C66B: .db $3F
-  $C66C: CMP #$80
-  $C66D: .db $80
-  $C66E: BNE $067A
-  $C66F: ASL A
-  $C670: LDA #$30
-  $C671: BMI $05F8
-  $C672: STA $4D
-  $C673: EOR $4E85
-  $C674: STA $4E
-  $C675: LSR $00A9
-  $C676: LDA #$00
-  $C677: BRK
-  $C678: STA $49
-  $C679: EOR #$A5
-  $C67A: LDA $4D
-  $C67B: EOR $30C9
-  $C67C: CMP #$30
-  $C67D: BMI $064F
-  $C67E: BNE $069E
-  $C67F: ASL $49A6,X
-  $C680: LDX $49
-  $C681: EOR #$E0
-  $C682: CPX #$30
-  $C683: BMI $0615
-  $C684: BCC $068E
-  $C685: PHP
-  $C686: LDA #$10
-  $C687: BPL $060E
-  $C688: STA $4D
-  $C689: EOR $4E85
-  $C68A: STA $4E
-  $C68B: LSR $10D0
-  $C68C: BNE $069E
-  $C68D: BPL $0677
-  $C68E: INX
-  $C68F: STX $49
-  $C690: EOR #$CA
-  $C691: DEX
-  $C692: LDA $C771,X
-  $C693: ADC $C7,Y
-  $C694: .db $C7
-  $C695: STA $31
-  $C696: AND $A5,Y
-  $C697: LDA $40
-  $C698: RTI
-  $C699: SEC
-  $C69A: SBC $31
-  $C69B: AND $85,Y
-  $C69C: STA $40
-  $C69D: RTI
-  $C69E: JSR $B94B
-  $C69F: .db $4B
-  $C6A0: LDA $3FA5,Y
-  $C6A1: LDA $3F
-  $C6A2: .db $3F
-  $C6A3: BNE $06B5
-  $C6A4: BPL $0648
-  $C6A5: LDX #$04
-  $C6A6: .db $04
-  $C6A7: LDY #$07
-  $C6A8: .db $07
-  $C6A9: STX $18
-  $C6AA: CLC
-  $C6AB: STY $19
-  $C6AC: ORA $4720,Y
-  $C6AD: JSR $A647
-  $C6AE: .db $47
-  $C6AF: LDX $E6
-  $C6B0: INC $00
-  $C6B1: BRK
-  $C6B2: JMP $C6BE
-  $C6B3: LDX $C9C6,Y
-  $C6B4: DEC $C9
-  $C6B5: CMP #$C0
-  $C6B6: CPY #$90
-  $C6B7: BCC $06BE
-  $C6B8: ORA $60
-  $C6B9: RTS
-  $C6BA: CMP #$32
-  $C6BB: .db $32
-  $C6BC: BNE $06E7
-  $C6BD: AND #$20
+  $C659: LDA  #$03                      ; A9 03
+  $C65B: JSR  $C035                     ; 20 35 C0
+  $C65E: LDA  $00                       ; A5 00
+  $C660: CMP  #$31                      ; C9 31
+  $C662: BNE  $C6BA                     ; D0 56
+  $C664: LDA  #$01                      ; A9 01
+  $C666: STA  $03                       ; 85 03
+  $C668: DEC  $3F                       ; C6 3F
+  $C66A: LDA  $3F                       ; A5 3F
+  $C66C: CMP  #$80                      ; C9 80
+  $C66E: BNE  $C67A                     ; D0 0A
+  $C670: LDA  #$30                      ; A9 30
+  $C672: STA  $4D                       ; 85 4D
+  $C674: STA  $4E                       ; 85 4E
+  $C676: LDA  #$00                      ; A9 00
+  $C678: STA  $49                       ; 85 49
+
+sub_C67A:
+  $C67A: LDA  $4D                       ; A5 4D
+  $C67C: CMP  #$30                      ; C9 30
+  $C67E: BNE  $C69E                     ; D0 1E
+  $C680: LDX  $49                       ; A6 49
+  $C682: CPX  #$30                      ; E0 30
+  $C684: BCC  $C68E                     ; 90 08
+  $C686: LDA  #$10                      ; A9 10
+  $C688: STA  $4D                       ; 85 4D
+  $C68A: STA  $4E                       ; 85 4E
+  $C68C: BNE  $C69E                     ; D0 10
+
+sub_C68E:
+  $C68E: INX                            ; E8
+  $C68F: STX  $49                       ; 86 49
+  $C691: DEX                            ; CA
+  $C692: LDA  $C771,X                   ; BD 71 C7
+  $C695: STA  $31                       ; 85 31
+  $C697: LDA  $40                       ; A5 40
+  $C699: SEC                            ; 38
+  $C69A: SBC  $31                       ; E5 31
+  $C69C: STA  $40                       ; 85 40
+
+sub_C69E:
+  $C69E: JSR  $B94B                     ; 20 4B B9
+  $C6A1: LDA  $3F                       ; A5 3F
+  $C6A3: BNE  $C6B5                     ; D0 10
+  $C6A5: LDX  #$04                      ; A2 04
+  $C6A7: LDY  #$07                      ; A0 07
+  $C6A9: STX  $18                       ; 86 18
+  $C6AB: STY  $19                       ; 84 19
+  $C6AD: JSR  $A647                     ; 20 47 A6
+  $C6B0: INC  $00                       ; E6 00
+  $C6B2: JMP  $C6BE                     ; 4C BE C6
+
+sub_C6B5:
+  $C6B5: CMP  #$C0                      ; C9 C0
+  $C6B7: BCC  $C6BE                     ; 90 05
+  $C6B9: RTS                            ; 60
+
+sub_C6BA:
+  $C6BA: CMP  #$32                      ; C9 32
+  $C6BC: BNE  $C6E7                     ; D0 29
 
 sub_C6BE:
-  $C6BE: JSR $CA5C
-  $C6BF: .db $5C
-  $C6C0: DEX
-  $C6C1: LDA #$12
-  $C6C2: .db $12
-  $C6C3: STA $26
-  $C6C4: ROL $A2
-  $C6C5: LDX #$70
-  $C6C6: BVS $0671
-  $C6C7: LDA #$02
-  $C6C8: .db $02
-  $C6C9: JSR $C710
-  $C6CA: BPL $0693
-  $C6CB: .db $C7
-  $C6CC: JSR $CA5C
-  $C6CD: .db $5C
-  $C6CE: DEX
-  $C6CF: LDA $28
-  $C6D0: PLP
-  $C6D1: LDY #$00
-  $C6D2: BRK
-  $C6D3: STA $16,Y
-  $C6D4: ASL $C8,X
-  $C6D5: INY
-  $C6D6: LDA $16,Y
-  $C6D7: ASL $D0,X
-  $C6D8: BNE $06E2
-  $C6D9: PHP
-  $C6DA: JSR $A647
-  $C6DB: .db $47
-  $C6DC: LDX $E6
-  $C6DD: INC $00
-  $C6DE: BRK
-  $C6DF: JMP $C6EE
-  $C6E0: INC $C9C6
-  $C6E1: DEC $C9
-  $C6E2: CMP #$C0
-  $C6E3: CPY #$90
-  $C6E4: BCC $06EE
-  $C6E5: PHP
-  $C6E6: RTS
-  $C6E7: CMP #$33
-  $C6E8: .db $33
-  $C6E9: BEQ $06EE
-  $C6EA: .db $03
-  $C6EB: JMP $C7A1
-  $C6EC: LDA $C7,X
-  $C6ED: .db $C7
+  $C6BE: JSR  $CA5C                     ; 20 5C CA
+  $C6C1: LDA  #$12                      ; A9 12
+  $C6C3: STA  $26                       ; 85 26
+  $C6C5: LDX  #$70                      ; A2 70
+  $C6C7: LDA  #$02                      ; A9 02
+  $C6C9: JSR  $C710                     ; 20 10 C7
+  $C6CC: JSR  $CA5C                     ; 20 5C CA
+  $C6CF: LDA  $28                       ; A5 28
+  $C6D1: LDY  #$00                      ; A0 00
+  $C6D3: STA  $16,Y                     ; 91 16
+  $C6D5: INY                            ; C8
+  $C6D6: LDA  $16,Y                     ; B1 16
+  $C6D8: BNE  $C6E2                     ; D0 08
+  $C6DA: JSR  $A647                     ; 20 47 A6
+  $C6DD: INC  $00                       ; E6 00
+  $C6DF: JMP  $C6EE                     ; 4C EE C6
+
+sub_C6E2:
+  $C6E2: CMP  #$C0                      ; C9 C0
+  $C6E4: BCC  $C6EE                     ; 90 08
+  $C6E6: RTS                            ; 60
+
+sub_C6E7:
+  $C6E7: CMP  #$33                      ; C9 33
+  $C6E9: BEQ  $C6EE                     ; F0 03
+  $C6EB: JMP  $C7A1                     ; 4C A1 C7
 
 sub_C6EE:
-  $C6EE: JSR $CA6D
-  $C6EF: ADC $A9CA
-  $C6F0: DEX
-  $C6F1: LDA #$13
-  $C6F2: .db $13
-  $C6F3: STA $26
-  $C6F4: ROL $A2
-  $C6F5: LDX #$B0
-  $C6F6: BCS $06A1
-  $C6F7: LDA #$03
-  $C6F8: .db $03
-  $C6F9: JSR $C710
-  $C6FA: BPL $06C3
-  $C6FB: .db $C7
-  $C6FC: JSR $CA6D
-  $C6FD: ADC $A5CA
-  $C6FE: DEX
-  $C6FF: LDA $28
-  $C700: PLP
-  $C701: LDY #$00
-  $C702: BRK
-  $C703: STA $16,Y
-  $C704: ASL $C8,X
-  $C705: INY
-  $C706: LDA $16,Y
-  $C707: ASL $D0,X
-  $C708: BNE $070F
-  $C709: ORA $20
-  $C70A: JSR $A647
-  $C70B: .db $47
-  $C70C: LDX $E6
-  $C70D: INC $00
-  $C70E: BRK
-  $C70F: RTS
+  $C6EE: JSR  $CA6D                     ; 20 6D CA
+  $C6F1: LDA  #$13                      ; A9 13
+  $C6F3: STA  $26                       ; 85 26
+  $C6F5: LDX  #$B0                      ; A2 B0
+  $C6F7: LDA  #$03                      ; A9 03
+  $C6F9: JSR  $C710                     ; 20 10 C7
+  $C6FC: JSR  $CA6D                     ; 20 6D CA
+  $C6FF: LDA  $28                       ; A5 28
+  $C701: LDY  #$00                      ; A0 00
+  $C703: STA  $16,Y                     ; 91 16
+  $C705: INY                            ; C8
+  $C706: LDA  $16,Y                     ; B1 16
+  $C708: BNE  $C70F                     ; D0 05
+  $C70A: JSR  $A647                     ; 20 47 A6
+  $C70D: INC  $00                       ; E6 00
+
+sub_C70F:
+  $C70F: RTS                            ; 60
 
 sub_C710:
-  $C710: STA $34
-  $C711: .db $34
-  $C712: STX $31
-  $C713: AND $A0,Y
-  $C714: LDY #$01
-  $C715: ORA $B1,X
-  $C716: LDA $16,Y
-  $C717: ASL $38,X
-  $C718: SEC
-  $C719: SBC #$01
-  $C71A: ORA $91,X
-  $C71B: STA $16,Y
-  $C71C: ASL $85,X
-  $C71D: STA $35
-  $C71E: AND $C5,X
-  $C71F: CMP $31
-  $C720: AND $D0,Y
-  $C721: BNE $072F
-  $C722: .db $0C
-  $C723: LDA #$30
-  $C724: BMI $06C6
-  $C725: LDY #$00
-  $C726: BRK
-  $C727: STA $16,Y
-  $C728: ASL $A0,X
-  $C729: LDY #$03
-  $C72A: .db $03
-  $C72B: LDA #$00
-  $C72C: BRK
-  $C72D: STA $16,Y
-  $C72E: ASL $A0,X
-  $C72F: LDY #$00
-  $C730: BRK
-  $C731: LDA $16,Y
-  $C732: ASL $C9,X
-  $C733: CMP #$30
-  $C734: BMI $0706
-  $C735: BNE $075D
-  $C736: ROL $A0
-  $C737: LDY #$03
-  $C738: .db $03
-  $C739: LDA $16,Y
-  $C73A: ASL $C9,X
-  $C73B: CMP #$30
-  $C73C: BMI $06CE
-  $C73D: BCC $0748
-  $C73E: ORA #$A9
-  $C73F: LDA #$10
-  $C740: BPL $06E2
-  $C741: LDY #$00
-  $C742: BRK
-  $C743: STA $16,Y
-  $C744: ASL $4C,X
-  $C745: JMP $C75D
-  $C746: EOR $18C7,X
-  $C747: .db $C7
-  $C748: CLC
-  $C749: ADC #$01
-  $C74A: ORA $91,X
-  $C74B: STA $16,Y
-  $C74C: ASL $AA,X
-  $C74D: TAX
-  $C74E: DEX
-  $C74F: LDA $C771,X
-  $C750: ADC $C7,Y
-  $C751: .db $C7
-  $C752: STA $31
-  $C753: AND $A0,Y
-  $C754: LDY #$02
-  $C755: .db $02
-  $C756: LDA $16,Y
-  $C757: ASL $38,X
-  $C758: SEC
-  $C759: SBC $31
-  $C75A: AND $91,Y
-  $C75B: STA $16,Y
-  $C75C: ASL $A0,X
+  $C710: STA  $34                       ; 85 34
+  $C712: STX  $31                       ; 86 31
+  $C714: LDY  #$01                      ; A0 01
+  $C716: LDA  $16,Y                     ; B1 16
+  $C718: SEC                            ; 38
+  $C719: SBC  #$01                      ; E9 01
+  $C71B: STA  $16,Y                     ; 91 16
+  $C71D: STA  $35                       ; 85 35
+  $C71F: CMP  $31                       ; C5 31
+  $C721: BNE  $C72F                     ; D0 0C
+  $C723: LDA  #$30                      ; A9 30
+  $C725: LDY  #$00                      ; A0 00
+  $C727: STA  $16,Y                     ; 91 16
+  $C729: LDY  #$03                      ; A0 03
+  $C72B: LDA  #$00                      ; A9 00
+  $C72D: STA  $16,Y                     ; 91 16
+
+sub_C72F:
+  $C72F: LDY  #$00                      ; A0 00
+  $C731: LDA  $16,Y                     ; B1 16
+  $C733: CMP  #$30                      ; C9 30
+  $C735: BNE  $C75D                     ; D0 26
+  $C737: LDY  #$03                      ; A0 03
+  $C739: LDA  $16,Y                     ; B1 16
+  $C73B: CMP  #$30                      ; C9 30
+  $C73D: BCC  $C748                     ; 90 09
+  $C73F: LDA  #$10                      ; A9 10
+  $C741: LDY  #$00                      ; A0 00
+  $C743: STA  $16,Y                     ; 91 16
+  $C745: JMP  $C75D                     ; 4C 5D C7
+
+sub_C748:
+  $C748: CLC                            ; 18
+  $C749: ADC  #$01                      ; 69 01
+  $C74B: STA  $16,Y                     ; 91 16
+  $C74D: TAX                            ; AA
+  $C74E: DEX                            ; CA
+  $C74F: LDA  $C771,X                   ; BD 71 C7
+  $C752: STA  $31                       ; 85 31
+  $C754: LDY  #$02                      ; A0 02
+  $C756: LDA  $16,Y                     ; B1 16
+  $C758: SEC                            ; 38
+  $C759: SBC  $31                       ; E5 31
+  $C75B: STA  $16,Y                     ; 91 16
 
 sub_C75D:
-  $C75D: LDY #$00
-  $C75E: BRK
-  $C75F: LDA $16,Y
-  $C760: ASL $85,X
-  $C761: STA $28
-  $C762: PLP
-  $C763: LDA #$00
-  $C764: BRK
-  $C765: STA $27
-  $C766: .db $27
-  $C767: LDY #$02
-  $C768: .db $02
-  $C769: LDA $16,Y
-  $C76A: ASL $85,X
-  $C76B: STA $36
-  $C76C: ROL $20,X
-  $C76D: JSR $B987
-  $C76E: .db $87
-  $C76F: LDA $0860,Y
-  $C770: RTS
+  $C75D: LDY  #$00                      ; A0 00
+  $C75F: LDA  $16,Y                     ; B1 16
+  $C761: STA  $28                       ; 85 28
+  $C763: LDA  #$00                      ; A9 00
+  $C765: STA  $27                       ; 85 27
+  $C767: LDY  #$02                      ; A0 02
+  $C769: LDA  $16,Y                     ; B1 16
+  $C76B: STA  $36                       ; 85 36
+  $C76D: JSR  $B987                     ; 20 87 B9
+  $C770: RTS                            ; 60
 
 sub_C7A1:
-  $C7A1: CMP #$35
-  $C7A2: AND $F0,X
-  $C7A3: BEQ $07A8
-  $C7A4: .db $03
-  $C7A5: JMP $C8D4
-  $C7A6: .db $D4
-  $C7A7: INY
-  $C7A8: LDA $3C
-  $C7A9: .db $3C
-  $C7AA: LSR A
-  $C7AB: LSR A
-  $C7AC: LSR A
-  $C7AD: AND #$06
-  $C7AE: ASL $AA
-  $C7AF: TAX
-  $C7B0: JSR $C7B6
-  $C7B1: LDX $C7,Y
-  $C7B2: .db $C7
-  $C7B3: JMP $C812
-  $C7B4: .db $12
-  $C7B5: INY
+  $C7A1: CMP  #$35                      ; C9 35
+  $C7A3: BEQ  $C7A8                     ; F0 03
+  $C7A5: JMP  $C8D4                     ; 4C D4 C8
+
+sub_C7A8:
+  $C7A8: LDA  $3C                       ; A5 3C
+  $C7AA: LSR  A                         ; 4A
+  $C7AB: LSR  A                         ; 4A
+  $C7AC: LSR  A                         ; 4A
+  $C7AD: AND  #$06                      ; 29 06
+  $C7AF: TAX                            ; AA
+  $C7B0: JSR  $C7B6                     ; 20 B6 C7
+  $C7B3: JMP  $C812                     ; 4C 12 C8
 
 sub_C7B6:
-  $C7B6: LDA #$01
-  $C7B7: ORA $20,X
-  $C7B8: JSR $C035
-  $C7B9: AND $C0,X
-  $C7BA: CPY #$BD
-  $C7BB: LDA $979E,X
-  $C7BC: .db $9E
-  $C7BD: .db $97
-  $C7BE: STA $12
-  $C7BF: .db $12
-  $C7C0: INX
-  $C7C1: LDA $979E,X
-  $C7C2: .db $9E
-  $C7C3: .db $97
-  $C7C4: STA $13
-  $C7C5: .db $13
-  $C7C6: LDX #$00
-  $C7C7: BRK
-  $C7C8: LDY #$00
-  $C7C9: BRK
-  $C7CA: LDA $12,Y
-  $C7CB: .db $12
-  $C7CC: STA $26
-  $C7CD: ROL $C8
-  $C7CE: INY
-  $C7CF: LDA $12,Y
-  $C7D0: .db $12
-  $C7D1: STA $31
-  $C7D2: AND $AD,Y
-  $C7D3: LDA $03BC
-  $C7D4: LDY $1803,X
-  $C7D5: .db $03
-  $C7D6: CLC
-  $C7D7: ADC $31
-  $C7D8: AND $9D,Y
-  $C7D9: STA $0748,X
-  $C7DA: PHA
-  $C7DB: .db $07
-  $C7DC: INX
-  $C7DD: INY
-  $C7DE: LDA $12,Y
-  $C7DF: .db $12
-  $C7E0: STA $0748,X
-  $C7E1: PHA
-  $C7E2: .db $07
-  $C7E3: CMP #$FE
-  $C7E4: INC $07D0,X
-  $C7E5: BNE $07EE
-  $C7E6: .db $07
-  $C7E7: DEX
-  $C7E8: LDA #$F0
-  $C7E9: BEQ $0788
-  $C7EA: STA $0748,X
-  $C7EB: PHA
-  $C7EC: .db $07
-  $C7ED: INX
-  $C7EE: INX
-  $C7EF: INY
-  $C7F0: LDA $12,Y
-  $C7F1: .db $12
-  $C7F2: STA $0748,X
-  $C7F3: PHA
-  $C7F4: .db $07
-  $C7F5: INX
-  $C7F6: INY
-  $C7F7: LDA $12,Y
-  $C7F8: .db $12
-  $C7F9: STA $31
-  $C7FA: AND $AD,Y
-  $C7FB: LDA $03BB
-  $C7FC: .db $BB
-  $C7FD: .db $03
-  $C7FE: CLC
-  $C7FF: ADC $31
-  $C800: AND $9D,Y
-  $C801: STA $0748,X
-  $C802: PHA
-  $C803: .db $07
-  $C804: INX
-  $C805: INY
-  $C806: DEC $26
-  $C807: ROL $A5
-  $C808: LDA $26
-  $C809: ROL $D0
-  $C80A: BNE $07CF
-  $C80B: .db $C3
-  $C80C: LDA #$03
-  $C80D: .db $03
-  $C80E: JSR $C035
-  $C80F: AND $C0,X
-  $C810: CPY #$60
-  $C811: RTS
+  $C7B6: LDA  #$01                      ; A9 01
+  $C7B8: JSR  $C035                     ; 20 35 C0
+  $C7BB: LDA  $979E,X                   ; BD 9E 97
+  $C7BE: STA  $12                       ; 85 12
+  $C7C0: INX                            ; E8
+  $C7C1: LDA  $979E,X                   ; BD 9E 97
+  $C7C4: STA  $13                       ; 85 13
+  $C7C6: LDX  #$00                      ; A2 00
+  $C7C8: LDY  #$00                      ; A0 00
+  $C7CA: LDA  $12,Y                     ; B1 12
+  $C7CC: STA  $26                       ; 85 26
+  $C7CE: INY                            ; C8
+  $C7CF: LDA  $12,Y                     ; B1 12
+  $C7D1: STA  $31                       ; 85 31
+  $C7D3: LDA  $03BC                     ; AD BC 03
+  $C7D6: CLC                            ; 18
+  $C7D7: ADC  $31                       ; 65 31
+  $C7D9: STA  $0748,X                   ; 9D 48 07
+  $C7DC: INX                            ; E8
+  $C7DD: INY                            ; C8
+  $C7DE: LDA  $12,Y                     ; B1 12
+  $C7E0: STA  $0748,X                   ; 9D 48 07
+  $C7E3: CMP  #$FE                      ; C9 FE
+  $C7E5: BNE  $C7EE                     ; D0 07
+  $C7E7: DEX                            ; CA
+  $C7E8: LDA  #$F0                      ; A9 F0
+  $C7EA: STA  $0748,X                   ; 9D 48 07
+  $C7ED: INX                            ; E8
+
+sub_C7EE:
+  $C7EE: INX                            ; E8
+  $C7EF: INY                            ; C8
+  $C7F0: LDA  $12,Y                     ; B1 12
+  $C7F2: STA  $0748,X                   ; 9D 48 07
+  $C7F5: INX                            ; E8
+  $C7F6: INY                            ; C8
+  $C7F7: LDA  $12,Y                     ; B1 12
+  $C7F9: STA  $31                       ; 85 31
+  $C7FB: LDA  $03BB                     ; AD BB 03
+  $C7FE: CLC                            ; 18
+  $C7FF: ADC  $31                       ; 65 31
+  $C801: STA  $0748,X                   ; 9D 48 07
+  $C804: INX                            ; E8
+  $C805: INY                            ; C8
+  $C806: DEC  $26                       ; C6 26
+  $C808: LDA  $26                       ; A5 26
+  $C80A: BNE  $C7CF                     ; D0 C3
+  $C80C: LDA  #$03                      ; A9 03
+  $C80E: JSR  $C035                     ; 20 35 C0
+  $C811: RTS                            ; 60
 
 sub_C812:
-  $C812: LDA $3C
-  $C813: .db $3C
-  $C814: AND #$01
-  $C815: ORA $D0,X
-  $C816: BNE $081B
-  $C817: .db $03
-  $C818: DEC $03BB
-  $C819: .db $BB
-  $C81A: .db $03
-  $C81B: LDA $03BB
-  $C81C: .db $BB
-  $C81D: .db $03
-  $C81E: CMP #$98
-  $C81F: TYA
-  $C820: BCS $0830
-  $C821: ASL $00A9
-  $C822: LDA #$00
-  $C823: BRK
-  $C824: STA $03
-  $C825: .db $03
-  $C826: DEC $3F
-  $C827: .db $3F
-  $C828: JSR $B94B
-  $C829: .db $4B
-  $C82A: LDA $BBAD,Y
-  $C82B: LDA $03BB
-  $C82C: .db $BB
-  $C82D: .db $03
-  $C82E: CMP #$90
-  $C82F: BCC $07E1
-  $C830: BCS $08AA
-  $C831: SEI
-  $C832: LDX $03CC
-  $C833: CPY $E003
-  $C834: .db $03
-  $C835: CPX #$60
-  $C836: RTS
-  $C837: BCS $0848
-  $C838: .db $0F
-  $C839: INX
-  $C83A: INX
-  $C83B: STX $03CC
-  $C83C: CPY $A203
-  $C83D: .db $03
-  $C83E: LDX #$C2
-  $C83F: .db $C2
-  $C840: LDY #$C9
-  $C841: CMP #$20
-  $C842: JSR $C88D
-  $C843: STA $4CC8
-  $C844: INY
-  $C845: JMP $C8AA
-  $C846: TAX
-  $C847: INY
-  $C848: CMP #$70
-  $C849: BVS $07DB
-  $C84A: BCC $0856
-  $C84B: ASL A
-  $C84C: LDX #$DB
-  $C84D: .db $DB
-  $C84E: LDY #$C9
-  $C84F: CMP #$20
-  $C850: JSR $C88D
-  $C851: STA $4CC8
-  $C852: INY
-  $C853: JMP $C8AA
-  $C854: TAX
-  $C855: INY
-  $C856: CMP #$64
-  $C857: .db $64
-  $C858: BCC $084C
-  $C859: .db $F2
-  $C85A: CMP #$6C
-  $C85B: JMP $04B0
-  $C85C: BCS $0862
-  $C85D: .db $04
-  $C85E: CMP #$68
-  $C85F: PLA
-  $C860: BCS $0883
-  $C861: AND $A2,X
-  $C862: LDX #$F1
-  $C863: SBC $A0,Y
-  $C864: LDY #$C9
-  $C865: CMP #$20
-  $C866: JSR $C88D
-  $C867: STA $20C8
-  $C868: INY
-  $C869: JSR $CA6D
-  $C86A: ADC $A9CA
-  $C86B: DEX
-  $C86C: LDA #$10
-  $C86D: BPL $07FC
-  $C86E: STA $03D3
-  $C86F: .db $D3
-  $C870: .db $03
-  $C871: JSR $A908
-  $C872: PHP
-  $C873: LDA #$AD
-  $C874: LDA $03BB
-  $C875: .db $BB
-  $C876: .db $03
-  $C877: CMP #$6F
-  $C878: .db $6F
-  $C879: BNE $08AA
-  $C87A: .db $2F
-  $C87B: LDA #$2A
-  $C87C: ROL A
-  $C87D: JSR $DBB6
-  $C87E: LDX $DB,Y
-  $C87F: .db $DB
-  $C880: JMP $C8AA
-  $C881: TAX
-  $C882: INY
-  $C883: LDX #$0A
-  $C884: ASL A
-  $C885: LDY #$CA
-  $C886: DEX
-  $C887: JSR $C88D
-  $C888: STA $4CC8
-  $C889: INY
-  $C88A: JMP $C8AA
-  $C88B: TAX
-  $C88C: INY
+  $C812: LDA  $3C                       ; A5 3C
+  $C814: AND  #$01                      ; 29 01
+  $C816: BNE  $C81B                     ; D0 03
+  $C818: DEC  $03BB                     ; CE BB 03
+
+sub_C81B:
+  $C81B: LDA  $03BB                     ; AD BB 03
+  $C81E: CMP  #$98                      ; C9 98
+  $C820: BCS  $C830                     ; B0 0E
+  $C822: LDA  #$00                      ; A9 00
+  $C824: STA  $03                       ; 85 03
+  $C826: DEC  $3F                       ; C6 3F
+  $C828: JSR  $B94B                     ; 20 4B B9
+  $C82B: LDA  $03BB                     ; AD BB 03
+  $C82E: CMP  #$90                      ; C9 90
+
+sub_C830:
+  $C830: BCS  $C8AA                     ; B0 78
+  $C832: LDX  $03CC                     ; AE CC 03
+  $C835: CPX  #$60                      ; E0 60
+  $C837: BCS  $C848                     ; B0 0F
+  $C839: INX                            ; E8
+  $C83A: INX                            ; E8
+  $C83B: STX  $03CC                     ; 8E CC 03
+  $C83E: LDX  #$C2                      ; A2 C2
+  $C840: LDY  #$C9                      ; A0 C9
+  $C842: JSR  $C88D                     ; 20 8D C8
+  $C845: JMP  $C8AA                     ; 4C AA C8
+
+sub_C848:
+  $C848: CMP  #$70                      ; C9 70
+  $C84A: BCC  $C856                     ; 90 0A
+  $C84C: LDX  #$DB                      ; A2 DB
+  $C84E: LDY  #$C9                      ; A0 C9
+  $C850: JSR  $C88D                     ; 20 8D C8
+  $C853: JMP  $C8AA                     ; 4C AA C8
+
+sub_C856:
+  $C856: CMP  #$64                      ; C9 64
+  $C858: BCC  $C84C                     ; 90 F2
+  $C85A: CMP  #$6C                      ; C9 6C
+  $C85C: BCS  $C862                     ; B0 04
+  $C85E: CMP  #$68                      ; C9 68
+  $C860: BCS  $C883                     ; B0 21
+
+sub_C862:
+  $C862: LDX  #$F1                      ; A2 F1
+  $C864: LDY  #$C9                      ; A0 C9
+  $C866: JSR  $C88D                     ; 20 8D C8
+  $C869: JSR  $CA6D                     ; 20 6D CA
+  $C86C: LDA  #$10                      ; A9 10
+  $C86E: STA  $03D3                     ; 8D D3 03
+  $C871: JSR  $A908                     ; 20 08 A9
+  $C874: LDA  $03BB                     ; AD BB 03
+  $C877: CMP  #$6F                      ; C9 6F
+  $C879: BNE  $C8AA                     ; D0 2F
+  $C87B: LDA  #$2A                      ; A9 2A
+  $C87D: JSR  $DBB6                     ; 20 B6 DB
+  $C880: JMP  $C8AA                     ; 4C AA C8
+
+sub_C883:
+  $C883: LDX  #$0A                      ; A2 0A
+  $C885: LDY  #$CA                      ; A0 CA
+  $C887: JSR  $C88D                     ; 20 8D C8
+  $C88A: JMP  $C8AA                     ; 4C AA C8
 
 sub_C88D:
-  $C88D: STX $12
-  $C88E: .db $12
-  $C88F: STY $13
-  $C890: .db $13
-  $C891: LDA #$43
-  $C892: .db $43
-  $C893: STA $34
-  $C894: .db $34
-  $C895: STA $03D1
-  $C896: CMP $03,Y
-  $C897: .db $03
-  $C898: LDA #$10
-  $C899: BPL $0820
-  $C89A: STA $29
-  $C89B: AND #$85
-  $C89C: STA $35
-  $C89D: AND $AD,X
-  $C89E: LDA $03CC
-  $C89F: CPY $8503
-  $C8A0: .db $03
-  $C8A1: STA $36
-  $C8A2: ROL $20,X
-  $C8A3: JSR $CA6D
-  $C8A4: ADC $20CA
-  $C8A5: DEX
-  $C8A6: JSR $BAD3
-  $C8A7: .db $D3
-  $C8A8: TSX
-  $C8A9: RTS
+  $C88D: STX  $12                       ; 86 12
+  $C88F: STY  $13                       ; 84 13
+  $C891: LDA  #$43                      ; A9 43
+  $C893: STA  $34                       ; 85 34
+  $C895: STA  $03D1                     ; 8D D1 03
+  $C898: LDA  #$10                      ; A9 10
+  $C89A: STA  $29                       ; 85 29
+  $C89C: STA  $35                       ; 85 35
+  $C89E: LDA  $03CC                     ; AD CC 03
+  $C8A1: STA  $36                       ; 85 36
+  $C8A3: JSR  $CA6D                     ; 20 6D CA
+  $C8A6: JSR  $BAD3                     ; 20 D3 BA
+  $C8A9: RTS                            ; 60
 
 sub_C8AA:
-  $C8AA: JSR $9A77
-  $C8AB: .db $77
-  $C8AC: TXS
-  $C8AD: JSR $A250
-  $C8AE: BVC $0852
-  $C8AF: LDX #$AD
-  $C8B0: LDA $03BB
-  $C8B1: .db $BB
-  $C8B2: .db $03
-  $C8B3: CMP #$65
-  $C8B4: ADC $D0
-  $C8B5: BNE $08D3
-  $C8B6: .db $1C
-  $C8B7: INC $00
-  $C8B8: BRK
-  $C8B9: LDX #$00
-  $C8BA: BRK
-  $C8BB: LDA #$F0
-  $C8BC: BEQ $085B
-  $C8BD: STA $07A8,X
-  $C8BE: TAY
-  $C8BF: .db $07
-  $C8C0: INX
-  $C8C1: LDA #$FE
-  $C8C2: INC $A89D,X
-  $C8C3: STA $07A8,X
-  $C8C4: TAY
-  $C8C5: .db $07
-  $C8C6: LDX #$04
-  $C8C7: .db $04
-  $C8C8: LDA #$F0
-  $C8C9: BEQ $0868
-  $C8CA: STA $07A8,X
-  $C8CB: TAY
-  $C8CC: .db $07
-  $C8CD: INX
-  $C8CE: LDA #$FE
-  $C8CF: INC $A89D,X
-  $C8D0: STA $07A8,X
-  $C8D1: TAY
-  $C8D2: .db $07
-  $C8D3: RTS
+  $C8AA: JSR  $9A77                     ; 20 77 9A
+  $C8AD: JSR  $A250                     ; 20 50 A2
+  $C8B0: LDA  $03BB                     ; AD BB 03
+  $C8B3: CMP  #$65                      ; C9 65
+  $C8B5: BNE  $C8D3                     ; D0 1C
+  $C8B7: INC  $00                       ; E6 00
+  $C8B9: LDX  #$00                      ; A2 00
+  $C8BB: LDA  #$F0                      ; A9 F0
+  $C8BD: STA  $07A8,X                   ; 9D A8 07
+  $C8C0: INX                            ; E8
+  $C8C1: LDA  #$FE                      ; A9 FE
+  $C8C3: STA  $07A8,X                   ; 9D A8 07
+  $C8C6: LDX  #$04                      ; A2 04
+  $C8C8: LDA  #$F0                      ; A9 F0
+  $C8CA: STA  $07A8,X                   ; 9D A8 07
+  $C8CD: INX                            ; E8
+  $C8CE: LDA  #$FE                      ; A9 FE
+  $C8D0: STA  $07A8,X                   ; 9D A8 07
+
+sub_C8D3:
+  $C8D3: RTS                            ; 60
 
 sub_C8D4:
-  $C8D4: CMP #$36
-  $C8D5: ROL $F0,X
-  $C8D6: BEQ $08DB
-  $C8D7: .db $03
-  $C8D8: JMP $C95D
-  $C8D9: EOR $A5C9,X
-  $C8DA: CMP #$A5
-  $C8DB: LDA $3F
-  $C8DC: .db $3F
-  $C8DD: CMP #$8F
-  $C8DE: .db $8F
-  $C8DF: BCC $08E6
-  $C8E0: ORA $A2
-  $C8E1: LDX #$08
-  $C8E2: PHP
-  $C8E3: JMP $C8F1
-  $C8E4: SBC $C8,Y
-  $C8E5: INY
-  $C8E6: CMP #$8B
-  $C8E7: .db $8B
-  $C8E8: BCC $08EF
-  $C8E9: ORA $A2
-  $C8EA: LDX #$0A
-  $C8EB: ASL A
-  $C8EC: JMP $C8F1
-  $C8ED: SBC $C8,Y
-  $C8EE: INY
-  $C8EF: LDX #$0C
-  $C8F0: .db $0C
+  $C8D4: CMP  #$36                      ; C9 36
+  $C8D6: BEQ  $C8DB                     ; F0 03
+  $C8D8: JMP  $C95D                     ; 4C 5D C9
+
+sub_C8DB:
+  $C8DB: LDA  $3F                       ; A5 3F
+  $C8DD: CMP  #$8F                      ; C9 8F
+  $C8DF: BCC  $C8E6                     ; 90 05
+  $C8E1: LDX  #$08                      ; A2 08
+  $C8E3: JMP  $C8F1                     ; 4C F1 C8
+
+sub_C8E6:
+  $C8E6: CMP  #$8B                      ; C9 8B
+  $C8E8: BCC  $C8EF                     ; 90 05
+  $C8EA: LDX  #$0A                      ; A2 0A
+  $C8EC: JMP  $C8F1                     ; 4C F1 C8
+
+sub_C8EF:
+  $C8EF: LDX  #$0C                      ; A2 0C
 
 sub_C8F1:
-  $C8F1: JSR $C7B6
-  $C8F2: LDX $C7,Y
-  $C8F3: .db $C7
-  $C8F4: DEC $3F
-  $C8F5: .db $3F
-  $C8F6: LDA $3F
-  $C8F7: .db $3F
-  $C8F8: CMP #$78
-  $C8F9: SEI
-  $C8FA: BNE $0906
-  $C8FB: ASL A
-  $C8FC: LDA #$30
-  $C8FD: BMI $0884
-  $C8FE: STA $4D
-  $C8FF: EOR $4E85
-  $C900: STA $4E
-  $C901: LSR $00A9
-  $C902: LDA #$00
-  $C903: BRK
-  $C904: STA $49
-  $C905: EOR #$A5
-  $C906: LDA $4D
-  $C907: EOR $30C9
-  $C908: CMP #$30
-  $C909: BMI $08DB
-  $C90A: BNE $092B
-  $C90B: .db $1F
-  $C90C: LDX $49
-  $C90D: EOR #$E0
-  $C90E: CPX #$30
-  $C90F: BMI $08A1
-  $C910: BCC $091B
-  $C911: ORA #$A9
-  $C912: LDA #$10
-  $C913: BPL $089A
-  $C914: STA $4D
-  $C915: EOR $4E85
-  $C916: STA $4E
-  $C917: LSR $2B4C
-  $C918: JMP $C92B
-  $C919: .db $2B
-  $C91A: CMP #$E8
-  $C91B: INX
-  $C91C: STX $49
-  $C91D: EOR #$CA
-  $C91E: DEX
-  $C91F: LDA $C771,X
-  $C920: ADC $C7,Y
-  $C921: .db $C7
-  $C922: STA $31
-  $C923: AND $A5,Y
-  $C924: LDA $40
-  $C925: RTI
-  $C926: SEC
-  $C927: SBC $31
-  $C928: AND $85,Y
-  $C929: STA $40
-  $C92A: RTI
+  $C8F1: JSR  $C7B6                     ; 20 B6 C7
+  $C8F4: DEC  $3F                       ; C6 3F
+  $C8F6: LDA  $3F                       ; A5 3F
+  $C8F8: CMP  #$78                      ; C9 78
+  $C8FA: BNE  $C906                     ; D0 0A
+  $C8FC: LDA  #$30                      ; A9 30
+  $C8FE: STA  $4D                       ; 85 4D
+  $C900: STA  $4E                       ; 85 4E
+  $C902: LDA  #$00                      ; A9 00
+  $C904: STA  $49                       ; 85 49
+
+sub_C906:
+  $C906: LDA  $4D                       ; A5 4D
+  $C908: CMP  #$30                      ; C9 30
+  $C90A: BNE  $C92B                     ; D0 1F
+  $C90C: LDX  $49                       ; A6 49
+  $C90E: CPX  #$30                      ; E0 30
+  $C910: BCC  $C91B                     ; 90 09
+  $C912: LDA  #$10                      ; A9 10
+  $C914: STA  $4D                       ; 85 4D
+  $C916: STA  $4E                       ; 85 4E
+  $C918: JMP  $C92B                     ; 4C 2B C9
+
+sub_C91B:
+  $C91B: INX                            ; E8
+  $C91C: STX  $49                       ; 86 49
+  $C91E: DEX                            ; CA
+  $C91F: LDA  $C771,X                   ; BD 71 C7
+  $C922: STA  $31                       ; 85 31
+  $C924: LDA  $40                       ; A5 40
+  $C926: SEC                            ; 38
+  $C927: SBC  $31                       ; E5 31
+  $C929: STA  $40                       ; 85 40
 
 sub_C92B:
-  $C92B: LDA $3F
-  $C92C: .db $3F
-  $C92D: CMP #$4E
-  $C92E: LSR $03D0
-  $C92F: BNE $0934
-  $C930: .db $03
-  $C931: JSR $BC0A
-  $C932: ASL A
-  $C933: LDY $44C9,X
-  $C934: CMP #$44
-  $C935: .db $44
-  $C936: BNE $0953
-  $C937: .db $1B
-  $C938: LDA #$00
-  $C939: BRK
-  $C93A: STA $4B
-  $C93B: .db $4B
-  $C93C: STA $4D
-  $C93D: EOR $4E85
-  $C93E: STA $4E
-  $C93F: LSR $00E6
-  $C940: INC $00
-  $C941: BRK
-  $C942: LDA #$10
-  $C943: BPL $08CA
-  $C944: STA $57
-  $C945: .db $57
-  $C946: LDA #$F0
-  $C947: BEQ $08EB
-  $C948: LDX #$00
-  $C949: BRK
-  $C94A: STA $0730,X
-  $C94B: BMI $0954
-  $C94C: .db $07
-  $C94D: INX
-  $C94E: LDA #$FE
-  $C94F: INC $309D,X
-  $C950: STA $0730,X
-  $C951: BMI $095A
-  $C952: .db $07
-  $C953: JSR $B94B
-  $C954: .db $4B
-  $C955: LDA $3F20,Y
-  $C956: JSR $9A3F
-  $C957: .db $3F
-  $C958: TXS
-  $C959: JSR $A250
-  $C95A: BVC $08FE
-  $C95B: LDX #$60
-  $C95C: RTS
+  $C92B: LDA  $3F                       ; A5 3F
+  $C92D: CMP  #$4E                      ; C9 4E
+  $C92F: BNE  $C934                     ; D0 03
+  $C931: JSR  $BC0A                     ; 20 0A BC
+
+sub_C934:
+  $C934: CMP  #$44                      ; C9 44
+  $C936: BNE  $C953                     ; D0 1B
+  $C938: LDA  #$00                      ; A9 00
+  $C93A: STA  $4B                       ; 85 4B
+  $C93C: STA  $4D                       ; 85 4D
+  $C93E: STA  $4E                       ; 85 4E
+  $C940: INC  $00                       ; E6 00
+  $C942: LDA  #$10                      ; A9 10
+  $C944: STA  $57                       ; 85 57
+  $C946: LDA  #$F0                      ; A9 F0
+  $C948: LDX  #$00                      ; A2 00
+  $C94A: STA  $0730,X                   ; 9D 30 07
+  $C94D: INX                            ; E8
+  $C94E: LDA  #$FE                      ; A9 FE
+  $C950: STA  $0730,X                   ; 9D 30 07
+
+sub_C953:
+  $C953: JSR  $B94B                     ; 20 4B B9
+  $C956: JSR  $9A3F                     ; 20 3F 9A
+  $C959: JSR  $A250                     ; 20 50 A2
+  $C95C: RTS                            ; 60
 
 sub_C95D:
-  $C95D: CMP #$37
-  $C95E: .db $37
-  $C95F: BNE $099D
-  $C960: .db $3C
-  $C961: LDA $57
-  $C962: .db $57
-  $C963: BEQ $096E
-  $C964: ORA #$C6
-  $C965: DEC $57
-  $C966: .db $57
-  $C967: LDX #$26
-  $C968: ROL $A0
-  $C969: LDY #$CA
-  $C96A: DEX
-  $C96B: JMP $C999
-  $C96C: STA $ADC9,Y
-  $C96D: CMP #$AD
-  $C96E: LDA $03CC
-  $C96F: CPY $C903
-  $C970: .db $03
-  $C971: CMP #$88
-  $C972: DEY
-  $C973: BCS $0984
-  $C974: .db $0F
-  $C975: INC $03CC
-  $C976: CPY $A903
-  $C977: .db $03
-  $C978: LDA #$D0
-  $C979: BNE $0908
-  $C97A: STA $03CA
-  $C97B: DEX
-  $C97C: .db $03
-  $C97D: LDX #$3C
-  $C97E: .db $3C
-  $C97F: LDY #$CA
-  $C980: DEX
-  $C981: JMP $C999
-  $C982: STA $E6C9,Y
-  $C983: CMP #$E6
-  $C984: INC $00
-  $C985: BRK
-  $C986: LDA #$00
-  $C987: BRK
-  $C988: STA $03CA
-  $C989: DEX
-  $C98A: .db $03
-  $C98B: LDA #$40
-  $C98C: RTI
-  $C98D: STA $42
-  $C98E: .db $42
-  $C98F: LDA #$10
-  $C990: BPL $0917
-  $C991: STA $4D
-  $C992: EOR $4E85
-  $C993: STA $4E
-  $C994: LSR $4FA2
-  $C995: LDX #$4F
-  $C996: .db $4F
-  $C997: LDY #$CA
-  $C998: DEX
+  $C95D: CMP  #$37                      ; C9 37
+  $C95F: BNE  $C99D                     ; D0 3C
+  $C961: LDA  $57                       ; A5 57
+  $C963: BEQ  $C96E                     ; F0 09
+  $C965: DEC  $57                       ; C6 57
+  $C967: LDX  #$26                      ; A2 26
+  $C969: LDY  #$CA                      ; A0 CA
+  $C96B: JMP  $C999                     ; 4C 99 C9
+
+sub_C96E:
+  $C96E: LDA  $03CC                     ; AD CC 03
+  $C971: CMP  #$88                      ; C9 88
+  $C973: BCS  $C984                     ; B0 0F
+  $C975: INC  $03CC                     ; EE CC 03
+  $C978: LDA  #$D0                      ; A9 D0
+  $C97A: STA  $03CA                     ; 8D CA 03
+  $C97D: LDX  #$3C                      ; A2 3C
+  $C97F: LDY  #$CA                      ; A0 CA
+  $C981: JMP  $C999                     ; 4C 99 C9
+
+sub_C984:
+  $C984: INC  $00                       ; E6 00
+  $C986: LDA  #$00                      ; A9 00
+  $C988: STA  $03CA                     ; 8D CA 03
+  $C98B: LDA  #$40                      ; A9 40
+  $C98D: STA  $42                       ; 85 42
+  $C98F: LDA  #$10                      ; A9 10
+  $C991: STA  $4D                       ; 85 4D
+  $C993: STA  $4E                       ; 85 4E
+  $C995: LDX  #$4F                      ; A2 4F
+  $C997: LDY  #$CA                      ; A0 CA
 
 sub_C999:
-  $C999: JSR $C88D
-  $C99A: STA $60C8
-  $C99B: INY
-  $C99C: RTS
-  $C99D: CMP #$38
-  $C99E: SEC
-  $C99F: BNE $09BB
-  $C9A0: .db $1A
-  $C9A1: INC $3F
-  $C9A2: .db $3F
-  $C9A3: LDA $3F
-  $C9A4: .db $3F
-  $C9A5: CMP #$60
-  $C9A6: RTS
-  $C9A7: BCC $09B7
-  $C9A8: ASL $40A9
-  $C9A9: LDA #$40
-  $C9AA: RTI
-  $C9AB: STA $00
-  $C9AC: BRK
-  $C9AD: LDA #$20
-  $C9AE: JSR $4D85
-  $C9AF: STA $4D
-  $C9B0: EOR $4E85
-  $C9B1: STA $4E
-  $C9B2: LSR $03A9
-  $C9B3: LDA #$03
-  $C9B4: .db $03
-  $C9B5: STA $57
-  $C9B6: .db $57
-  $C9B7: JSR $B94B
-  $C9B8: .db $4B
-  $C9B9: LDA $2960,Y
-  $C9BA: RTS
-  $C9BB: AND #$F0
-  $C9BC: BEQ $0987
-  $C9BD: CMP #$40
-  $C9BE: RTI
-  $C9BF: BNE $09BA
-  $C9C0: SBC $0860,Y
-  $C9C1: RTS
+  $C999: JSR  $C88D                     ; 20 8D C8
+  $C99C: RTS                            ; 60
+
+sub_C99D:
+  $C99D: CMP  #$38                      ; C9 38
+  $C99F: BNE  $C9BB                     ; D0 1A
+  $C9A1: INC  $3F                       ; E6 3F
+  $C9A3: LDA  $3F                       ; A5 3F
+  $C9A5: CMP  #$60                      ; C9 60
+  $C9A7: BCC  $C9B7                     ; 90 0E
+  $C9A9: LDA  #$40                      ; A9 40
+  $C9AB: STA  $00                       ; 85 00
+  $C9AD: LDA  #$20                      ; A9 20
+  $C9AF: STA  $4D                       ; 85 4D
+  $C9B1: STA  $4E                       ; 85 4E
+  $C9B3: LDA  #$03                      ; A9 03
+  $C9B5: STA  $57                       ; 85 57
+
+sub_C9B7:
+  $C9B7: JSR  $B94B                     ; 20 4B B9
+
+sub_C9BA:
+  $C9BA: RTS                            ; 60
+
+sub_C9BB:
+  $C9BB: AND  #$F0                      ; 29 F0
+  $C9BD: CMP  #$40                      ; C9 40
+  $C9BF: BNE  $C9BA                     ; D0 F9
+  $C9C1: RTS                            ; 60
 
 sub_CA5C:
-  $CA5C: LDX #$BA
-  $CA5D: TSX
-  $CA5E: LDY #$03
-  $CA5F: .db $03
-  $CA60: STX $16
-  $CA61: ASL $84,X
-  $CA62: STY $17
-  $CA63: .db $17
-  $CA64: LDX #$48
-  $CA65: PHA
-  $CA66: LDY #$07
-  $CA67: .db $07
-  $CA68: STX $18
-  $CA69: CLC
-  $CA6A: STY $19
-  $CA6B: ORA $A260,Y
-  $CA6C: RTS
+  $CA5C: LDX  #$BA                      ; A2 BA
+  $CA5E: LDY  #$03                      ; A0 03
+  $CA60: STX  $16                       ; 86 16
+  $CA62: STY  $17                       ; 84 17
+  $CA64: LDX  #$48                      ; A2 48
+  $CA66: LDY  #$07                      ; A0 07
+  $CA68: STX  $18                       ; 86 18
+  $CA6A: STY  $19                       ; 84 19
+  $CA6C: RTS                            ; 60
 
 sub_CA6D:
-  $CA6D: LDX #$CA
-  $CA6E: DEX
-  $CA6F: LDY #$03
-  $CA70: .db $03
-  $CA71: STX $16
-  $CA72: ASL $84,X
-  $CA73: STY $17
-  $CA74: .db $17
-  $CA75: LDX #$7C
-  $CA76: .db $7C
-  $CA77: LDY #$07
-  $CA78: .db $07
-  $CA79: STX $18
-  $CA7A: CLC
-  $CA7B: STY $19
-  $CA7C: ORA $A960,Y
-  $CA7D: RTS
+  $CA6D: LDX  #$CA                      ; A2 CA
+  $CA6F: LDY  #$03                      ; A0 03
+  $CA71: STX  $16                       ; 86 16
+  $CA73: STY  $17                       ; 84 17
+  $CA75: LDX  #$7C                      ; A2 7C
+  $CA77: LDY  #$07                      ; A0 07
+  $CA79: STX  $18                       ; 86 18
+  $CA7B: STY  $19                       ; 84 19
+  $CA7D: RTS                            ; 60
+
+sub_CA7E:
+  $CA7E: LDA  #$01                      ; A9 01
+  $CA80: JSR  $C035                     ; 20 35 C0
+  $CA83: LDA  $03                       ; A5 03
+  $CA85: ASL  A                         ; 0A
+  $CA86: TAX                            ; AA
+  $CA87: LDA  $9F46,X                   ; BD 46 9F
+  $CA8A: STA  $0392                     ; 8D 92 03
+  $CA8D: LDA  $9F47,X                   ; BD 47 9F
+  $CA90: STA  $0393                     ; 8D 93 03
+  $CA93: RTS                            ; 60
 
 sub_CA94:
-  $CA94: LDA #$01
-  $CA95: ORA $20,X
-  $CA96: JSR $C035
-  $CA97: AND $C0,X
-  $CA98: CPY #$20
-  $CA99: JSR $951F
-  $CA9A: .db $1F
-  $CA9B: STA $A9,X
-  $CA9C: LDA #$03
-  $CA9D: .db $03
-  $CA9E: JMP $C035
-  $CA9F: AND $C0,X
-  $CAA0: CPY #$A0
-  $CAA1: LDY #$00
-  $CAA2: BRK
-  $CAA3: LDA $77
-  $CAA4: .db $77
-  $CAA5: AND #$FE
-  $CAA6: INC $A9AA,X
-  $CAA7: TAX
-  $CAA8: LDA #$40
-  $CAA9: RTI
-  $CAAA: BIT $2002 ; PPUSTATUS
-  $CAAB: .db $02
-  $CAAC: JSR $F9F0
-  $CAAD: BEQ $0AA8
-  $CAAE: SBC $058C,Y
-  $CAAF: STY $2005 ; PPUSCROLL
-  $CAB0: ORA $20
-  $CAB1: JSR $058C
-  $CAB2: STY $2005 ; PPUSCROLL
-  $CAB3: ORA $20
-  $CAB4: JSR $008E
-  $CAB5: STX $2000 ; PPUCTRL
-  $CAB6: BRK
-  $CAB7: JSR $01A9
-  $CAB8: LDA #$01
-  $CAB9: ORA $4C,X
-  $CABA: JMP $C010
-  $CABB: BPL $0A7D
-  $CABC: CPY #$0F
+  $CA94: LDA  #$01                      ; A9 01
+  $CA96: JSR  $C035                     ; 20 35 C0
+  $CA99: JSR  $951F                     ; 20 1F 95
+  $CA9C: LDA  #$03                      ; A9 03
+  $CA9E: JMP  $C035                     ; 4C 35 C0
+
+sub_CAA1:
+  $CAA1: LDY  #$00                      ; A0 00
+  $CAA3: LDA  $77                       ; A5 77
+  $CAA5: AND  #$FE                      ; 29 FE
+  $CAA7: TAX                            ; AA
+  $CAA8: LDA  #$40                      ; A9 40
+  $CAAA: BIT  $2002 ; PPUSTATUS         ; 2C 02 20
+  $CAAD: BEQ  $CAA8                     ; F0 F9
+  $CAAF: STY  $2005 ; PPUSCROLL         ; 8C 05 20
+  $CAB2: STY  $2005 ; PPUSCROLL         ; 8C 05 20
+  $CAB5: STX  $2000 ; PPUCTRL           ; 8E 00 20
+  $CAB8: LDA  #$01                      ; A9 01
+  $CABA: JMP  $C010                     ; 4C 10 C0
+
+sub_CAE1:
+  $CAE1: LDA  #$01                      ; A9 01
+  $CAE3: JSR  $C035                     ; 20 35 C0
+  $CAE6: JSR  $9720                     ; 20 20 97
+  $CAE9: LDX  #$00                      ; A2 00
+  $CAEB: LDA  $9F46,X                   ; BD 46 9F
+  $CAEE: STA  $0394                     ; 8D 94 03
+  $CAF1: STA  $0396                     ; 8D 96 03
+  $CAF4: STA  $0398                     ; 8D 98 03
+  $CAF7: INX                            ; E8
+  $CAF8: LDA  $9F46,X                   ; BD 46 9F
+  $CAFB: STA  $0395                     ; 8D 95 03
+  $CAFE: STA  $0397                     ; 8D 97 03
+  $CB01: STA  $0399                     ; 8D 99 03
+
+sub_CB04:
+  $CB04: LDX  $02                       ; A6 02
+  $CB06: LDA  $CACF,X                   ; BD CF CA
+  $CB09: JSR  $C078                     ; 20 78 C0
+  $CB0C: LDX  $02                       ; A6 02
+  $CB0E: LDA  $CABD,X                   ; BD BD CA
+  $CB11: STA  $75                       ; 85 75
+  $CB13: JSR  $C096                     ; 20 96 C0
+  $CB16: LDA  $02                       ; A5 02
+  $CB18: CMP  #$10                      ; C9 10
+  $CB1A: BCS  $CB20                     ; B0 04
+  $CB1C: LDA  #$02                      ; A9 02
+  $CB1E: BNE  $CB22                     ; D0 02
+
+sub_CB20:
+  $CB20: LDA  #$03                      ; A9 03
+
+sub_CB22:
+  $CB22: JSR  $C035                     ; 20 35 C0
+  $CB25: JSR  $D5C1                     ; 20 C1 D5
+  $CB28: LDA  #$FF                      ; A9 FF
+  $CB2A: STA  $0200                     ; 8D 00 02
+  $CB2D: LDX  #$00                      ; A2 00
+  $CB2F: LDA  #$FE                      ; A9 FE
+  $CB31: STA  $0700,X                   ; 9D 00 07
+  $CB34: INX                            ; E8
+  $CB35: BNE  $CB31                     ; D0 FA
+  $CB37: LDA  #$40                      ; A9 40
+  $CB39: STA  $0707                     ; 8D 07 07
+  $CB3C: STA  $3F                       ; 85 3F
+  $CB3E: LDA  #$80                      ; A9 80
+  $CB40: LDX  $02                       ; A6 02
+  $CB42: CPX  #$0E                      ; E0 0E
+  $CB44: BNE  $CB49                     ; D0 03
+  $CB46: SEC                            ; 38
+  $CB47: SBC  #$20                      ; E9 20
+
+sub_CB49:
+  $CB49: STA  $0704                     ; 8D 04 07
+  $CB4C: STA  $40                       ; 85 40
+  $CB4E: LDA  #$40                      ; A9 40
+  $CB50: STA  $42                       ; 85 42
+  $CB52: STA  $0706                     ; 8D 06 07
+  $CB55: LDX  #$00                      ; A2 00
+  $CB57: STX  $3D                       ; 86 3D
+  $CB59: STX  $3E                       ; 86 3E
+  $CB5B: STX  $0705                     ; 8E 05 07
+  $CB5E: STX  $0386                     ; 8E 86 03
+  $CB61: STX  $03A3                     ; 8E A3 03
+  $CB64: DEX                            ; CA
+  $CB65: STX  $74                       ; 86 74
+  $CB67: JSR  $CB96                     ; 20 96 CB
+
+sub_CB6A:
+  $CB6A: LDA  #$04                      ; A9 04
+  $CB6C: STA  $26                       ; 85 26
+  $CB6E: LDA  $02                       ; A5 02
+  $CB70: CMP  #$11                      ; C9 11
+  $CB72: BEQ  $CB78                     ; F0 04
+  $CB74: CMP  #$0C                      ; C9 0C
+  $CB76: BCS  $CB7C                     ; B0 04
+
+sub_CB78:
+  $CB78: LDA  #$04                      ; A9 04
+  $CB7A: BNE  $CB83                     ; D0 07
+
+sub_CB7C:
+  $CB7C: SEC                            ; 38
+  $CB7D: SBC  #$0C                      ; E9 0C
+  $CB7F: TAX                            ; AA
+  $CB80: LDA  $CB91,X                   ; BD 91 CB
+
+sub_CB83:
+  $CB83: STA  $31                       ; 85 31
+  $CB85: LDA  $31                       ; A5 31
+  $CB87: JSR  $DBB6                     ; 20 B6 DB
+  $CB8A: INC  $31                       ; E6 31
+  $CB8C: DEC  $26                       ; C6 26
+  $CB8E: BNE  $CB85                     ; D0 F5
+  $CB90: RTS                            ; 60
 
 sub_CB96:
-  $CB96: LDA #$AE
-  $CB97: LDX $008D
-  $CB98: STA $0700
-  $CB99: BRK
-  $CB9A: .db $07
-  $CB9B: LDA #$40
-  $CB9C: RTI
-  $CB9D: STA $0703
-  $CB9E: .db $03
-  $CB9F: .db $07
-  $CBA0: LDA #$03
-  $CBA1: .db $03
-  $CBA2: STA $0701
-  $CBA3: ORA $07,X
-  $CBA4: .db $07
-  $CBA5: LDA #$20
-  $CBA6: JSR $028D
-  $CBA7: STA $0702
-  $CBA8: .db $02
-  $CBA9: .db $07
-  $CBAA: RTS
+  $CB96: LDA  #$AE                      ; A9 AE
+  $CB98: STA  $0700                     ; 8D 00 07
+  $CB9B: LDA  #$40                      ; A9 40
+  $CB9D: STA  $0703                     ; 8D 03 07
+  $CBA0: LDA  #$03                      ; A9 03
+  $CBA2: STA  $0701                     ; 8D 01 07
+  $CBA5: LDA  #$20                      ; A9 20
+  $CBA7: STA  $0702                     ; 8D 02 07
+  $CBAA: RTS                            ; 60
+
+sub_CBC2:
+  $CBC2: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $CBC5: STY  $2006 ; PPUADDR           ; 8C 06 20
+  $CBC8: LDA  $CBAB,X                   ; BD AB CB
+  $CBCB: CMP  #$FF                      ; C9 FF
+  $CBCD: BEQ  $CBD6                     ; F0 07
+  $CBCF: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $CBD2: INX                            ; E8
+  $CBD3: JMP  $CBC8                     ; 4C C8 CB
+
+sub_CBD6:
+  $CBD6: INX                            ; E8
+  $CBD7: RTS                            ; 60
+
+sub_CC4B:
+  $CC4B: LDY  #$00                      ; A0 00
+  $CC4D: LDA  #$22                      ; A9 22
+  $CC4F: LDX  #$C1                      ; A2 C1
+  $CC51: JSR  $CC63                     ; 20 63 CC
+  $CC54: LDA  #$22                      ; A9 22
+  $CC56: LDX  #$E1                      ; A2 E1
+  $CC58: JSR  $CC63                     ; 20 63 CC
+  $CC5B: LDA  #$23                      ; A9 23
+  $CC5D: LDX  #$01                      ; A2 01
+  $CC5F: JSR  $CC63                     ; 20 63 CC
+  $CC62: RTS                            ; 60
+
+sub_CC63:
+  $CC63: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $CC66: STX  $2006 ; PPUADDR           ; 8E 06 20
+  $CC69: LDX  #$00                      ; A2 00
+  $CC6B: LDA  $1E,Y                     ; B1 1E
+  $CC6D: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $CC70: INY                            ; C8
+  $CC71: INX                            ; E8
+  $CC72: CPX  #$07                      ; E0 07
+  $CC74: BCC  $CC6B                     ; 90 F5
+  $CC76: RTS                            ; 60
+
+sub_CC77:
+  $CC77: LDA  #$00                      ; A9 00
+  $CC79: STA  $2000 ; PPUCTRL           ; 8D 00 20
+  $CC7C: JSR  $CDDA                     ; 20 DA CD
+  $CC7F: JSR  $CDE8                     ; 20 E8 CD
+  $CC82: LDA  #$22                      ; A9 22
+  $CC84: LDY  #$E9                      ; A0 E9
+  $CC86: LDX  #$00                      ; A2 00
+  $CC88: JSR  $CBC2                     ; 20 C2 CB
+  $CC8B: LDA  #$23                      ; A9 23
+  $CC8D: LDY  #$2A                      ; A0 2A
+  $CC8F: JSR  $CBC2                     ; 20 C2 CB
+  $CC92: LDA  $02                       ; A5 02
+  $CC94: BEQ  $CC9D                     ; F0 07
+  $CC96: LDA  #$23                      ; A9 23
+  $CC98: LDY  #$63                      ; A0 63
+  $CC9A: JSR  $CBC2                     ; 20 C2 CB
+
+sub_CC9D:
+  $CC9D: LDA  $03                       ; A5 03
+  $CC9F: ASL  A                         ; 0A
+  $CCA0: TAX                            ; AA
+  $CCA1: LDA  $CBD8,X                   ; BD D8 CB
+  $CCA4: STA  $1E                       ; 85 1E
+  $CCA6: INX                            ; E8
+  $CCA7: LDA  $CBD8,X                   ; BD D8 CB
+  $CCAA: STA  $1F                       ; 85 1F
+  $CCAC: JSR  $CC4B                     ; 20 4B CC
+  $CCAF: LDA  #$80                      ; A9 80
+  $CCB1: BIT  $2002 ; PPUSTATUS         ; 2C 02 20
+  $CCB4: BNE  $CCAF                     ; D0 F9
+  $CCB6: LDA  #$80                      ; A9 80
+  $CCB8: BIT  $2002 ; PPUSTATUS         ; 2C 02 20
+  $CCBB: BEQ  $CCB6                     ; F0 F9
+  $CCBD: JSR  $CDCB                     ; 20 CB CD
+  $CCC0: JSR  $D8C7                     ; 20 C7 D8
+  $CCC3: LDY  #$00                      ; A0 00
+  $CCC5: LDA  #$0F                      ; A9 0F
+  $CCC7: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $CCCA: LDA  $1E,Y                     ; B1 1E
+  $CCCC: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $CCCF: INY                            ; C8
+  $CCD0: LDA  $1E,Y                     ; B1 1E
+  $CCD2: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $CCD5: INY                            ; C8
+  $CCD6: LDA  $1E,Y                     ; B1 1E
+  $CCD8: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $CCDB: INY                            ; C8
+  $CCDC: CPY  #$09                      ; C0 09
+  $CCDE: BCC  $CCC5                     ; 90 E5
+  $CCE0: JSR  $D8A9                     ; 20 A9 D8
+  $CCE3: LDA  #$04                      ; A9 04
+  $CCE5: STA  $2000 ; PPUCTRL           ; 8D 00 20
+  $CCE8: LDA  #$00                      ; A9 00
+  $CCEA: STA  $2001 ; PPUMASK           ; 8D 01 20
+  $CCED: JSR  $CED3                     ; 20 D3 CE
+  $CCF0: LDY  #$00                      ; A0 00
+  $CCF2: JSR  $D19A                     ; 20 9A D1
+  $CCF5: JSR  $D1B6                     ; 20 B6 D1
+  $CCF8: LDX  #$62                      ; A2 62
+  $CCFA: LDY  #$03                      ; A0 03
+  $CCFC: STX  $24                       ; 86 24
+  $CCFE: STY  $25                       ; 84 25
+  $CD00: LDX  #$02                      ; A2 02
+  $CD02: LDY  #$02                      ; A0 02
+  $CD04: STX  $1C                       ; 86 1C
+  $CD06: STY  $1D                       ; 84 1D
+  $CD08: LDA  #$00                      ; A9 00
+  $CD0A: STA  $2C                       ; 85 2C
+  $CD0C: STA  $2E                       ; 85 2E
+  $CD0E: STA  $2F                       ; 85 2F
+  $CD10: LDA  $2E                       ; A5 2E
+  $CD12: LDX  #$20                      ; A2 20
+  $CD14: STX  $2006 ; PPUADDR           ; 8E 06 20
+  $CD17: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $CD1A: LDA  #$00                      ; A9 00
+  $CD1C: STA  $2D                       ; 85 2D
+  $CD1E: LDY  $2C                       ; A4 2C
+  $CD20: LDA  $1E,Y                     ; B1 1E
+  $CD22: STA  $10                       ; 85 10
+  $CD24: LDY  $2F                       ; A4 2F
+  $CD26: STA  $1C,Y                     ; 91 1C
+  $CD28: INC  $2F                       ; E6 2F
+  $CD2A: LDA  #$00                      ; A9 00
+  $CD2C: STA  $11                       ; 85 11
+  $CD2E: ASL  $10                       ; 06 10
+  $CD30: ROL  $11                       ; 26 11
+  $CD32: ASL  $10                       ; 06 10
+  $CD34: ROL  $11                       ; 26 11
+  $CD36: LDA  $22                       ; A5 22
+  $CD38: CLC                            ; 18
+  $CD39: ADC  $10                       ; 65 10
+  $CD3B: STA  $1A                       ; 85 1A
+  $CD3D: LDA  $23                       ; A5 23
+  $CD3F: ADC  $11                       ; 65 11
+  $CD41: STA  $1B                       ; 85 1B
+  $CD43: LDY  #$00                      ; A0 00
+  $CD45: LDA  $1A,Y                     ; B1 1A
+  $CD47: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $CD4A: INY                            ; C8
+  $CD4B: LDA  $1A,Y                     ; B1 1A
+  $CD4D: LDY  $2D                       ; A4 2D
+  $CD4F: STA  $24,Y                     ; 91 24
+  $CD51: INY                            ; C8
+  $CD52: STY  $2D                       ; 84 2D
+  $CD54: LDY  #$02                      ; A0 02
+  $CD56: LDA  $1A,Y                     ; B1 1A
+  $CD58: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $CD5B: INY                            ; C8
+  $CD5C: LDA  $1A,Y                     ; B1 1A
+  $CD5E: LDY  $2D                       ; A4 2D
+  $CD60: STA  $24,Y                     ; 91 24
+  $CD62: INY                            ; C8
+  $CD63: STY  $2D                       ; 84 2D
+  $CD65: LDX  $2C                       ; A6 2C
+  $CD67: INX                            ; E8
+  $CD68: STX  $2C                       ; 86 2C
+  $CD6A: LDA  $2D                       ; A5 2D
+  $CD6C: CMP  #$16                      ; C9 16
+  $CD6E: BCC  $CD1E                     ; 90 AE
+  $CD70: LDX  $2E                       ; A6 2E
+  $CD72: INX                            ; E8
+  $CD73: STX  $2E                       ; 86 2E
+  $CD75: LDA  #$20                      ; A9 20
+  $CD77: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $CD7A: STX  $2006 ; PPUADDR           ; 8E 06 20
+  $CD7D: LDY  #$00                      ; A0 00
+  $CD7F: LDA  $24,Y                     ; B1 24
+  $CD81: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $CD84: INY                            ; C8
+  $CD85: TYA                            ; 98
+  $CD86: CMP  #$16                      ; C9 16
+  $CD88: BCC  $CD7F                     ; 90 F5
+  $CD8A: LDA  $2C                       ; A5 2C
+  $CD8C: CMP  #$B0                      ; C9 B0
+  $CD8E: BCS  $CD98                     ; B0 08
+  $CD90: LDX  $2E                       ; A6 2E
+  $CD92: INX                            ; E8
+  $CD93: STX  $2E                       ; 86 2E
+  $CD95: JMP  $CD10                     ; 4C 10 CD
+
+sub_CD98:
+  $CD98: LDA  #$00                      ; A9 00
+  $CD9A: STA  $2000 ; PPUCTRL           ; 8D 00 20
+  $CD9D: LDA  $20                       ; A5 20
+  $CD9F: SEC                            ; 38
+  $CDA0: SBC  #$40                      ; E9 40
+  $CDA2: STA  $20                       ; 85 20
+  $CDA4: BCS  $CDA8                     ; B0 02
+  $CDA6: DEC  $21                       ; C6 21
+
+sub_CDA8:
+  $CDA8: LDX  #$23                      ; A2 23
+  $CDAA: STX  $2006 ; PPUADDR           ; 8E 06 20
+  $CDAD: LDX  #$C0                      ; A2 C0
+  $CDAF: STX  $2006 ; PPUADDR           ; 8E 06 20
+  $CDB2: LDY  #$00                      ; A0 00
+  $CDB4: LDA  $20,Y                     ; B1 20
+  $CDB6: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $CDB9: INY                            ; C8
+  $CDBA: CPY  #$40                      ; C0 40
+  $CDBC: BCC  $CDB4                     ; 90 F6
+  $CDBE: LDA  #$02                      ; A9 02
+  $CDC0: LDX  #$00                      ; A2 00
+  $CDC2: STA  $0362,X                   ; 9D 62 03
+  $CDC5: INX                            ; E8
+  $CDC6: CPX  #$16                      ; E0 16
+  $CDC8: BCC  $CDC2                     ; 90 F8
+  $CDCA: RTS                            ; 60
+
+sub_CDCB:
+  $CDCB: LDA  $02                       ; A5 02
+  $CDCD: ASL  A                         ; 0A
+  $CDCE: TAX                            ; AA
+  $CDCF: LDA  $CDFD,X                   ; BD FD CD
+  $CDD2: STA  $1E                       ; 85 1E
+  $CDD4: LDA  $CDFE,X                   ; BD FE CD
+  $CDD7: STA  $1F                       ; 85 1F
+  $CDD9: RTS                            ; 60
+
+sub_CDDA:
+  $CDDA: LDX  #$00                      ; A2 00
+  $CDDC: LDA  #$22                      ; A9 22
+  $CDDE: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $CDE1: LDA  #$C0                      ; A9 C0
+  $CDE3: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $CDE6: BNE  $CDF4                     ; D0 0C
+
+sub_CDE8:
+  $CDE8: LDX  #$00                      ; A2 00
+  $CDEA: LDA  #$26                      ; A9 26
+  $CDEC: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $CDEF: LDA  #$C0                      ; A9 C0
+  $CDF1: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $CDF4: LDA  #$01                      ; A9 01
+  $CDF6: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $CDF9: INX                            ; E8
+  $CDFA: BNE  $CDF6                     ; D0 FA
+  $CDFC: RTS                            ; 60
 
 sub_CECC:
-  $CECC: LDA $44
-  $CECD: .db $44
-  $CECE: AND #$06
-  $CECF: ASL $F0
-  $CED0: BEQ $0EEA
-  $CED1: CLC
-  $CED2: RTS
+  $CECC: LDA  $44                       ; A5 44
+  $CECE: AND  #$06                      ; 29 06
+  $CED0: BEQ  $CEEA                     ; F0 18
+  $CED2: RTS                            ; 60
 
 sub_CED3:
-  $CED3: LDA $02
-  $CED4: .db $02
-  $CED5: CMP #$10
-  $CED6: BPL $0EC8
-  $CED7: BEQ $0EE1
-  $CED8: PHP
-  $CED9: CMP #$11
-  $CEDA: ORA $F0,Y
-  $CEDB: BEQ $0EE5
-  $CEDC: PHP
-  $CEDD: LDA #$02
-  $CEDE: .db $02
-  $CEDF: BNE $0EE7
-  $CEE0: ASL $A9
-  $CEE1: LDA #$03
-  $CEE2: .db $03
-  $CEE3: BNE $0EE7
-  $CEE4: .db $02
-  $CEE5: LDA #$01
-  $CEE6: ORA $4C,X
-  $CEE7: JMP $C0B4
-  $CEE8: LDY $C0,X
-  $CEE9: CPY #$20
-  $CEEA: JSR $CED3
-  $CEEB: .db $D3
-  $CEEC: DEC $45A5
-  $CEED: LDA $45
-  $CEEE: EOR $18
-  $CEEF: CLC
-  $CEF0: ADC #$01
-  $CEF1: ORA $0A,X
-  $CEF2: ASL A
-  $CEF3: TAY
-  $CEF4: JSR $D19A
-  $CEF5: TXS
-  $CEF6: CMP $A5,Y
-  $CEF7: LDA $44
-  $CEF8: .db $44
-  $CEF9: JSR $C164
-  $CEFA: .db $64
-  $CEFB: CMP $8D,X
-  $CEFC: STA $0380
-  $CEFD: .db $80
-  $CEFE: .db $03
-  $CEFF: LDA #$0B
-  $CF00: .db $0B
-  $CF01: STA $0381
-  $CF02: STA $03,X
-  $CF03: .db $03
-  $CF04: JSR $C517
-  $CF05: .db $17
-  $CF06: CMP $AD
-  $CF07: LDA $0382
-  $CF08: .db $82
-  $CF09: .db $03
-  $CF0A: CLC
-  $CF0B: ADC $1E
-  $CF0C: ASL $1E85,X
-  $CF0D: STA $1E
-  $CF0E: ASL $0290,X
-  $CF0F: BCC $0F13
-  $CF10: .db $02
-  $CF11: INC $1F
-  $CF12: .db $1F
-  $CF13: JSR $CFC8
-  $CF14: INY
-  $CF15: .db $CF
-  $CF16: LDX #$0B
-  $CF17: .db $0B
-  $CF18: LDY #$00
-  $CF19: BRK
-  $CF1A: LDA $1E,Y
-  $CF1B: ASL $2491,X
-  $CF1C: STA $24,Y
-  $CF1D: BIT $C8
-  $CF1E: INY
-  $CF1F: DEX
-  $CF20: BNE $0F1A
-  $CF21: SED
-  $CF22: JSR $D1B6
-  $CF23: LDX $D1,Y
-  $CF24: CMP $A2,Y
-  $CF25: LDX #$00
-  $CF26: BRK
-  $CF27: STX $2C
-  $CF28: BIT $2D86
-  $CF29: STX $2D
-  $CF2A: AND $2CA4
-  $CF2B: LDY $2C
-  $CF2C: BIT $1EB1
-  $CF2D: LDA $1E,Y
-  $CF2E: ASL $1085,X
-  $CF2F: STA $10
-  $CF30: BPL $0EDB
-  $CF31: LDA #$00
-  $CF32: BRK
-  $CF33: STA $11
-  $CF34: ORA $06,Y
-  $CF35: ASL $10
-  $CF36: BPL $0F5E
-  $CF37: ROL $11
-  $CF38: ORA $06,Y
-  $CF39: ASL $10
-  $CF3A: BPL $0F62
-  $CF3B: ROL $11
-  $CF3C: ORA $A5,Y
-  $CF3D: LDA $22
-  $CF3E: .db $22
-  $CF3F: CLC
-  $CF40: ADC $10
-  $CF41: BPL $0EC8
-  $CF42: STA $1A
-  $CF43: .db $1A
-  $CF44: LDA $23
-  $CF45: .db $23
-  $CF46: ADC $11
-  $CF47: ORA $85,Y
-  $CF48: STA $1B
-  $CF49: .db $1B
-  $CF4A: LDA $44
-  $CF4B: .db $44
-  $CF4C: LSR A
-  $CF4D: LSR A
-  $CF4E: LSR A
-  $CF4F: AND #$01
-  $CF50: ORA $A8,X
-  $CF51: TAY
-  $CF52: LDX $2D
-  $CF53: AND $1AB1
-  $CF54: LDA $1A,Y
-  $CF55: .db $1A
-  $CF56: STA $0362,X
-  $CF57: .db $62
-  $CF58: .db $03
-  $CF59: INY
-  $CF5A: INY
-  $CF5B: INX
-  $CF5C: LDA $1A,Y
-  $CF5D: .db $1A
-  $CF5E: STA $0362,X
-  $CF5F: .db $62
-  $CF60: .db $03
-  $CF61: INX
-  $CF62: STX $2D
-  $CF63: AND $2CE6
-  $CF64: INC $2C
-  $CF65: BIT $2CA5
-  $CF66: LDA $2C
-  $CF67: BIT $0BC9
-  $CF68: CMP #$0B
-  $CF69: .db $0B
-  $CF6A: BCC $0F2B
-  $CF6B: .db $BF
-  $CF6C: SEC
-  $CF6D: LDA $20
-  $CF6E: JSR $40E9
-  $CF6F: SBC #$40
-  $CF70: RTI
-  $CF71: STA $20
-  $CF72: JSR $02B0
-  $CF73: BCS $0F77
-  $CF74: .db $02
-  $CF75: DEC $21
-  $CF76: AND $20,X
-  $CF77: JSR $CF7B
-  $CF78: .db $7B
-  $CF79: .db $CF
-  $CF7A: RTS
+  $CED3: LDA  $02                       ; A5 02
+  $CED5: CMP  #$10                      ; C9 10
+  $CED7: BEQ  $CEE1                     ; F0 08
+  $CED9: CMP  #$11                      ; C9 11
+  $CEDB: BEQ  $CEE5                     ; F0 08
+  $CEDD: LDA  #$02                      ; A9 02
+  $CEDF: BNE  $CEE7                     ; D0 06
+
+sub_CEE1:
+  $CEE1: LDA  #$03                      ; A9 03
+  $CEE3: BNE  $CEE7                     ; D0 02
+
+sub_CEE5:
+  $CEE5: LDA  #$01                      ; A9 01
+
+sub_CEE7:
+  $CEE7: JMP  $C0B4                     ; 4C B4 C0
+
+sub_CEEA:
+  $CEEA: JSR  $CED3                     ; 20 D3 CE
+  $CEED: LDA  $45                       ; A5 45
+  $CEEF: CLC                            ; 18
+  $CEF0: ADC  #$01                      ; 69 01
+  $CEF2: ASL  A                         ; 0A
+  $CEF3: TAY                            ; A8
+  $CEF4: JSR  $D19A                     ; 20 9A D1
+  $CEF7: LDA  $44                       ; A5 44
+  $CEF9: JSR  $C164                     ; 20 64 C1
+  $CEFC: STA  $0380                     ; 8D 80 03
+  $CEFF: LDA  #$0B                      ; A9 0B
+  $CF01: STA  $0381                     ; 8D 81 03
+  $CF04: JSR  $C517                     ; 20 17 C5
+  $CF07: LDA  $0382                     ; AD 82 03
+  $CF0A: CLC                            ; 18
+  $CF0B: ADC  $1E                       ; 65 1E
+  $CF0D: STA  $1E                       ; 85 1E
+  $CF0F: BCC  $CF13                     ; 90 02
+  $CF11: INC  $1F                       ; E6 1F
+
+sub_CF13:
+  $CF13: JSR  $CFC8                     ; 20 C8 CF
+  $CF16: LDX  #$0B                      ; A2 0B
+  $CF18: LDY  #$00                      ; A0 00
+  $CF1A: LDA  $1E,Y                     ; B1 1E
+  $CF1C: STA  $24,Y                     ; 91 24
+  $CF1E: INY                            ; C8
+  $CF1F: DEX                            ; CA
+  $CF20: BNE  $CF1A                     ; D0 F8
+  $CF22: JSR  $D1B6                     ; 20 B6 D1
+  $CF25: LDX  #$00                      ; A2 00
+  $CF27: STX  $2C                       ; 86 2C
+  $CF29: STX  $2D                       ; 86 2D
+  $CF2B: LDY  $2C                       ; A4 2C
+  $CF2D: LDA  $1E,Y                     ; B1 1E
+  $CF2F: STA  $10                       ; 85 10
+  $CF31: LDA  #$00                      ; A9 00
+  $CF33: STA  $11                       ; 85 11
+  $CF35: ASL  $10                       ; 06 10
+  $CF37: ROL  $11                       ; 26 11
+  $CF39: ASL  $10                       ; 06 10
+  $CF3B: ROL  $11                       ; 26 11
+  $CF3D: LDA  $22                       ; A5 22
+  $CF3F: CLC                            ; 18
+  $CF40: ADC  $10                       ; 65 10
+  $CF42: STA  $1A                       ; 85 1A
+  $CF44: LDA  $23                       ; A5 23
+  $CF46: ADC  $11                       ; 65 11
+  $CF48: STA  $1B                       ; 85 1B
+  $CF4A: LDA  $44                       ; A5 44
+  $CF4C: LSR  A                         ; 4A
+  $CF4D: LSR  A                         ; 4A
+  $CF4E: LSR  A                         ; 4A
+  $CF4F: AND  #$01                      ; 29 01
+  $CF51: TAY                            ; A8
+  $CF52: LDX  $2D                       ; A6 2D
+  $CF54: LDA  $1A,Y                     ; B1 1A
+  $CF56: STA  $0362,X                   ; 9D 62 03
+  $CF59: INY                            ; C8
+  $CF5A: INY                            ; C8
+  $CF5B: INX                            ; E8
+  $CF5C: LDA  $1A,Y                     ; B1 1A
+  $CF5E: STA  $0362,X                   ; 9D 62 03
+  $CF61: INX                            ; E8
+  $CF62: STX  $2D                       ; 86 2D
+  $CF64: INC  $2C                       ; E6 2C
+  $CF66: LDA  $2C                       ; A5 2C
+  $CF68: CMP  #$0B                      ; C9 0B
+  $CF6A: BCC  $CF2B                     ; 90 BF
+  $CF6C: SEC                            ; 38
+  $CF6D: LDA  $20                       ; A5 20
+  $CF6F: SBC  #$40                      ; E9 40
+  $CF71: STA  $20                       ; 85 20
+  $CF73: BCS  $CF77                     ; B0 02
+  $CF75: DEC  $21                       ; C6 21
+
+sub_CF77:
+  $CF77: JSR  $CF7B                     ; 20 7B CF
+  $CF7A: RTS                            ; 60
 
 sub_CF7B:
-  $CF7B: LDA $44
-  $CF7C: .db $44
-  $CF7D: AND #$1E
-  $CF7E: ASL $01F0,X
-  $CF7F: BEQ $0F82
-  $CF80: ORA $60,X
-  $CF81: RTS
-  $CF82: LDX #$78
-  $CF83: SEI
-  $CF84: LDY #$03
-  $CF85: .db $03
-  $CF86: STX $24
-  $CF87: BIT $84
-  $CF88: STY $25
-  $CF89: AND $A5
-  $CF8A: LDA $44
-  $CF8B: .db $44
-  $CF8C: JSR $C163
-  $CF8D: .db $63
-  $CF8E: CMP $A8,X
-  $CF8F: TAY
-  $CF90: LDA $20,Y
-  $CF91: JSR $788D
-  $CF92: STA $0378
-  $CF93: SEI
-  $CF94: .db $03
-  $CF95: JSR $CFC0
-  $CF96: CPY #$CF
-  $CF97: .db $CF
-  $CF98: STA $0379
-  $CF99: ADC $2003,Y ; OAMADDR
-  $CF9A: .db $03
-  $CF9B: JSR $CFC0
-  $CF9C: CPY #$CF
-  $CF9D: .db $CF
-  $CF9E: STA $037A
-  $CF9F: .db $7A
-  $CFA0: .db $03
-  $CFA1: JSR $CFC0
-  $CFA2: CPY #$CF
-  $CFA3: .db $CF
-  $CFA4: STA $037B
-  $CFA5: .db $7B
-  $CFA6: .db $03
-  $CFA7: JSR $CFC0
-  $CFA8: CPY #$CF
-  $CFA9: .db $CF
-  $CFAA: STA $037C
-  $CFAB: .db $7C
-  $CFAC: .db $03
-  $CFAD: JSR $CFC0
-  $CFAE: CPY #$CF
-  $CFAF: .db $CF
-  $CFB0: STA $037D
-  $CFB1: ADC $2003,X ; OAMADDR
-  $CFB2: .db $03
-  $CFB3: JSR $CFC0
-  $CFB4: CPY #$CF
-  $CFB5: .db $CF
-  $CFB6: STA $037E
-  $CFB7: ROR $2003,X ; OAMADDR
-  $CFB8: .db $03
-  $CFB9: JSR $CFC0
-  $CFBA: CPY #$CF
-  $CFBB: .db $CF
-  $CFBC: STA $037F
-  $CFBD: .db $7F
-  $CFBE: .db $03
-  $CFBF: RTS
+  $CF7B: LDA  $44                       ; A5 44
+  $CF7D: AND  #$1E                      ; 29 1E
+  $CF7F: BEQ  $CF82                     ; F0 01
+  $CF81: RTS                            ; 60
+
+sub_CF82:
+  $CF82: LDX  #$78                      ; A2 78
+  $CF84: LDY  #$03                      ; A0 03
+  $CF86: STX  $24                       ; 86 24
+  $CF88: STY  $25                       ; 84 25
+  $CF8A: LDA  $44                       ; A5 44
+  $CF8C: JSR  $C163                     ; 20 63 C1
+  $CF8F: TAY                            ; A8
+  $CF90: LDA  $20,Y                     ; B1 20
+  $CF92: STA  $0378                     ; 8D 78 03
+  $CF95: JSR  $CFC0                     ; 20 C0 CF
+  $CF98: STA  $0379                     ; 8D 79 03
+  $CF9B: JSR  $CFC0                     ; 20 C0 CF
+  $CF9E: STA  $037A                     ; 8D 7A 03
+  $CFA1: JSR  $CFC0                     ; 20 C0 CF
+  $CFA4: STA  $037B                     ; 8D 7B 03
+  $CFA7: JSR  $CFC0                     ; 20 C0 CF
+  $CFAA: STA  $037C                     ; 8D 7C 03
+  $CFAD: JSR  $CFC0                     ; 20 C0 CF
+  $CFB0: STA  $037D                     ; 8D 7D 03
+  $CFB3: JSR  $CFC0                     ; 20 C0 CF
+  $CFB6: STA  $037E                     ; 8D 7E 03
+  $CFB9: JSR  $CFC0                     ; 20 C0 CF
+  $CFBC: STA  $037F                     ; 8D 7F 03
+  $CFBF: RTS                            ; 60
 
 sub_CFC0:
-  $CFC0: TYA
-  $CFC1: CLC
-  $CFC2: ADC #$08
-  $CFC3: PHP
-  $CFC4: TAY
-  $CFC5: LDA $20,Y
-  $CFC6: JSR $A960
-  $CFC7: RTS
+  $CFC0: TYA                            ; 98
+  $CFC1: CLC                            ; 18
+  $CFC2: ADC  #$08                      ; 69 08
+  $CFC4: TAY                            ; A8
+  $CFC5: LDA  $20,Y                     ; B1 20
+  $CFC7: RTS                            ; 60
 
 sub_CFC8:
-  $CFC8: LDA #$01
-  $CFC9: ORA $24,X
-  $CFCA: BIT $45
-  $CFCB: EOR $F0
-  $CFCC: BEQ $0FD5
-  $CFCD: .db $07
-  $CFCE: LDX #$02
-  $CFCF: .db $02
-  $CFD0: LDY #$02
-  $CFD1: .db $02
-  $CFD2: JMP $CFD9
-  $CFD3: CMP $A2CF,Y
-  $CFD4: .db $CF
-  $CFD5: LDX #$B2
-  $CFD6: .db $B2
-  $CFD7: LDY #$02
-  $CFD8: .db $02
+  $CFC8: LDA  #$01                      ; A9 01
+  $CFCA: BIT  $45                       ; 24 45
+  $CFCC: BEQ  $CFD5                     ; F0 07
+  $CFCE: LDX  #$02                      ; A2 02
+  $CFD0: LDY  #$02                      ; A0 02
+  $CFD2: JMP  $CFD9                     ; 4C D9 CF
+
+sub_CFD5:
+  $CFD5: LDX  #$B2                      ; A2 B2
+  $CFD7: LDY  #$02                      ; A0 02
 
 sub_CFD9:
-  $CFD9: STX $24
-  $CFDA: BIT $84
-  $CFDB: STY $25
-  $CFDC: AND $A5
-  $CFDD: LDA $44
-  $CFDE: .db $44
-  $CFDF: JSR $C164
-  $CFE0: .db $64
-  $CFE1: CMP $8D,X
-  $CFE2: STA $0380
-  $CFE3: .db $80
-  $CFE4: .db $03
-  $CFE5: LDA #$0B
-  $CFE6: .db $0B
-  $CFE7: STA $0381
-  $CFE8: STA $03,X
-  $CFE9: .db $03
-  $CFEA: JSR $C517
-  $CFEB: .db $17
-  $CFEC: CMP $A5
-  $CFED: LDA $24
-  $CFEE: BIT $18
-  $CFEF: CLC
-  $CFF0: ADC $0382
-  $CFF1: .db $82
-  $CFF2: .db $03
-  $CFF3: STA $24
-  $CFF4: BIT $90
-  $CFF5: BCC $0FF9
-  $CFF6: .db $02
-  $CFF7: INC $25
-  $CFF8: AND $60
-  $CFF9: RTS
+  $CFD9: STX  $24                       ; 86 24
+  $CFDB: STY  $25                       ; 84 25
+  $CFDD: LDA  $44                       ; A5 44
+  $CFDF: JSR  $C164                     ; 20 64 C1
+  $CFE2: STA  $0380                     ; 8D 80 03
+  $CFE5: LDA  #$0B                      ; A9 0B
+  $CFE7: STA  $0381                     ; 8D 81 03
+  $CFEA: JSR  $C517                     ; 20 17 C5
+  $CFED: LDA  $24                       ; A5 24
+  $CFEF: CLC                            ; 18
+  $CFF0: ADC  $0382                     ; 6D 82 03
+  $CFF3: STA  $24                       ; 85 24
+  $CFF5: BCC  $CFF9                     ; 90 02
+  $CFF7: INC  $25                       ; E6 25
+
+sub_CFF9:
+  $CFF9: RTS                            ; 60
 
 sub_D19A:
-  $D19A: LDA $02
-  $D19B: .db $02
-  $D19C: ASL A
-  $D19D: TAX
-  $D19E: LDA $CFFA,X
-  $D19F: .db $FA
-  $D1A0: .db $CF
-  $D1A1: STA $22
-  $D1A2: .db $22
-  $D1A3: LDA $CFFB,X
-  $D1A4: .db $FB
-  $D1A5: .db $CF
-  $D1A6: STA $23
-  $D1A7: .db $23
-  $D1A8: LDA $22,Y
-  $D1A9: .db $22
-  $D1AA: STA $1E
-  $D1AB: ASL $2085,X
-  $D1AC: STA $20
-  $D1AD: JSR $B1C8
-  $D1AE: INY
-  $D1AF: LDA $22,Y
-  $D1B0: .db $22
-  $D1B1: STA $1F
-  $D1B2: .db $1F
-  $D1B3: STA $21
-  $D1B4: AND $60,X
-  $D1B5: RTS
+  $D19A: LDA  $02                       ; A5 02
+  $D19C: ASL  A                         ; 0A
+  $D19D: TAX                            ; AA
+  $D19E: LDA  $CFFA,X                   ; BD FA CF
+  $D1A1: STA  $22                       ; 85 22
+  $D1A3: LDA  $CFFB,X                   ; BD FB CF
+  $D1A6: STA  $23                       ; 85 23
+  $D1A8: LDA  $22,Y                     ; B1 22
+  $D1AA: STA  $1E                       ; 85 1E
+  $D1AC: STA  $20                       ; 85 20
+  $D1AE: INY                            ; C8
+  $D1AF: LDA  $22,Y                     ; B1 22
+  $D1B1: STA  $1F                       ; 85 1F
+  $D1B3: STA  $21                       ; 85 21
+  $D1B5: RTS                            ; 60
 
 sub_D1B6:
-  $D1B6: LDA $02
-  $D1B7: .db $02
-  $D1B8: CMP #$0C
-  $D1B9: .db $0C
-  $D1BA: BCS $11C3
-  $D1BB: .db $07
-  $D1BC: LDX #$00
-  $D1BD: BRK
-  $D1BE: LDA #$80
-  $D1BF: .db $80
-  $D1C0: JMP $D1CF
-  $D1C1: .db $CF
-  $D1C2: CMP $38,Y
-  $D1C3: SEC
-  $D1C4: SBC #$0C
-  $D1C5: .db $0C
-  $D1C6: ASL A
-  $D1C7: TAY
-  $D1C8: LDA $D1D4,Y
-  $D1C9: .db $D4
-  $D1CA: CMP $AA,Y
-  $D1CB: TAX
-  $D1CC: LDA $D1D5,Y
-  $D1CD: CMP $D1,X
-  $D1CE: CMP $86,Y
+  $D1B6: LDA  $02                       ; A5 02
+  $D1B8: CMP  #$0C                      ; C9 0C
+  $D1BA: BCS  $D1C3                     ; B0 07
+  $D1BC: LDX  #$00                      ; A2 00
+  $D1BE: LDA  #$80                      ; A9 80
+  $D1C0: JMP  $D1CF                     ; 4C CF D1
+
+sub_D1C3:
+  $D1C3: SEC                            ; 38
+  $D1C4: SBC  #$0C                      ; E9 0C
+  $D1C6: ASL  A                         ; 0A
+  $D1C7: TAY                            ; A8
+  $D1C8: LDA  $D1D4,Y                   ; B9 D4 D1
+  $D1CB: TAX                            ; AA
+  $D1CC: LDA  $D1D5,Y                   ; B9 D5 D1
 
 sub_D1CF:
-  $D1CF: STX $22
-  $D1D0: .db $22
-  $D1D1: STA $23
-  $D1D2: .db $23
-  $D1D3: RTS
+  $D1CF: STX  $22                       ; 86 22
+  $D1D1: STA  $23                       ; 85 23
+  $D1D3: RTS                            ; 60
 
 sub_D39E:
-  $D39E: PHA
-  $D39F: JSR $DB9C
-  $D3A0: .db $9C
-  $D3A1: .db $DB
-  $D3A2: PLA
-  $D3A3: PHA
-  $D3A4: JSR $DBB6
-  $D3A5: LDX $DB,Y
-  $D3A6: .db $DB
-  $D3A7: PLA
-  $D3A8: CLC
-  $D3A9: ADC #$01
-  $D3AA: ORA $48,X
-  $D3AB: PHA
-  $D3AC: JSR $DBB6
-  $D3AD: LDX $DB,Y
-  $D3AE: .db $DB
-  $D3AF: PLA
-  $D3B0: CLC
-  $D3B1: ADC #$01
-  $D3B2: ORA $48,X
-  $D3B3: PHA
-  $D3B4: JSR $DBB6
-  $D3B5: LDX $DB,Y
-  $D3B6: .db $DB
-  $D3B7: PLA
-  $D3B8: CLC
-  $D3B9: ADC #$01
-  $D3BA: ORA $20,X
-  $D3BB: JSR $DBB6
-  $D3BC: LDX $DB,Y
-  $D3BD: .db $DB
-  $D3BE: RTS
+  $D39E: PHA                            ; 48
+  $D39F: JSR  $DB9C                     ; 20 9C DB
+  $D3A2: PLA                            ; 68
+  $D3A3: PHA                            ; 48
+  $D3A4: JSR  $DBB6                     ; 20 B6 DB
+  $D3A7: PLA                            ; 68
+  $D3A8: CLC                            ; 18
+  $D3A9: ADC  #$01                      ; 69 01
+  $D3AB: PHA                            ; 48
+  $D3AC: JSR  $DBB6                     ; 20 B6 DB
+  $D3AF: PLA                            ; 68
+  $D3B0: CLC                            ; 18
+  $D3B1: ADC  #$01                      ; 69 01
+  $D3B3: PHA                            ; 48
+  $D3B4: JSR  $DBB6                     ; 20 B6 DB
+  $D3B7: PLA                            ; 68
+  $D3B8: CLC                            ; 18
+  $D3B9: ADC  #$01                      ; 69 01
+  $D3BB: JSR  $DBB6                     ; 20 B6 DB
+  $D3BE: RTS                            ; 60
 
 sub_D442:
-  $D442: INC $00
-  $D443: BRK
-  $D444: LDA $02
-  $D445: .db $02
-  $D446: CMP #$0C
-  $D447: .db $0C
-  $D448: BCC $144C
-  $D449: .db $02
-  $D44A: LDA #$0C
-  $D44B: .db $0C
-  $D44C: STA $06
-  $D44D: ASL $A5
-  $D44E: LDA $00
-  $D44F: BRK
-  $D450: CMP #$91
-  $D451: STA $D0,Y
-  $D452: BNE $1464
-  $D453: BPL $13FE
-  $D454: LDA #$00
-  $D455: BRK
-  $D456: JSR $C0B4
-  $D457: LDY $C0,X
-  $D458: CPY #$20
-  $D459: JSR $AE18
-  $D45A: CLC
-  $D45B: LDX $23A9
-  $D45C: LDA #$23
-  $D45D: .db $23
-  $D45E: STA $15
-  $D45F: ORA $A9,X
-  $D460: LDA #$08
-  $D461: PHP
-  $D462: STA $14
-  $D463: .db $14
-  $D464: JSR $DB9C
-  $D465: .db $9C
-  $D466: .db $DB
-  $D467: JSR $D5C1
-  $D468: CMP $D5,X
-  $D469: CMP $A9,X
-  $D46A: LDA #$6D
-  $D46B: ADC $B620
-  $D46C: JSR $DBB6
-  $D46D: LDX $DB,Y
-  $D46E: .db $DB
-  $D46F: LDA #$6E
-  $D470: ROR $B620
-  $D471: JSR $DBB6
-  $D472: LDX $DB,Y
-  $D473: .db $DB
-  $D474: LDA #$00
-  $D475: BRK
-  $D476: STA $44
-  $D477: .db $44
-  $D478: STA $2005 ; PPUSCROLL
-  $D479: ORA $20
-  $D47A: JSR $4685
-  $D47B: STA $46
-  $D47C: LSR $8D
-  $D47D: STA $2005 ; PPUSCROLL
-  $D47E: ORA $20
-  $D47F: JSR $AA8D
-  $D480: STA $03AA
-  $D481: TAX
-  $D482: .db $03
-  $D483: LDA #$BE
-  $D484: LDX $5885,Y
-  $D485: STA $58
-  $D486: CLI
-  $D487: LDA #$00
-  $D488: BRK
-  $D489: JSR $C078
-  $D48A: SEI
-  $D48B: CPY #$A9
-  $D48C: LDA #$0D
-  $D48D: ORA $7585
-  $D48E: STA $75
-  $D48F: ADC $20,X
-  $D490: JSR $C096
-  $D491: STX $C0,Y
-  $D492: CPY #$A9
-  $D493: LDA #$03
-  $D494: .db $03
-  $D495: JSR $C0B4
-  $D496: LDY $C0,X
-  $D497: CPY #$A9
-  $D498: LDA #$20
-  $D499: JSR $068D
-  $D49A: STA $2006 ; PPUADDR
-  $D49B: ASL $20
-  $D49C: JSR $00A9
-  $D49D: LDA #$00
-  $D49E: BRK
-  $D49F: STA $2006 ; PPUADDR
-  $D4A0: ASL $20
-  $D4A1: JSR $D1A2
-  $D4A2: LDX #$D1
-  $D4A3: CMP $A0,Y
-  $D4A4: LDY #$92
-  $D4A5: .db $92
-  $D4A6: STX $12
-  $D4A7: .db $12
-  $D4A8: STY $13
-  $D4A9: .db $13
-  $D4AA: LDX #$04
-  $D4AB: .db $04
-  $D4AC: LDY #$00
-  $D4AD: BRK
-  $D4AE: LDA $12,Y
-  $D4AF: .db $12
-  $D4B0: STA $2007 ; PPUDATA
-  $D4B1: .db $07
-  $D4B2: JSR $D0C8
-  $D4B3: INY
-  $D4B4: BNE $14AE
-  $D4B5: SED
-  $D4B6: INC $13
-  $D4B7: .db $13
-  $D4B8: DEX
-  $D4B9: BNE $14AE
-  $D4BA: .db $F3
-  $D4BB: LDA #$23
-  $D4BC: .db $23
-  $D4BD: STA $2006 ; PPUADDR
-  $D4BE: ASL $20
-  $D4BF: JSR $C0A9
-  $D4C0: LDA #$C0
-  $D4C1: CPY #$8D
-  $D4C2: STA $2006 ; PPUADDR
-  $D4C3: ASL $20
-  $D4C4: JSR $00A2
-  $D4C5: LDX #$00
-  $D4C6: BRK
-  $D4C7: LDA $9291,X
-  $D4C8: STA $92,Y
-  $D4C9: .db $92
-  $D4CA: STA $2007 ; PPUDATA
-  $D4CB: .db $07
-  $D4CC: JSR $E0E8
-  $D4CD: INX
-  $D4CE: CPX #$40
-  $D4CF: RTI
-  $D4D0: BCC $14C7
-  $D4D1: SBC $20,X
-  $D4D2: JSR $D8C7
-  $D4D3: .db $C7
-  $D4D4: CLD
-  $D4D5: LDX #$00
-  $D4D6: BRK
-  $D4D7: LDA #$0F
-  $D4D8: .db $0F
-  $D4D9: STA $2007 ; PPUDATA
-  $D4DA: .db $07
-  $D4DB: JSR $A9BD
-  $D4DC: LDA $D5A9,X
-  $D4DD: LDA #$D5
-  $D4DE: CMP $8D,X
-  $D4DF: STA $2007 ; PPUDATA
-  $D4E0: .db $07
-  $D4E1: JSR $BDE8
-  $D4E2: INX
-  $D4E3: LDA $D5A9,X
-  $D4E4: LDA #$D5
-  $D4E5: CMP $8D,X
-  $D4E6: STA $2007 ; PPUDATA
-  $D4E7: .db $07
-  $D4E8: JSR $BDE8
-  $D4E9: INX
-  $D4EA: LDA $D5A9,X
-  $D4EB: LDA #$D5
-  $D4EC: CMP $8D,X
-  $D4ED: STA $2007 ; PPUDATA
-  $D4EE: .db $07
-  $D4EF: JSR $E0E8
-  $D4F0: INX
-  $D4F1: CPX #$18
-  $D4F2: CLC
-  $D4F3: BCC $14D7
-  $D4F4: .db $E2
-  $D4F5: JSR $D8BD
-  $D4F6: LDA $20D8,X
-  $D4F7: CLD
-  $D4F8: JSR $D575
-  $D4F9: ADC $D5,X
-  $D4FA: CMP $20,X
-  $D4FB: JSR $CB96
-  $D4FC: STX $CB,Y
-  $D4FD: .db $CB
-  $D4FE: JSR $D78E
-  $D4FF: STX $85D7
-  $D500: .db $D7
-  $D501: STA $57
-  $D502: .db $57
-  $D503: LDA $00
-  $D504: BRK
-  $D505: CMP #$91
-  $D506: STA $F0,Y
-  $D507: BEQ $152B
-  $D508: .db $22
-  $D509: LDA $02
-  $D50A: .db $02
-  $D50B: BNE $152E
-  $D50C: AND $A2,X
-  $D50D: LDX #$88
-  $D50E: DEY
-  $D50F: LDY #$D5
-  $D510: CMP $86,X
-  $D511: STX $12
-  $D512: .db $12
-  $D513: STY $13
-  $D514: .db $13
-  $D515: LDA #$23
-  $D516: .db $23
-  $D517: STA $2006 ; PPUADDR
-  $D518: ASL $20
-  $D519: JSR $08A9
-  $D51A: LDA #$08
-  $D51B: PHP
-  $D51C: STA $2006 ; PPUADDR
-  $D51D: ASL $20
-  $D51E: JSR $00A0
-  $D51F: LDY #$00
-  $D520: BRK
-  $D521: LDA $12,Y
-  $D522: .db $12
-  $D523: STA $2007 ; PPUDATA
-  $D524: .db $07
-  $D525: JSR $C0C8
-  $D526: INY
-  $D527: CPY #$0D
-  $D528: ORA $F690
-  $D529: BCC $1521
-  $D52A: INC $20,X
-  $D52B: JSR $D52F
-  $D52C: .db $2F
-  $D52D: CMP $60,X
-  $D52E: RTS
+  $D442: INC  $00                       ; E6 00
+  $D444: LDA  $02                       ; A5 02
+  $D446: CMP  #$0C                      ; C9 0C
+  $D448: BCC  $D44C                     ; 90 02
+  $D44A: LDA  #$0C                      ; A9 0C
+
+sub_D44C:
+  $D44C: STA  $06                       ; 85 06
+  $D44E: LDA  $00                       ; A5 00
+  $D450: CMP  #$91                      ; C9 91
+  $D452: BNE  $D464                     ; D0 10
+  $D454: LDA  #$00                      ; A9 00
+  $D456: JSR  $C0B4                     ; 20 B4 C0
+  $D459: JSR  $AE18                     ; 20 18 AE
+  $D45C: LDA  #$23                      ; A9 23
+  $D45E: STA  $15                       ; 85 15
+  $D460: LDA  #$08                      ; A9 08
+  $D462: STA  $14                       ; 85 14
+
+sub_D464:
+  $D464: JSR  $DB9C                     ; 20 9C DB
+  $D467: JSR  $D5C1                     ; 20 C1 D5
+  $D46A: LDA  #$6D                      ; A9 6D
+  $D46C: JSR  $DBB6                     ; 20 B6 DB
+  $D46F: LDA  #$6E                      ; A9 6E
+  $D471: JSR  $DBB6                     ; 20 B6 DB
+  $D474: LDA  #$00                      ; A9 00
+  $D476: STA  $44                       ; 85 44
+  $D478: STA  $2005 ; PPUSCROLL         ; 8D 05 20
+  $D47B: STA  $46                       ; 85 46
+  $D47D: STA  $2005 ; PPUSCROLL         ; 8D 05 20
+  $D480: STA  $03AA                     ; 8D AA 03
+  $D483: LDA  #$BE                      ; A9 BE
+  $D485: STA  $58                       ; 85 58
+  $D487: LDA  #$00                      ; A9 00
+  $D489: JSR  $C078                     ; 20 78 C0
+  $D48C: LDA  #$0D                      ; A9 0D
+  $D48E: STA  $75                       ; 85 75
+  $D490: JSR  $C096                     ; 20 96 C0
+  $D493: LDA  #$03                      ; A9 03
+  $D495: JSR  $C0B4                     ; 20 B4 C0
+  $D498: LDA  #$20                      ; A9 20
+  $D49A: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $D49D: LDA  #$00                      ; A9 00
+  $D49F: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $D4A2: LDX  #$D1                      ; A2 D1
+  $D4A4: LDY  #$92                      ; A0 92
+  $D4A6: STX  $12                       ; 86 12
+  $D4A8: STY  $13                       ; 84 13
+  $D4AA: LDX  #$04                      ; A2 04
+  $D4AC: LDY  #$00                      ; A0 00
+  $D4AE: LDA  $12,Y                     ; B1 12
+  $D4B0: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D4B3: INY                            ; C8
+  $D4B4: BNE  $D4AE                     ; D0 F8
+  $D4B6: INC  $13                       ; E6 13
+  $D4B8: DEX                            ; CA
+  $D4B9: BNE  $D4AE                     ; D0 F3
+  $D4BB: LDA  #$23                      ; A9 23
+  $D4BD: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $D4C0: LDA  #$C0                      ; A9 C0
+  $D4C2: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $D4C5: LDX  #$00                      ; A2 00
+  $D4C7: LDA  $9291,X                   ; BD 91 92
+  $D4CA: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D4CD: INX                            ; E8
+  $D4CE: CPX  #$40                      ; E0 40
+  $D4D0: BCC  $D4C7                     ; 90 F5
+  $D4D2: JSR  $D8C7                     ; 20 C7 D8
+  $D4D5: LDX  #$00                      ; A2 00
+  $D4D7: LDA  #$0F                      ; A9 0F
+  $D4D9: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D4DC: LDA  $D5A9,X                   ; BD A9 D5
+  $D4DF: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D4E2: INX                            ; E8
+  $D4E3: LDA  $D5A9,X                   ; BD A9 D5
+  $D4E6: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D4E9: INX                            ; E8
+  $D4EA: LDA  $D5A9,X                   ; BD A9 D5
+  $D4ED: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D4F0: INX                            ; E8
+  $D4F1: CPX  #$18                      ; E0 18
+  $D4F3: BCC  $D4D7                     ; 90 E2
+  $D4F5: JSR  $D8BD                     ; 20 BD D8
+  $D4F8: JSR  $D575                     ; 20 75 D5
+  $D4FB: JSR  $CB96                     ; 20 96 CB
+  $D4FE: JSR  $D78E                     ; 20 8E D7
+  $D501: STA  $57                       ; 85 57
+  $D503: LDA  $00                       ; A5 00
+  $D505: CMP  #$91                      ; C9 91
+  $D507: BEQ  $D52B                     ; F0 22
+  $D509: LDA  $02                       ; A5 02
+  $D50B: BNE  $D52E                     ; D0 21
+  $D50D: LDX  #$88                      ; A2 88
+  $D50F: LDY  #$D5                      ; A0 D5
+  $D511: STX  $12                       ; 86 12
+  $D513: STY  $13                       ; 84 13
+  $D515: LDA  #$23                      ; A9 23
+  $D517: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $D51A: LDA  #$08                      ; A9 08
+  $D51C: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $D51F: LDY  #$00                      ; A0 00
+  $D521: LDA  $12,Y                     ; B1 12
+  $D523: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D526: INY                            ; C8
+  $D527: CPY  #$0D                      ; C0 0D
+  $D529: BCC  $D521                     ; 90 F6
+
+sub_D52B:
+  $D52B: JSR  $D52F                     ; 20 2F D5
+
+sub_D52E:
+  $D52E: RTS                            ; 60
 
 sub_D52F:
-  $D52F: LDY #$22
-  $D530: .db $22
-  $D531: LDA #$EE
-  $D532: INC $4D20
-  $D533: JSR $D54D
-  $D534: EOR $A0D5
-  $D535: CMP $A0,X
-  $D536: LDY #$23
-  $D537: .db $23
-  $D538: LDA #$2E
-  $D539: ROL $4D20
-  $D53A: JSR $D54D
-  $D53B: EOR $A9D5
-  $D53C: CMP $A9,X
-  $D53D: LDA #$4E
-  $D53E: LSR $4D20
-  $D53F: JSR $D54D
-  $D540: EOR $60D5
-  $D541: CMP $60,X
-  $D542: RTS
+  $D52F: LDY  #$22                      ; A0 22
+  $D531: LDA  #$EE                      ; A9 EE
+  $D533: JSR  $D54D                     ; 20 4D D5
+  $D536: LDY  #$23                      ; A0 23
+  $D538: LDA  #$2E                      ; A9 2E
+  $D53A: JSR  $D54D                     ; 20 4D D5
+  $D53D: LDA  #$4E                      ; A9 4E
+  $D53F: JSR  $D54D                     ; 20 4D D5
+  $D542: RTS                            ; 60
 
 sub_D54D:
-  $D54D: STY $2006 ; PPUADDR
-  $D54E: ASL $20
-  $D54F: JSR $068D
-  $D550: STA $2006 ; PPUADDR
-  $D551: ASL $20
-  $D552: JSR $05A2
-  $D553: LDX #$05
-  $D554: ORA $A9
-  $D555: LDA #$01
-  $D556: ORA $8D,X
-  $D557: STA $2007 ; PPUDATA
-  $D558: .db $07
-  $D559: JSR $D0CA
-  $D55A: DEX
-  $D55B: BNE $1557
-  $D55C: .db $FA
-  $D55D: RTS
+  $D54D: STY  $2006 ; PPUADDR           ; 8C 06 20
+  $D550: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $D553: LDX  #$05                      ; A2 05
+  $D555: LDA  #$01                      ; A9 01
+  $D557: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D55A: DEX                            ; CA
+  $D55B: BNE  $D557                     ; D0 FA
+  $D55D: RTS                            ; 60
 
 sub_D575:
-  $D575: LDX #$00
-  $D576: BRK
-  $D577: LDA #$F0
-  $D578: BEQ $1517
-  $D579: STA $0700,X
-  $D57A: BRK
-  $D57B: .db $07
-  $D57C: INX
-  $D57D: LDA #$FE
-  $D57E: INC $009D,X
-  $D57F: STA $0700,X
-  $D580: BRK
-  $D581: .db $07
-  $D582: INX
-  $D583: INX
-  $D584: INX
-  $D585: BNE $1577
-  $D586: BEQ $15E8
-  $D587: RTS
+  $D575: LDX  #$00                      ; A2 00
+  $D577: LDA  #$F0                      ; A9 F0
+  $D579: STA  $0700,X                   ; 9D 00 07
+  $D57C: INX                            ; E8
+  $D57D: LDA  #$FE                      ; A9 FE
+  $D57F: STA  $0700,X                   ; 9D 00 07
+  $D582: INX                            ; E8
+  $D583: INX                            ; E8
+  $D584: INX                            ; E8
+  $D585: BNE  $D577                     ; D0 F0
+  $D587: RTS                            ; 60
 
 sub_D5C1:
-  $D5C1: LDA #$90
-  $D5C2: BCC $1549
-  $D5C3: STA $77
-  $D5C4: .db $77
-  $D5C5: LDA #$18
-  $D5C6: CLC
-  $D5C7: STA $78
-  $D5C8: SEI
-  $D5C9: JSR $D78E
-  $D5CA: STX $A9D7
-  $D5CB: .db $D7
-  $D5CC: LDA #$01
-  $D5CD: ORA $20,X
-  $D5CE: JSR $C035
-  $D5CF: AND $C0,X
-  $D5D0: CPY #$20
-  $D5D1: JSR $98BA
-  $D5D2: TSX
-  $D5D3: TYA
-  $D5D4: LDA #$02
-  $D5D5: .db $02
-  $D5D6: JSR $C035
-  $D5D7: AND $C0,X
-  $D5D8: CPY #$60
-  $D5D9: RTS
+  $D5C1: LDA  #$90                      ; A9 90
+  $D5C3: STA  $77                       ; 85 77
+  $D5C5: LDA  #$18                      ; A9 18
+  $D5C7: STA  $78                       ; 85 78
+  $D5C9: JSR  $D78E                     ; 20 8E D7
+  $D5CC: LDA  #$01                      ; A9 01
+  $D5CE: JSR  $C035                     ; 20 35 C0
+  $D5D1: JSR  $98BA                     ; 20 BA 98
+  $D5D4: LDA  #$02                      ; A9 02
+  $D5D6: JSR  $C035                     ; 20 35 C0
+  $D5D9: RTS                            ; 60
 
 sub_D5DA:
-  $D5DA: INC $00
-  $D5DB: BRK
-  $D5DC: JSR $D5C1
-  $D5DD: CMP $D5,X
-  $D5DE: CMP $A9,X
-  $D5DF: LDA #$10
-  $D5E0: BPL $1567
-  $D5E1: STA $4D
-  $D5E2: EOR $4E85
-  $D5E3: STA $4E
-  $D5E4: LSR $BA8D
-  $D5E5: STA $03BA
-  $D5E6: TSX
-  $D5E7: .db $03
-  $D5E8: STA $03CA
-  $D5E9: DEX
-  $D5EA: .db $03
-  $D5EB: LDX #$01
-  $D5EC: ORA $86,X
-  $D5ED: STX $42
-  $D5EE: .db $42
-  $D5EF: INX
-  $D5F0: STX $03C1
-  $D5F1: CMP $03,X
-  $D5F2: .db $03
-  $D5F3: INX
-  $D5F4: STX $03D1
-  $D5F5: CMP $03,Y
-  $D5F6: .db $03
-  $D5F7: LDA #$80
-  $D5F8: .db $80
-  $D5F9: STA $40
-  $D5FA: RTI
-  $D5FB: STA $03BC
-  $D5FC: LDY $8D03,X
-  $D5FD: .db $03
-  $D5FE: STA $03CC
-  $D5FF: CPY $A903
-  $D600: .db $03
-  $D601: LDA #$F8
-  $D602: SED
-  $D603: STA $3F
-  $D604: .db $3F
-  $D605: STA $03BB
-  $D606: .db $BB
-  $D607: .db $03
-  $D608: STA $03CB
-  $D609: .db $CB
-  $D60A: .db $03
-  $D60B: JSR $C154
-  $D60C: .db $54
-  $D60D: CMP $A9,X
-  $D60E: LDA #$03
-  $D60F: .db $03
-  $D610: JSR $C0B4
-  $D611: LDY $C0,X
-  $D612: CPY #$A9
-  $D613: LDA #$11
-  $D614: ORA $85,Y
-  $D615: STA $75
-  $D616: ADC $20,X
-  $D617: JSR $C096
-  $D618: STX $C0,Y
-  $D619: CPY #$A9
-  $D61A: LDA #$19
-  $D61B: ORA $7820,Y
-  $D61C: JSR $C078
-  $D61D: SEI
-  $D61E: CPY #$A2
-  $D61F: LDX #$0B
-  $D620: .db $0B
-  $D621: LDY #$D7
-  $D622: .db $D7
-  $D623: STX $12
-  $D624: .db $12
-  $D625: STY $13
-  $D626: .db $13
-  $D627: JSR $D6EA
-  $D628: NOP
-  $D629: DEC $A2,X
-  $D62A: LDX #$00
-  $D62B: BRK
-  $D62C: LDA #$0F
-  $D62D: .db $0F
-  $D62E: STA $2007 ; PPUDATA
-  $D62F: .db $07
-  $D630: JSR $23BD
-  $D631: LDA $D723,X
-  $D632: .db $23
-  $D633: .db $D7
-  $D634: STA $2007 ; PPUDATA
-  $D635: .db $07
-  $D636: JSR $BDE8
-  $D637: INX
-  $D638: LDA $D723,X
-  $D639: .db $23
-  $D63A: .db $D7
-  $D63B: STA $2007 ; PPUDATA
-  $D63C: .db $07
-  $D63D: JSR $BDE8
-  $D63E: INX
-  $D63F: LDA $D723,X
-  $D640: .db $23
-  $D641: .db $D7
-  $D642: STA $2007 ; PPUDATA
-  $D643: .db $07
-  $D644: JSR $E0E8
-  $D645: INX
-  $D646: CPX #$0C
-  $D647: .db $0C
-  $D648: BCC $162C
-  $D649: .db $E2
-  $D64A: JSR $D8BD
-  $D64B: LDA $A2D8,X
-  $D64C: CLD
-  $D64D: LDX #$61
-  $D64E: ADC $A0,X
-  $D64F: LDY #$8D
-  $D650: STA $1486
-  $D651: STX $14
-  $D652: .db $14
-  $D653: STY $15
-  $D654: ORA $A2,X
-  $D655: LDX #$A1
-  $D656: LDA $A0,X
-  $D657: LDY #$91
-  $D658: STA $86,Y
-  $D659: STX $12
-  $D65A: .db $12
-  $D65B: STY $13
-  $D65C: .db $13
-  $D65D: LDA #$20
-  $D65E: JSR $068D
-  $D65F: STA $2006 ; PPUADDR
-  $D660: ASL $20
-  $D661: JSR $00A9
-  $D662: LDA #$00
-  $D663: BRK
-  $D664: STA $2006 ; PPUADDR
-  $D665: ASL $20
-  $D666: JSR $00A0
-  $D667: LDY #$00
-  $D668: BRK
-  $D669: STY $2C
-  $D66A: BIT $00A2
-  $D66B: LDX #$00
-  $D66C: BRK
-  $D66D: LDY $2C
-  $D66E: BIT $12B1
-  $D66F: LDA $12,Y
-  $D670: .db $12
-  $D671: STA $10
-  $D672: BPL $161D
-  $D673: LDA #$00
-  $D674: BRK
-  $D675: STA $11
-  $D676: ORA $06,Y
-  $D677: ASL $10
-  $D678: BPL $16A0
-  $D679: ROL $11
-  $D67A: ORA $06,Y
-  $D67B: ASL $10
-  $D67C: BPL $16A4
-  $D67D: ROL $11
-  $D67E: ORA $A5,Y
-  $D67F: LDA $14
-  $D680: .db $14
-  $D681: CLC
-  $D682: ADC $10
-  $D683: BPL $160A
-  $D684: STA $1A
-  $D685: .db $1A
-  $D686: LDA $15
-  $D687: ORA $65,X
-  $D688: ADC $11
-  $D689: ORA $85,Y
-  $D68A: STA $1B
-  $D68B: .db $1B
-  $D68C: LDY #$00
-  $D68D: BRK
-  $D68E: LDA $1A,Y
-  $D68F: .db $1A
-  $D690: STA $2007 ; PPUDATA
-  $D691: .db $07
-  $D692: JSR $B1C8
-  $D693: INY
-  $D694: LDA $1A,Y
-  $D695: .db $1A
-  $D696: STA $2007 ; PPUDATA
-  $D697: .db $07
-  $D698: JSR $B1C8
-  $D699: INY
-  $D69A: LDA $1A,Y
-  $D69B: .db $1A
-  $D69C: STA $0202,X
-  $D69D: .db $02
-  $D69E: .db $02
-  $D69F: INY
-  $D6A0: INX
-  $D6A1: LDA $1A,Y
-  $D6A2: .db $1A
-  $D6A3: STA $0202,X
-  $D6A4: .db $02
-  $D6A5: .db $02
-  $D6A6: INY
-  $D6A7: INX
-  $D6A8: INC $2C
-  $D6A9: BIT $20E0
-  $D6AA: CPX #$20
-  $D6AB: JSR $BF90
-  $D6AC: BCC $166D
-  $D6AD: .db $BF
-  $D6AE: LDX #$00
-  $D6AF: BRK
-  $D6B0: LDA $0202,X
-  $D6B1: .db $02
-  $D6B2: .db $02
-  $D6B3: STA $2007 ; PPUDATA
-  $D6B4: .db $07
-  $D6B5: JSR $BDE8
-  $D6B6: INX
-  $D6B7: LDA $0202,X
-  $D6B8: .db $02
-  $D6B9: .db $02
-  $D6BA: STA $2007 ; PPUDATA
-  $D6BB: .db $07
-  $D6BC: JSR $E0E8
-  $D6BD: INX
-  $D6BE: CPX #$20
-  $D6BF: JSR $EE90
-  $D6C0: BCC $16B0
-  $D6C1: INC $2CA4
-  $D6C2: LDY $2C
-  $D6C3: BIT $F0C0
-  $D6C4: CPY #$F0
-  $D6C5: BEQ $1657
-  $D6C6: BCC $166B
-  $D6C7: .db $A3
-  $D6C8: LDA #$23
-  $D6C9: .db $23
-  $D6CA: STA $2006 ; PPUADDR
-  $D6CB: ASL $20
-  $D6CC: JSR $C0A9
-  $D6CD: LDA #$C0
-  $D6CE: CPY #$8D
-  $D6CF: STA $2006 ; PPUADDR
-  $D6D0: ASL $20
-  $D6D1: JSR $00A2
-  $D6D2: LDX #$00
-  $D6D3: BRK
-  $D6D4: LDA $9161,X
-  $D6D5: ADC $91,X
-  $D6D6: STA $8D,Y
-  $D6D7: STA $2007 ; PPUDATA
-  $D6D8: .db $07
-  $D6D9: JSR $E0E8
-  $D6DA: INX
-  $D6DB: CPX #$40
-  $D6DC: RTI
-  $D6DD: BCC $16D4
-  $D6DE: SBC $20,X
-  $D6DF: JSR $D575
-  $D6E0: ADC $D5,X
-  $D6E1: CMP $20,X
-  $D6E2: JSR $CB96
-  $D6E3: STX $CB,Y
-  $D6E4: .db $CB
-  $D6E5: RTS
+  $D5DA: INC  $00                       ; E6 00
+  $D5DC: JSR  $D5C1                     ; 20 C1 D5
+  $D5DF: LDA  #$10                      ; A9 10
+  $D5E1: STA  $4D                       ; 85 4D
+  $D5E3: STA  $4E                       ; 85 4E
+  $D5E5: STA  $03BA                     ; 8D BA 03
+  $D5E8: STA  $03CA                     ; 8D CA 03
+  $D5EB: LDX  #$01                      ; A2 01
+  $D5ED: STX  $42                       ; 86 42
+  $D5EF: INX                            ; E8
+  $D5F0: STX  $03C1                     ; 8E C1 03
+  $D5F3: INX                            ; E8
+  $D5F4: STX  $03D1                     ; 8E D1 03
+  $D5F7: LDA  #$80                      ; A9 80
+  $D5F9: STA  $40                       ; 85 40
+  $D5FB: STA  $03BC                     ; 8D BC 03
+  $D5FE: STA  $03CC                     ; 8D CC 03
+  $D601: LDA  #$F8                      ; A9 F8
+  $D603: STA  $3F                       ; 85 3F
+  $D605: STA  $03BB                     ; 8D BB 03
+  $D608: STA  $03CB                     ; 8D CB 03
+  $D60B: JSR  $C154                     ; 20 54 C1
+  $D60E: LDA  #$03                      ; A9 03
+  $D610: JSR  $C0B4                     ; 20 B4 C0
+  $D613: LDA  #$11                      ; A9 11
+  $D615: STA  $75                       ; 85 75
+  $D617: JSR  $C096                     ; 20 96 C0
+  $D61A: LDA  #$19                      ; A9 19
+  $D61C: JSR  $C078                     ; 20 78 C0
+  $D61F: LDX  #$0B                      ; A2 0B
+  $D621: LDY  #$D7                      ; A0 D7
+  $D623: STX  $12                       ; 86 12
+  $D625: STY  $13                       ; 84 13
+  $D627: JSR  $D6EA                     ; 20 EA D6
+  $D62A: LDX  #$00                      ; A2 00
+  $D62C: LDA  #$0F                      ; A9 0F
+  $D62E: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D631: LDA  $D723,X                   ; BD 23 D7
+  $D634: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D637: INX                            ; E8
+  $D638: LDA  $D723,X                   ; BD 23 D7
+  $D63B: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D63E: INX                            ; E8
+  $D63F: LDA  $D723,X                   ; BD 23 D7
+  $D642: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D645: INX                            ; E8
+  $D646: CPX  #$0C                      ; E0 0C
+  $D648: BCC  $D62C                     ; 90 E2
+  $D64A: JSR  $D8BD                     ; 20 BD D8
+  $D64D: LDX  #$61                      ; A2 61
+  $D64F: LDY  #$8D                      ; A0 8D
+  $D651: STX  $14                       ; 86 14
+  $D653: STY  $15                       ; 84 15
+  $D655: LDX  #$A1                      ; A2 A1
+  $D657: LDY  #$91                      ; A0 91
+  $D659: STX  $12                       ; 86 12
+  $D65B: STY  $13                       ; 84 13
+  $D65D: LDA  #$20                      ; A9 20
+  $D65F: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $D662: LDA  #$00                      ; A9 00
+  $D664: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $D667: LDY  #$00                      ; A0 00
+  $D669: STY  $2C                       ; 84 2C
+  $D66B: LDX  #$00                      ; A2 00
+  $D66D: LDY  $2C                       ; A4 2C
+  $D66F: LDA  $12,Y                     ; B1 12
+  $D671: STA  $10                       ; 85 10
+  $D673: LDA  #$00                      ; A9 00
+  $D675: STA  $11                       ; 85 11
+  $D677: ASL  $10                       ; 06 10
+  $D679: ROL  $11                       ; 26 11
+  $D67B: ASL  $10                       ; 06 10
+  $D67D: ROL  $11                       ; 26 11
+  $D67F: LDA  $14                       ; A5 14
+  $D681: CLC                            ; 18
+  $D682: ADC  $10                       ; 65 10
+  $D684: STA  $1A                       ; 85 1A
+  $D686: LDA  $15                       ; A5 15
+  $D688: ADC  $11                       ; 65 11
+  $D68A: STA  $1B                       ; 85 1B
+  $D68C: LDY  #$00                      ; A0 00
+  $D68E: LDA  $1A,Y                     ; B1 1A
+  $D690: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D693: INY                            ; C8
+  $D694: LDA  $1A,Y                     ; B1 1A
+  $D696: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D699: INY                            ; C8
+  $D69A: LDA  $1A,Y                     ; B1 1A
+  $D69C: STA  $0202,X                   ; 9D 02 02
+  $D69F: INY                            ; C8
+  $D6A0: INX                            ; E8
+  $D6A1: LDA  $1A,Y                     ; B1 1A
+  $D6A3: STA  $0202,X                   ; 9D 02 02
+  $D6A6: INY                            ; C8
+  $D6A7: INX                            ; E8
+  $D6A8: INC  $2C                       ; E6 2C
+  $D6AA: CPX  #$20                      ; E0 20
+  $D6AC: BCC  $D66D                     ; 90 BF
+  $D6AE: LDX  #$00                      ; A2 00
+  $D6B0: LDA  $0202,X                   ; BD 02 02
+  $D6B3: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D6B6: INX                            ; E8
+  $D6B7: LDA  $0202,X                   ; BD 02 02
+  $D6BA: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D6BD: INX                            ; E8
+  $D6BE: CPX  #$20                      ; E0 20
+  $D6C0: BCC  $D6B0                     ; 90 EE
+  $D6C2: LDY  $2C                       ; A4 2C
+  $D6C4: CPY  #$F0                      ; C0 F0
+  $D6C6: BCC  $D66B                     ; 90 A3
+  $D6C8: LDA  #$23                      ; A9 23
+  $D6CA: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $D6CD: LDA  #$C0                      ; A9 C0
+  $D6CF: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $D6D2: LDX  #$00                      ; A2 00
+  $D6D4: LDA  $9161,X                   ; BD 61 91
+  $D6D7: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D6DA: INX                            ; E8
+  $D6DB: CPX  #$40                      ; E0 40
+  $D6DD: BCC  $D6D4                     ; 90 F5
+  $D6DF: JSR  $D575                     ; 20 75 D5
+  $D6E2: JSR  $CB96                     ; 20 96 CB
+  $D6E5: RTS                            ; 60
 
 sub_D6EA:
-  $D6EA: JSR $D8C7
-  $D6EB: .db $C7
-  $D6EC: CLD
-  $D6ED: LDY #$00
-  $D6EE: BRK
-  $D6EF: LDA #$0F
-  $D6F0: .db $0F
-  $D6F1: STA $2007 ; PPUDATA
-  $D6F2: .db $07
-  $D6F3: JSR $12B1
-  $D6F4: LDA $12,Y
-  $D6F5: .db $12
-  $D6F6: STA $2007 ; PPUDATA
-  $D6F7: .db $07
-  $D6F8: JSR $B1C8
-  $D6F9: INY
-  $D6FA: LDA $12,Y
-  $D6FB: .db $12
-  $D6FC: STA $2007 ; PPUDATA
-  $D6FD: .db $07
-  $D6FE: JSR $B1C8
-  $D6FF: INY
-  $D700: LDA $12,Y
-  $D701: .db $12
-  $D702: STA $2007 ; PPUDATA
-  $D703: .db $07
-  $D704: JSR $C0C8
-  $D705: INY
-  $D706: CPY #$0C
-  $D707: .db $0C
-  $D708: BCC $16EF
-  $D709: SBC $60
-  $D70A: RTS
+  $D6EA: JSR  $D8C7                     ; 20 C7 D8
+  $D6ED: LDY  #$00                      ; A0 00
+  $D6EF: LDA  #$0F                      ; A9 0F
+  $D6F1: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D6F4: LDA  $12,Y                     ; B1 12
+  $D6F6: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D6F9: INY                            ; C8
+  $D6FA: LDA  $12,Y                     ; B1 12
+  $D6FC: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D6FF: INY                            ; C8
+  $D700: LDA  $12,Y                     ; B1 12
+  $D702: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D705: INY                            ; C8
+  $D706: CPY  #$0C                      ; C0 0C
+  $D708: BCC  $D6EF                     ; 90 E5
+  $D70A: RTS                            ; 60
 
 sub_D78E:
-  $D78E: LDA #$00
-  $D78F: BRK
-  $D790: STA $46
-  $D791: LSR $85
-  $D792: STA $47
-  $D793: .db $47
-  $D794: STA $44
-  $D795: .db $44
-  $D796: STA $45
-  $D797: EOR $85
-  $D798: STA $7D
-  $D799: ADC $2060,X
-  $D79A: RTS
+  $D78E: LDA  #$00                      ; A9 00
+  $D790: STA  $46                       ; 85 46
+  $D792: STA  $47                       ; 85 47
+  $D794: STA  $44                       ; 85 44
+  $D796: STA  $45                       ; 85 45
+  $D798: STA  $7D                       ; 85 7D
+  $D79A: RTS                            ; 60
 
-sub_D8BD:
-  $D8BD: JSR $D8C7
-  $D8BE: .db $C7
-  $D8BF: CLD
-  $D8C0: STY $2006 ; PPUADDR
-  $D8C1: ASL $20
-  $D8C2: JSR $068C
-  $D8C3: STY $2006 ; PPUADDR
-  $D8C4: ASL $20
-  $D8C5: JSR $A060
-  $D8C6: RTS
+sub_D79B:
+  $D79B: JSR  $C154                     ; 20 54 C1
+  $D79E: LDA  #$80                      ; A9 80
+  $D7A0: BIT  $2002 ; PPUSTATUS         ; 2C 02 20
+  $D7A3: BEQ  $D79E                     ; F0 F9
+  $D7A5: JSR  $D8D2                     ; 20 D2 D8
+  $D7A8: LDX  $0392                     ; AE 92 03
+  $D7AB: LDY  $0393                     ; AC 93 03
+  $D7AE: JSR  $D7D5                     ; 20 D5 D7
+  $D7B1: LDX  $0394                     ; AE 94 03
+  $D7B4: LDY  $0395                     ; AC 95 03
+  $D7B7: JSR  $D7D5                     ; 20 D5 D7
+  $D7BA: LDX  $0396                     ; AE 96 03
+  $D7BD: LDY  $0397                     ; AC 97 03
+  $D7C0: JSR  $D7D5                     ; 20 D5 D7
+  $D7C3: LDX  $0398                     ; AE 98 03
+  $D7C6: LDY  $0399                     ; AC 99 03
+  $D7C9: JSR  $D7D5                     ; 20 D5 D7
+  $D7CC: JSR  $D8BD                     ; 20 BD D8
+  $D7CF: LDA  $77                       ; A5 77
+  $D7D1: STA  $2000 ; PPUCTRL           ; 8D 00 20
+  $D7D4: RTS                            ; 60
+
+sub_D7D5:
+  $D7D5: STX  $24                       ; 86 24
+  $D7D7: STY  $25                       ; 84 25
+  $D7D9: LDY  #$00                      ; A0 00
+  $D7DB: LDA  #$0F                      ; A9 0F
+  $D7DD: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D7E0: LDA  $24,Y                     ; B1 24
+  $D7E2: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D7E5: INY                            ; C8
+  $D7E6: LDA  $24,Y                     ; B1 24
+  $D7E8: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D7EB: INY                            ; C8
+  $D7EC: LDA  $24,Y                     ; B1 24
+  $D7EE: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D7F1: RTS                            ; 60
+
+sub_D7F2:
+  $D7F2: LDA  $44                       ; A5 44
+  $D7F4: AND  #$06                      ; 29 06
+  $D7F6: BEQ  $D80B                     ; F0 13
+  $D7F8: LDA  #$00                      ; A9 00
+  $D7FA: STA  $03A3                     ; 8D A3 03
+  $D7FD: LDA  #$01                      ; A9 01
+  $D7FF: JSR  $C0B4                     ; 20 B4 C0
+  $D802: JSR  $9915                     ; 20 15 99
+  $D805: LDA  #$03                      ; A9 03
+  $D807: JSR  $C0B4                     ; 20 B4 C0
+  $D80A: RTS                            ; 60
+
+sub_D80B:
+  $D80B: LDA  $03A3                     ; AD A3 03
+  $D80E: BNE  $D7FD                     ; D0 ED
+  $D810: LDA  #$FF                      ; A9 FF
+  $D812: STA  $03A3                     ; 8D A3 03
+  $D815: LDA  $77                       ; A5 77
+  $D817: ORA  #$04                      ; 09 04
+  $D819: STA  $2000 ; PPUCTRL           ; 8D 00 20
+  $D81C: LDA  $45                       ; A5 45
+  $D81E: CLC                            ; 18
+  $D81F: ADC  #$01                      ; 69 01
+  $D821: AND  #$01                      ; 29 01
+  $D823: ASL  A                         ; 0A
+  $D824: ASL  A                         ; 0A
+  $D825: CLC                            ; 18
+  $D826: ADC  #$20                      ; 69 20
+  $D828: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $D82B: LDA  $44                       ; A5 44
+  $D82D: LSR  A                         ; 4A
+  $D82E: LSR  A                         ; 4A
+  $D82F: LSR  A                         ; 4A
+  $D830: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $D833: LDY  #$00                      ; A0 00
+  $D835: LDA  $0362,Y                   ; B9 62 03
+  $D838: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D83B: INY                            ; C8
+  $D83C: CPY  #$16                      ; C0 16
+  $D83E: BCC  $D835                     ; 90 F5
+  $D840: JSR  $D844                     ; 20 44 D8
+  $D843: RTS                            ; 60
+
+sub_D844:
+  $D844: LDA  $44                       ; A5 44
+  $D846: AND  #$1E                      ; 29 1E
+  $D848: BEQ  $D84B                     ; F0 01
+  $D84A: RTS                            ; 60
+
+sub_D84B:
+  $D84B: LDA  $45                       ; A5 45
+  $D84D: CLC                            ; 18
+  $D84E: ADC  #$01                      ; 69 01
+  $D850: AND  #$01                      ; 29 01
+  $D852: ASL  A                         ; 0A
+  $D853: ASL  A                         ; 0A
+  $D854: CLC                            ; 18
+  $D855: ADC  #$23                      ; 69 23
+  $D857: TAX                            ; AA
+  $D858: LDA  $44                       ; A5 44
+  $D85A: JSR  $C163                     ; 20 63 C1
+  $D85D: CLC                            ; 18
+  $D85E: ADC  #$C0                      ; 69 C0
+  $D860: LDY  $77                       ; A4 77
+  $D862: STY  $2000 ; PPUCTRL           ; 8C 00 20
+  $D865: STX  $2006 ; PPUADDR           ; 8E 06 20
+  $D868: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $D86B: LDY  $0378                     ; AC 78 03
+  $D86E: STY  $2007 ; PPUDATA           ; 8C 07 20
+  $D871: LDY  $0379                     ; AC 79 03
+  $D874: JSR  $D89C                     ; 20 9C D8
+  $D877: LDY  $037A                     ; AC 7A 03
+  $D87A: JSR  $D89C                     ; 20 9C D8
+  $D87D: LDY  $037B                     ; AC 7B 03
+  $D880: JSR  $D89C                     ; 20 9C D8
+  $D883: LDY  $037C                     ; AC 7C 03
+  $D886: JSR  $D89C                     ; 20 9C D8
+  $D889: LDY  $037D                     ; AC 7D 03
+  $D88C: JSR  $D89C                     ; 20 9C D8
+  $D88F: LDY  $037E                     ; AC 7E 03
+  $D892: JSR  $D89C                     ; 20 9C D8
+  $D895: LDY  $037F                     ; AC 7F 03
+  $D898: JSR  $D89C                     ; 20 9C D8
+  $D89B: RTS                            ; 60
+
+sub_D89C:
+  $D89C: STX  $2006 ; PPUADDR           ; 8E 06 20
+  $D89F: CLC                            ; 18
+  $D8A0: ADC  #$08                      ; 69 08
+  $D8A2: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $D8A5: STY  $2007 ; PPUDATA           ; 8C 07 20
+  $D8A8: RTS                            ; 60
+
+sub_D8A9:
+  $D8A9: LDA  #$0F                      ; A9 0F
+  $D8AB: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D8AE: LDA  #$10                      ; A9 10
+  $D8B0: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D8B3: LDA  #$11                      ; A9 11
+  $D8B5: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D8B8: LDA  #$16                      ; A9 16
+  $D8BA: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $D8BD: JSR  $D8C7                     ; 20 C7 D8
+  $D8C0: STY  $2006 ; PPUADDR           ; 8C 06 20
+  $D8C3: STY  $2006 ; PPUADDR           ; 8C 06 20
+  $D8C6: RTS                            ; 60
 
 sub_D8C7:
-  $D8C7: LDY #$00
-  $D8C8: BRK
-  $D8C9: LDX #$3F
-  $D8CA: .db $3F
-  $D8CB: STX $2006 ; PPUADDR
-  $D8CC: ASL $20
-  $D8CD: JSR $068C
-  $D8CE: STY $2006 ; PPUADDR
-  $D8CF: ASL $20
-  $D8D0: JSR $A060
-  $D8D1: RTS
+  $D8C7: LDY  #$00                      ; A0 00
+  $D8C9: LDX  #$3F                      ; A2 3F
+  $D8CB: STX  $2006 ; PPUADDR           ; 8E 06 20
+  $D8CE: STY  $2006 ; PPUADDR           ; 8C 06 20
+  $D8D1: RTS                            ; 60
+
+sub_D8D2:
+  $D8D2: LDY  #$10                      ; A0 10
+  $D8D4: BNE  $D8C9                     ; D0 F3
+  $D8D6: ORA  #$07                      ; 09 07
+  $D8D8: ASL  $06                       ; 06 06
+  $D8DA: ORA  $05                       ; 05 05
 
 sub_DA15:
-  $DA15: STA $0200
-  $DA16: BRK
-  $DA17: .db $02
-  $DA18: JSR $DB9C
-  $DA19: .db $9C
-  $DA1A: .db $DB
-  $DA1B: LDA #$00
-  $DA1C: BRK
-  $DA1D: STA $0201
-  $DA1E: ORA $02,X
-  $DA1F: .db $02
-  $DA20: LDA #$00
-  $DA21: BRK
-  $DA22: JSR $C0B4
-  $DA23: LDY $C0,X
-  $DA24: CPY #$A2
-  $DA25: LDX #$FF
-  $DA26: .db $FF
-  $DA27: TXS
-  $DA28: JSR $8B04
-  $DA29: .db $04
-  $DA2A: .db $8B
-  $DA2B: JSR $8B1F
-  $DA2C: .db $1F
-  $DA2D: .db $8B
-  $DA2E: LDA #$00
-  $DA2F: BRK
-  $DA30: STA $020B
-  $DA31: .db $0B
-  $DA32: .db $02
-  $DA33: LDA $0201
-  $DA34: ORA $02,X
-  $DA35: .db $02
-  $DA36: JSR $8960
-  $DA37: RTS
-  $DA38: .db $89
-  $DA39: AND $5CDA,X
-  $DA3A: .db $DA
-  $DA3B: .db $5C
+  $DA15: STA  $0200                     ; 8D 00 02
+  $DA18: JSR  $DB9C                     ; 20 9C DB
+  $DA1B: LDA  #$00                      ; A9 00
+  $DA1D: STA  $0201                     ; 8D 01 02
+  $DA20: LDA  #$00                      ; A9 00
+  $DA22: JSR  $C0B4                     ; 20 B4 C0
+  $DA25: LDX  #$FF                      ; A2 FF
+  $DA27: TXS                            ; 9A
+  $DA28: JSR  $8B04                     ; 20 04 8B
+  $DA2B: JSR  $8B1F                     ; 20 1F 8B
+  $DA2E: LDA  #$00                      ; A9 00
+  $DA30: STA  $020B                     ; 8D 0B 02
+  $DA33: LDA  $0201                     ; AD 01 02
+  $DA36: JSR  $8960                     ; 20 60 89
+  $DA39: AND  $5CDA,X                   ; 3D DA 5C
 
 sub_DB9C:
-  $DB9C: LDY #$00
-  $DB9D: BRK
-  $DB9E: STY $4015
-  $DB9F: ORA $40,X
-  $DBA0: RTI
-  $DBA1: STY $04F0
-  $DBA2: BEQ $1BA8
-  $DBA3: .db $04
-  $DBA4: STY $04EF
-  $DBA5: .db $EF
-  $DBA6: .db $04
-  $DBA7: LDA #$FF
-  $DBA8: .db $FF
-  $DBA9: STA $0440,Y
-  $DBAA: RTI
-  $DBAB: .db $04
-  $DBAC: TYA
-  $DBAD: CLC
-  $DBAE: ADC #$15
-  $DBAF: ORA $A8,X
-  $DBB0: TAY
-  $DBB1: CMP #$A8
-  $DBB2: TAY
-  $DBB3: BNE $1BA7
-  $DBB4: .db $F2
-  $DBB5: RTS
+  $DB9C: LDY  #$00                      ; A0 00
+  $DB9E: STY  $4015                     ; 8C 15 40
+  $DBA1: STY  $04F0                     ; 8C F0 04
+  $DBA4: STY  $04EF                     ; 8C EF 04
+  $DBA7: LDA  #$FF                      ; A9 FF
+  $DBA9: STA  $0440,Y                   ; 99 40 04
+  $DBAC: TYA                            ; 98
+  $DBAD: CLC                            ; 18
+  $DBAE: ADC  #$15                      ; 69 15
+  $DBB0: TAY                            ; A8
+  $DBB1: CMP  #$A8                      ; C9 A8
+  $DBB3: BNE  $DBA7                     ; D0 F2
+  $DBB5: RTS                            ; 60
 
 sub_DBB6:
-  $DBB6: STA $0E
-  $DBB7: ASL $488A
-  $DBB8: TXA
-  $DBB9: PHA
-  $DBBA: TYA
-  $DBBB: PHA
-  $DBBC: LDA #$00
-  $DBBD: BRK
-  $DBBE: TAY
-  $DBBF: ASL $0E
-  $DBC0: ASL $062A
-  $DBC1: ROL A
-  $DBC2: ASL $0E
-  $DBC3: ASL $852A
-  $DBC4: ROL A
-  $DBC5: STA $0F
-  $DBC6: .db $0F
-  $DBC7: LDA #$0E
-  $DBC8: ASL $6518
-  $DBC9: CLC
-  $DBCA: ADC $0E
-  $DBCB: ASL $0E85
-  $DBCC: STA $0E
-  $DBCD: ASL $DCA9
-  $DBCE: LDA #$DC
-  $DBCF: .db $DC
-  $DBD0: ADC $0F
-  $DBD1: .db $0F
-  $DBD2: STA $0F
-  $DBD3: .db $0F
-  $DBD4: LDA $0E,Y
-  $DBD5: ASL $BDAA
-  $DBD6: TAX
-  $DBD7: LDA $0440,X
-  $DBD8: RTI
-  $DBD9: .db $04
-  $DBDA: CMP #$FF
-  $DBDB: .db $FF
-  $DBDC: BEQ $1BED
-  $DBDD: .db $0F
-  $DBDE: LDA $0441,X
-  $DBDF: EOR $04,X
-  $DBE0: .db $04
-  $DBE1: AND #$03
-  $DBE2: .db $03
-  $DBE3: TAY
-  $DBE4: LDA $DC0A,Y
-  $DBE5: ASL A
-  $DBE6: .db $DC
-  $DBE7: AND $04F0
-  $DBE8: BEQ $1BEE
-  $DBE9: .db $04
-  $DBEA: STA $04F0
-  $DBEB: BEQ $1BF1
-  $DBEC: .db $04
-  $DBED: LDY #$01
-  $DBEE: ORA $B1,X
-  $DBEF: LDA $0E,Y
-  $DBF0: ASL $419D
-  $DBF1: STA $0441,X
-  $DBF2: EOR $04,X
-  $DBF3: .db $04
-  $DBF4: INY
-  $DBF5: LDA $0E,Y
-  $DBF6: ASL $429D
-  $DBF7: STA $0442,X
-  $DBF8: .db $42
-  $DBF9: .db $04
-  $DBFA: INY
-  $DBFB: LDA $0E,Y
-  $DBFC: ASL $439D
-  $DBFD: STA $0443,X
-  $DBFE: .db $43
-  $DBFF: .db $04
-  $DC00: LDA #$00
-  $DC01: BRK
-  $DC02: STA $0440,X
-  $DC03: RTI
-  $DC04: .db $04
-  $DC05: PLA
-  $DC06: TAY
-  $DC07: PLA
-  $DC08: TAX
-  $DC09: RTS
+  $DBB6: STA  $0E                       ; 85 0E
+  $DBB8: TXA                            ; 8A
+  $DBB9: PHA                            ; 48
+  $DBBA: TYA                            ; 98
+  $DBBB: PHA                            ; 48
+  $DBBC: LDA  #$00                      ; A9 00
+  $DBBE: TAY                            ; A8
+  $DBBF: ASL  $0E                       ; 06 0E
+  $DBC1: ROL  A                         ; 2A
+  $DBC2: ASL  $0E                       ; 06 0E
+  $DBC4: ROL  A                         ; 2A
+  $DBC5: STA  $0F                       ; 85 0F
+  $DBC7: LDA  #$0E                      ; A9 0E
+  $DBC9: CLC                            ; 18
+  $DBCA: ADC  $0E                       ; 65 0E
+  $DBCC: STA  $0E                       ; 85 0E
+  $DBCE: LDA  #$DC                      ; A9 DC
+  $DBD0: ADC  $0F                       ; 65 0F
+  $DBD2: STA  $0F                       ; 85 0F
+  $DBD4: LDA  $0E,Y                     ; B1 0E
+  $DBD6: TAX                            ; AA
+  $DBD7: LDA  $0440,X                   ; BD 40 04
+  $DBDA: CMP  #$FF                      ; C9 FF
+  $DBDC: BEQ  $DBED                     ; F0 0F
+  $DBDE: LDA  $0441,X                   ; BD 41 04
+  $DBE1: AND  #$03                      ; 29 03
+  $DBE3: TAY                            ; A8
+  $DBE4: LDA  $DC0A,Y                   ; B9 0A DC
+  $DBE7: AND  $04F0                     ; 2D F0 04
+  $DBEA: STA  $04F0                     ; 8D F0 04
+
+sub_DBED:
+  $DBED: LDY  #$01                      ; A0 01
+  $DBEF: LDA  $0E,Y                     ; B1 0E
+  $DBF1: STA  $0441,X                   ; 9D 41 04
+  $DBF4: INY                            ; C8
+  $DBF5: LDA  $0E,Y                     ; B1 0E
+  $DBF7: STA  $0442,X                   ; 9D 42 04
+  $DBFA: INY                            ; C8
+  $DBFB: LDA  $0E,Y                     ; B1 0E
+  $DBFD: STA  $0443,X                   ; 9D 43 04
+  $DC00: LDA  #$00                      ; A9 00
+  $DC02: STA  $0440,X                   ; 9D 40 04
+  $DC05: PLA                            ; 68
+  $DC06: TAY                            ; A8
+  $DC07: PLA                            ; 68
+  $DC08: TAX                            ; AA
+  $DC09: RTS                            ; 60
 
 sub_DE00:
-  $DE00: LDA $0639
-  $DE01: AND $8D06,Y
-  $DE02: ASL $8D
-  $DE03: STA $068C
-  $DE04: STY $A906
-  $DE05: ASL $A9
-  $DE06: LDA #$01
-  $DE07: ORA $8D,X
-  $DE08: STA $05B1
-  $DE09: LDA $05,Y
-  $DE0A: ORA $A2
-  $DE0B: LDX #$00
-  $DE0C: BRK
-  $DE0D: LDA #$A7
-  $DE0E: .db $A7
-  $DE0F: STA $05B2,X
-  $DE10: .db $B2
-  $DE11: ORA $E8
-  $DE12: INX
-  $DE13: CPX #$0A
-  $DE14: ASL A
-  $DE15: BNE $1E0F
-  $DE16: SED
-  $DE17: JSR $FEC6
-  $DE18: DEC $FE
-  $DE19: INC $ABAD,X
-  $DE1A: LDA $05AB
-  $DE1B: .db $AB
-  $DE1C: ORA $4A
-  $DE1D: LSR A
-  $DE1E: LSR A
-  $DE1F: LSR A
-  $DE20: LSR A
-  $DE21: TAY
-  $DE22: TAX
-  $DE23: BEQ $1E2F
-  $DE24: ASL A
-  $DE25: LDA #$BE
-  $DE26: LDX $9DCA,Y
-  $DE27: DEX
-  $DE28: STA $05B2,X
-  $DE29: .db $B2
-  $DE2A: ORA $E0
-  $DE2B: CPX #$00
-  $DE2C: BRK
-  $DE2D: BNE $1E27
-  $DE2E: SED
-  $DE2F: LDA $05AB
-  $DE30: .db $AB
-  $DE31: ORA $29
-  $DE32: AND #$0F
-  $DE33: .db $0F
-  $DE34: BEQ $1E3D
-  $DE35: .db $07
-  $DE36: TAX
-  $DE37: LDA $FF02,X
-  $DE38: .db $02
-  $DE39: .db $FF
-  $DE3A: STA $05B2,Y
-  $DE3B: .db $B2
-  $DE3C: ORA $AD
-  $DE3D: LDA $068C
-  $DE3E: STY $2006 ; PPUADDR
-  $DE3F: ASL $20
-  $DE40: JSR $E589
-  $DE41: .db $89
-  $DE42: SBC $60
-  $DE43: RTS
+  $DE00: LDA  $0639                     ; AD 39 06
+  $DE03: STA  $068C                     ; 8D 8C 06
+  $DE06: LDA  #$01                      ; A9 01
+  $DE08: STA  $05B1                     ; 8D B1 05
+  $DE0B: LDX  #$00                      ; A2 00
+  $DE0D: LDA  #$A7                      ; A9 A7
+  $DE0F: STA  $05B2,X                   ; 9D B2 05
+  $DE12: INX                            ; E8
+  $DE13: CPX  #$0A                      ; E0 0A
+  $DE15: BNE  $DE0F                     ; D0 F8
+  $DE17: JSR  $FEC6                     ; 20 C6 FE
+  $DE1A: LDA  $05AB                     ; AD AB 05
+  $DE1D: LSR  A                         ; 4A
+  $DE1E: LSR  A                         ; 4A
+  $DE1F: LSR  A                         ; 4A
+  $DE20: LSR  A                         ; 4A
+  $DE21: TAY                            ; A8
+  $DE22: TAX                            ; AA
+  $DE23: BEQ  $DE2F                     ; F0 0A
+  $DE25: LDA  #$BE                      ; A9 BE
+  $DE27: DEX                            ; CA
+  $DE28: STA  $05B2,X                   ; 9D B2 05
+  $DE2B: CPX  #$00                      ; E0 00
+  $DE2D: BNE  $DE27                     ; D0 F8
+
+sub_DE2F:
+  $DE2F: LDA  $05AB                     ; AD AB 05
+  $DE32: AND  #$0F                      ; 29 0F
+  $DE34: BEQ  $DE3D                     ; F0 07
+  $DE36: TAX                            ; AA
+  $DE37: LDA  $FF02,X                   ; BD 02 FF
+  $DE3A: STA  $05B2,Y                   ; 99 B2 05
+
+sub_DE3D:
+  $DE3D: LDA  $068C                     ; AD 8C 06
+  $DE40: JSR  $E589                     ; 20 89 E5
+  $DE43: RTS                            ; 60
 
 sub_DF92:
-  $DF92: LDX #$24
-  $DF93: BIT $A0
-  $DF94: LDY #$18
-  $DF95: CLC
-  $DF96: JMP $E719
-  $DF97: ORA $A9E7,Y
-  $DF98: .db $E7
-  $DF99: LDA #$05
-  $DF9A: ORA $20
-  $DF9B: JSR $E5DB
-  $DF9C: .db $DB
-  $DF9D: SBC $20
-  $DF9E: JSR $E5EC
-  $DF9F: CPX $60E5
-  $DFA0: SBC $60
-  $DFA1: RTS
+  $DF92: LDX  #$24                      ; A2 24
+  $DF94: LDY  #$18                      ; A0 18
+  $DF96: JMP  $E719                     ; 4C 19 E7
+
+sub_DF99:
+  $DF99: LDA  #$05                      ; A9 05
+  $DF9B: JSR  $E5DB                     ; 20 DB E5
+  $DF9E: JSR  $E5EC                     ; 20 EC E5
+  $DFA1: RTS                            ; 60
 
 sub_DFA2:
-  $DFA2: LDA #$02
-  $DFA3: .db $02
-  $DFA4: JSR $E5FF
-  $DFA5: .db $FF
-  $DFA6: SBC $20
-  $DFA7: JSR $E610
-  $DFA8: BPL $1F90
-  $DFA9: INC $60
-  $DFAA: RTS
+  $DFA2: LDA  #$02                      ; A9 02
+  $DFA4: JSR  $E5FF                     ; 20 FF E5
+  $DFA7: JSR  $E610                     ; 20 10 E6
+  $DFAA: RTS                            ; 60
 
 sub_DFAB:
-  $DFAB: LDA #$08
-  $DFAC: PHP
-  $DFAD: JSR $E5FF
-  $DFAE: .db $FF
-  $DFAF: SBC $60
-  $DFB0: RTS
+  $DFAB: LDA  #$08                      ; A9 08
+  $DFAD: JSR  $E5FF                     ; 20 FF E5
+  $DFB0: RTS                            ; 60
 
 sub_DFB1:
-  $DFB1: LDA #$00
-  $DFB2: BRK
-  $DFB3: JSR $E5FF
-  $DFB4: .db $FF
-  $DFB5: SBC $20
-  $DFB6: JSR $E610
-  $DFB7: BPL $1F9F
-  $DFB8: INC $60
-  $DFB9: RTS
+  $DFB1: LDA  #$00                      ; A9 00
+  $DFB3: JSR  $E5FF                     ; 20 FF E5
+  $DFB6: JSR  $E610                     ; 20 10 E6
+  $DFB9: RTS                            ; 60
 
 sub_DFBA:
-  $DFBA: LDA #$00
-  $DFBB: BRK
-  $DFBC: JSR $E5DB
-  $DFBD: .db $DB
-  $DFBE: SBC $60
-  $DFBF: RTS
+  $DFBA: LDA  #$00                      ; A9 00
+  $DFBC: JSR  $E5DB                     ; 20 DB E5
+  $DFBF: RTS                            ; 60
 
 sub_DFC0:
-  $DFC0: LDA $DD
-  $DFC1: CMP $148D,X
-  $DFC2: STA $0514
-  $DFC3: .db $14
-  $DFC4: ORA $A9
-  $DFC5: LDA #$00
-  $DFC6: BRK
-  $DFC7: STA $0515
-  $DFC8: ORA $05,X
-  $DFC9: ORA $60
-  $DFCA: RTS
+  $DFC0: LDA  $DD                       ; A5 DD
+  $DFC2: STA  $0514                     ; 8D 14 05
+  $DFC5: LDA  #$00                      ; A9 00
+  $DFC7: STA  $0515                     ; 8D 15 05
+  $DFCA: RTS                            ; 60
 
 sub_DFCB:
-  $DFCB: LDA $067D
-  $DFCC: ADC $C906,X
-  $DFCD: ASL $C9
-  $DFCE: CMP #$06
-  $DFCF: ASL $F0
-  $DFD0: BEQ $1FEF
-  $DFD1: ORA $08C9,X
-  $DFD2: CMP #$08
-  $DFD3: PHP
-  $DFD4: BEQ $1FEF
-  $DFD5: ORA $0CC9,Y
-  $DFD6: CMP #$0C
-  $DFD7: .db $0C
-  $DFD8: BEQ $1FEF
-  $DFD9: ORA $A9,X
-  $DFDA: LDA #$18
-  $DFDB: CLC
-  $DFDC: JSR $C00A
-  $DFDD: ASL A
-  $DFDE: CPY #$A9
-  $DFDF: LDA #$19
-  $DFE0: ORA $0A20,Y
-  $DFE1: JSR $C00A
-  $DFE2: ASL A
-  $DFE3: CPY #$A9
-  $DFE4: LDA #$1A
-  $DFE5: .db $1A
-  $DFE6: JSR $C00A
-  $DFE7: ASL A
-  $DFE8: CPY #$A9
-  $DFE9: LDA #$1B
-  $DFEA: .db $1B
-  $DFEB: JSR $C00A
-  $DFEC: ASL A
-  $DFED: CPY #$60
-  $DFEE: RTS
-  $DFEF: JSR $C00D
-  $DFF0: ORA $A9C0
-  $DFF1: CPY #$A9
-  $DFF2: LDA #$74
-  $DFF3: .db $74
-  $DFF4: JSR $C00A
-  $DFF5: ASL A
-  $DFF6: CPY #$A9
-  $DFF7: LDA #$75
-  $DFF8: ADC $20,X
-  $DFF9: JSR $C00A
-  $DFFA: ASL A
-  $DFFB: CPY #$60
-  $DFFC: RTS
+  $DFCB: LDA  $067D                     ; AD 7D 06
+  $DFCE: CMP  #$06                      ; C9 06
+  $DFD0: BEQ  $DFEF                     ; F0 1D
+  $DFD2: CMP  #$08                      ; C9 08
+  $DFD4: BEQ  $DFEF                     ; F0 19
+  $DFD6: CMP  #$0C                      ; C9 0C
+  $DFD8: BEQ  $DFEF                     ; F0 15
+  $DFDA: LDA  #$18                      ; A9 18
+  $DFDC: JSR  $C00A                     ; 20 0A C0
+  $DFDF: LDA  #$19                      ; A9 19
+  $DFE1: JSR  $C00A                     ; 20 0A C0
+  $DFE4: LDA  #$1A                      ; A9 1A
+  $DFE6: JSR  $C00A                     ; 20 0A C0
+  $DFE9: LDA  #$1B                      ; A9 1B
+  $DFEB: JSR  $C00A                     ; 20 0A C0
+  $DFEE: RTS                            ; 60
+
+sub_DFEF:
+  $DFEF: JSR  $C00D                     ; 20 0D C0
+  $DFF2: LDA  #$74                      ; A9 74
+  $DFF4: JSR  $C00A                     ; 20 0A C0
+  $DFF7: LDA  #$75                      ; A9 75
+  $DFF9: JSR  $C00A                     ; 20 0A C0
+  $DFFC: RTS                            ; 60
 
 sub_E100:
-  $E100: LDA #$00
-  $E101: BRK
-  $E102: STA $0527
-  $E103: .db $27
-  $E104: ORA $A5
-  $E105: LDA $04
-  $E106: .db $04
-  $E107: CMP #$8F
-  $E108: .db $8F
-  $E109: BEQ $210E
-  $E10A: .db $03
-  $E10B: JSR $C00D
-  $E10C: ORA $20C0
-  $E10D: CPY #$20
-  $E10E: JSR $E7D3
-  $E10F: .db $D3
-  $E110: .db $E7
-  $E111: JSR $E887
-  $E112: .db $87
-  $E113: INX
-  $E114: JSR $E715
-  $E115: ORA $E7,X
-  $E116: .db $E7
-  $E117: LDA #$FF
-  $E118: .db $FF
-  $E119: STA $DB
-  $E11A: .db $DB
-  $E11B: JSR $E86A
-  $E11C: ROR A
-  $E11D: INX
-  $E11E: JSR $E856
-  $E11F: LSR $E8,X
-  $E120: INX
-  $E121: LDX $03
-  $E122: .db $03
-  $E123: LDA $E505,X
-  $E124: ORA $E5
-  $E125: SBC $8D
-  $E126: STA $0533
-  $E127: .db $33
-  $E128: ORA $AA
-  $E129: TAX
-  $E12A: LDY #$FF
-  $E12B: .db $FF
-  $E12C: JSR $FB9F
-  $E12D: .db $9F
-  $E12E: .db $FB
-  $E12F: LDA #$DD
-  $E130: CMP $658D,X
-  $E131: STA $0665
-  $E132: ADC $06
-  $E133: ASL $20
-  $E134: JSR $FE8B
-  $E135: .db $8B
-  $E136: INC $00A9,X
-  $E137: LDA #$00
-  $E138: BRK
-  $E139: STA $0665
-  $E13A: ADC $06
-  $E13B: ASL $AD
-  $E13C: LDA $06AB
-  $E13D: .db $AB
-  $E13E: ASL $F0
-  $E13F: BEQ $2144
-  $E140: .db $03
-  $E141: JMP $E257
-  $E142: .db $57
-  $E143: .db $E2
-  $E144: LDA #$01
-  $E145: ORA $8D,X
-  $E146: STA $0639
-  $E147: AND $2006,Y ; PPUADDR
-  $E148: ASL $20
-  $E149: JSR $E5B7
-  $E14A: .db $B7
-  $E14B: SBC $20
-  $E14C: JSR $A100
-  $E14D: BRK
-  $E14E: LDA $AE,X
-  $E14F: LDX $067D
-  $E150: ADC $BD06,X
-  $E151: ASL $BD
-  $E152: LDA $F016,X
-  $E153: ASL $F0,X
-  $E154: BEQ $20E3
-  $E155: STA $050E
-  $E156: ASL $2005 ; PPUSCROLL
-  $E157: ORA $20
-  $E158: JSR $E4D7
-  $E159: .db $D7
-  $E15A: CPX $A9
-  $E15B: LDA #$04
-  $E15C: .db $04
-  $E15D: JSR $E589
-  $E15E: .db $89
-  $E15F: SBC $20
-  $E160: JSR $8020
-  $E161: JSR $A980
-  $E162: .db $80
-  $E163: LDA #$FF
-  $E164: .db $FF
-  $E165: STA $06AB
-  $E166: .db $AB
-  $E167: ASL $AD
-  $E168: LDA $06CE
-  $E169: DEC $F006
-  $E16A: ASL $F0
-  $E16B: BEQ $2170
-  $E16C: .db $03
-  $E16D: JMP $E28F
-  $E16E: .db $8F
-  $E16F: .db $E2
-  $E170: LDA $0670
-  $E171: BVS $2179
-  $E172: ASL $C9
-  $E173: CMP #$02
-  $E174: .db $02
-  $E175: BEQ $219C
-  $E176: AND $C9
-  $E177: CMP #$03
-  $E178: .db $03
-  $E179: BEQ $219C
-  $E17A: AND $AD,X
-  $E17B: LDA $0673
-  $E17C: .db $73
-  $E17D: ASL $0D
-  $E17E: ORA $06CC
-  $E17F: CPY $2906
-  $E180: ASL $29
-  $E181: AND #$0F
-  $E182: .db $0F
-  $E183: CMP #$0F
-  $E184: .db $0F
-  $E185: BNE $219C
-  $E186: ORA $A9,X
-  $E187: LDA #$DD
-  $E188: CMP $8F8D,X
-  $E189: STA $068F
-  $E18A: .db $8F
-  $E18B: ASL $20
-  $E18C: JSR $F381
-  $E18D: STA $F3,X
-  $E18E: .db $F3
-  $E18F: JSR $E809
-  $E190: ORA #$E8
-  $E191: INX
-  $E192: BEQ $218F
-  $E193: .db $FB
-  $E194: JSR $E4D7
-  $E195: .db $D7
-  $E196: CPX $A9
-  $E197: LDA #$90
-  $E198: BCC $21E6
-  $E199: JMP $E22C
-  $E19A: BIT $AEE2
-  $E19B: .db $E2
-  $E19C: LDX $067D
-  $E19D: ADC $BD06,X
-  $E19E: ASL $BD
-  $E19F: LDA $F016,X
-  $E1A0: ASL $F0,X
-  $E1A1: BEQ $2130
-  $E1A2: STA $050E
-  $E1A3: ASL $AD05
-  $E1A4: ORA $AD
-  $E1A5: LDA $0670
-  $E1A6: BVS $21AE
-  $E1A7: ASL $C9
-  $E1A8: CMP #$02
-  $E1A9: .db $02
-  $E1AA: BEQ $21F2
-  $E1AB: LSR $C9
-  $E1AC: CMP #$03
-  $E1AD: .db $03
-  $E1AE: BNE $21C7
-  $E1AF: .db $17
-  $E1B0: LDA $050E
-  $E1B1: ASL $C905
-  $E1B2: ORA $C9
-  $E1B3: CMP #$07
-  $E1B4: .db $07
-  $E1B5: BNE $21BD
-  $E1B6: ASL $20
-  $E1B7: JSR $E4F2
-  $E1B8: .db $F2
-  $E1B9: CPX $4C
-  $E1BA: JMP $E327
-  $E1BB: .db $27
-  $E1BC: .db $E3
-  $E1BD: CMP #$05
-  $E1BE: ORA $D0
-  $E1BF: BNE $21C4
-  $E1C0: .db $03
-  $E1C1: JSR $E4B8
-  $E1C2: CLV
-  $E1C3: CPX $4C
-  $E1C4: JMP $E327
-  $E1C5: .db $27
-  $E1C6: .db $E3
-  $E1C7: CMP #$FF
-  $E1C8: .db $FF
-  $E1C9: BEQ $21F5
-  $E1CA: ROL A
-  $E1CB: CMP #$01
-  $E1CC: ORA $D0,X
-  $E1CD: BNE $21F8
-  $E1CE: AND #$20
-  $E1CF: JSR $E4D7
-  $E1D0: .db $D7
-  $E1D1: CPX $20
-  $E1D2: JSR $E4CE
-  $E1D3: DEC $A9E4
-  $E1D4: CPX $A9
-  $E1D5: LDA #$04
-  $E1D6: .db $04
-  $E1D7: JSR $E589
-  $E1D8: .db $89
-  $E1D9: SBC $20
-  $E1DA: JSR $8020
-  $E1DB: JSR $AD80
-  $E1DC: .db $80
-  $E1DD: LDA $067D
-  $E1DE: ADC $C906,X
-  $E1DF: ASL $C9
-  $E1E0: CMP #$0D
-  $E1E1: ORA $09F0
-  $E1E2: BEQ $21ED
-  $E1E3: ORA #$C9
-  $E1E4: CMP #$0E
-  $E1E5: ASL $05F0
-  $E1E6: BEQ $21ED
-  $E1E7: ORA $A9
-  $E1E8: LDA #$10
-  $E1E9: BPL $2237
-  $E1EA: JMP $E22C
-  $E1EB: BIT $A9E2
-  $E1EC: .db $E2
-  $E1ED: LDA #$05
-  $E1EE: ORA $8D
-  $E1EF: STA $0670
-  $E1F0: BVS $21F8
-  $E1F1: ASL $4C
-  $E1F2: JMP $E227
-  $E1F3: .db $27
-  $E1F4: .db $E2
-  $E1F5: JSR $E4D7
-  $E1F6: .db $D7
-  $E1F7: CPX $A9
-  $E1F8: LDA #$00
-  $E1F9: BRK
-  $E1FA: STA $068F
-  $E1FB: .db $8F
-  $E1FC: ASL $20
-  $E1FD: JSR $F381
-  $E1FE: STA $F3,X
-  $E1FF: .db $F3
-  $E200: LDX $0533
-  $E201: .db $33
-  $E202: ORA $BD
-  $E203: LDA $FFC0,X
-  $E204: CPY #$FF
-  $E205: .db $FF
-  $E206: STA $06CC
-  $E207: CPY $4C06
-  $E208: ASL $4C
-  $E209: JMP $E214
-  $E20A: .db $14
-  $E20B: .db $E2
-  $E20C: LDA #$FF
-  $E20D: .db $FF
-  $E20E: STA $068F
-  $E20F: .db $8F
-  $E210: ASL $20
-  $E211: JSR $F381
-  $E212: STA $F3,X
-  $E213: .db $F3
+  $E100: LDA  #$00                      ; A9 00
+  $E102: STA  $0527                     ; 8D 27 05
+  $E105: LDA  $04                       ; A5 04
+  $E107: CMP  #$8F                      ; C9 8F
+  $E109: BEQ  $E10E                     ; F0 03
+  $E10B: JSR  $C00D                     ; 20 0D C0
+
+sub_E10E:
+  $E10E: JSR  $E7D3                     ; 20 D3 E7
+  $E111: JSR  $E887                     ; 20 87 E8
+  $E114: JSR  $E715                     ; 20 15 E7
+  $E117: LDA  #$FF                      ; A9 FF
+  $E119: STA  $DB                       ; 85 DB
+  $E11B: JSR  $E86A                     ; 20 6A E8
+  $E11E: JSR  $E856                     ; 20 56 E8
+  $E121: LDX  $03                       ; A6 03
+  $E123: LDA  $E505,X                   ; BD 05 E5
+  $E126: STA  $0533                     ; 8D 33 05
+  $E129: TAX                            ; AA
+  $E12A: LDY  #$FF                      ; A0 FF
+  $E12C: JSR  $FB9F                     ; 20 9F FB
+  $E12F: LDA  #$DD                      ; A9 DD
+  $E131: STA  $0665                     ; 8D 65 06
+  $E134: JSR  $FE8B                     ; 20 8B FE
+  $E137: LDA  #$00                      ; A9 00
+  $E139: STA  $0665                     ; 8D 65 06
+  $E13C: LDA  $06AB                     ; AD AB 06
+  $E13F: BEQ  $E144                     ; F0 03
+  $E141: JMP  $E257                     ; 4C 57 E2
+
+sub_E144:
+  $E144: LDA  #$01                      ; A9 01
+  $E146: STA  $0639                     ; 8D 39 06
+  $E149: JSR  $E5B7                     ; 20 B7 E5
+  $E14C: JSR  $A100                     ; 20 00 A1
+  $E14F: LDX  $067D                     ; AE 7D 06
+  $E152: LDA  $F016,X                   ; BD 16 F0
+  $E155: STA  $050E                     ; 8D 0E 05
+  $E158: JSR  $E4D7                     ; 20 D7 E4
+  $E15B: LDA  #$04                      ; A9 04
+  $E15D: JSR  $E589                     ; 20 89 E5
+  $E160: JSR  $8020                     ; 20 20 80
+  $E163: LDA  #$FF                      ; A9 FF
+  $E165: STA  $06AB                     ; 8D AB 06
+
+sub_E168:
+  $E168: LDA  $06CE                     ; AD CE 06
+  $E16B: BEQ  $E170                     ; F0 03
+  $E16D: JMP  $E28F                     ; 4C 8F E2
+
+sub_E170:
+  $E170: LDA  $0670                     ; AD 70 06
+  $E173: CMP  #$02                      ; C9 02
+  $E175: BEQ  $E19C                     ; F0 25
+  $E177: CMP  #$03                      ; C9 03
+  $E179: BEQ  $E19C                     ; F0 21
+  $E17B: LDA  $0673                     ; AD 73 06
+  $E17E: ORA  $06CC                     ; 0D CC 06
+  $E181: AND  #$0F                      ; 29 0F
+  $E183: CMP  #$0F                      ; C9 0F
+  $E185: BNE  $E19C                     ; D0 15
+
+sub_E187:
+  $E187: LDA  #$DD                      ; A9 DD
+  $E189: STA  $068F                     ; 8D 8F 06
+  $E18C: JSR  $F381                     ; 20 81 F3
+  $E18F: JSR  $E809                     ; 20 09 E8
+  $E192: BEQ  $E18F                     ; F0 FB
+  $E194: JSR  $E4D7                     ; 20 D7 E4
+  $E197: LDA  #$90                      ; A9 90
+  $E199: JMP  $E22C                     ; 4C 2C E2
+
+sub_E19C:
+  $E19C: LDX  $067D                     ; AE 7D 06
+  $E19F: LDA  $F016,X                   ; BD 16 F0
+  $E1A2: STA  $050E                     ; 8D 0E 05
+  $E1A5: LDA  $0670                     ; AD 70 06
+  $E1A8: CMP  #$02                      ; C9 02
+  $E1AA: BEQ  $E1F2                     ; F0 46
+  $E1AC: CMP  #$03                      ; C9 03
+  $E1AE: BNE  $E1C7                     ; D0 17
+  $E1B0: LDA  $050E                     ; AD 0E 05
+  $E1B3: CMP  #$07                      ; C9 07
+  $E1B5: BNE  $E1BD                     ; D0 06
+  $E1B7: JSR  $E4F2                     ; 20 F2 E4
+  $E1BA: JMP  $E327                     ; 4C 27 E3
+
+sub_E1BD:
+  $E1BD: CMP  #$05                      ; C9 05
+  $E1BF: BNE  $E1C4                     ; D0 03
+  $E1C1: JSR  $E4B8                     ; 20 B8 E4
+
+sub_E1C4:
+  $E1C4: JMP  $E327                     ; 4C 27 E3
+
+sub_E1C7:
+  $E1C7: CMP  #$FF                      ; C9 FF
+  $E1C9: BEQ  $E1F5                     ; F0 2A
+  $E1CB: CMP  #$01                      ; C9 01
+  $E1CD: BNE  $E1F8                     ; D0 29
+  $E1CF: JSR  $E4D7                     ; 20 D7 E4
+  $E1D2: JSR  $E4CE                     ; 20 CE E4
+  $E1D5: LDA  #$04                      ; A9 04
+  $E1D7: JSR  $E589                     ; 20 89 E5
+  $E1DA: JSR  $8020                     ; 20 20 80
+  $E1DD: LDA  $067D                     ; AD 7D 06
+  $E1E0: CMP  #$0D                      ; C9 0D
+  $E1E2: BEQ  $E1ED                     ; F0 09
+  $E1E4: CMP  #$0E                      ; C9 0E
+  $E1E6: BEQ  $E1ED                     ; F0 05
+  $E1E8: LDA  #$10                      ; A9 10
+  $E1EA: JMP  $E22C                     ; 4C 2C E2
+
+sub_E1ED:
+  $E1ED: LDA  #$05                      ; A9 05
+  $E1EF: STA  $0670                     ; 8D 70 06
+
+sub_E1F2:
+  $E1F2: JMP  $E227                     ; 4C 27 E2
+
+sub_E1F5:
+  $E1F5: JSR  $E4D7                     ; 20 D7 E4
+
+sub_E1F8:
+  $E1F8: LDA  #$00                      ; A9 00
+  $E1FA: STA  $068F                     ; 8D 8F 06
+  $E1FD: JSR  $F381                     ; 20 81 F3
+  $E200: LDX  $0533                     ; AE 33 05
+  $E203: LDA  $FFC0,X                   ; BD C0 FF
+  $E206: STA  $06CC                     ; 8D CC 06
+  $E209: JMP  $E214                     ; 4C 14 E2
+
+sub_E20E:
+  $E20E: STA  $068F                     ; 8D 8F 06
+  $E211: JSR  $F381                     ; 20 81 F3
 
 sub_E214:
-  $E214: LDA $050E
-  $E215: ASL $C905
-  $E216: ORA $C9
-  $E217: CMP #$0F
-  $E218: .db $0F
-  $E219: BNE $2227
-  $E21A: .db $0C
-  $E21B: LDA $0533
-  $E21C: .db $33
-  $E21D: ORA $C9
-  $E21E: CMP #$03
-  $E21F: .db $03
-  $E220: BEQ $2227
-  $E221: ORA $A9
-  $E222: LDA #$0D
-  $E223: ORA $0E8D
-  $E224: STA $050E
-  $E225: ASL $2005 ; PPUSCROLL
-  $E226: ORA $20
+  $E214: LDA  $050E                     ; AD 0E 05
+  $E217: CMP  #$0F                      ; C9 0F
+  $E219: BNE  $E227                     ; D0 0C
+  $E21B: LDA  $0533                     ; AD 33 05
+  $E21E: CMP  #$03                      ; C9 03
+  $E220: BEQ  $E227                     ; F0 05
+  $E222: LDA  #$0D                      ; A9 0D
+  $E224: STA  $050E                     ; 8D 0E 05
 
 sub_E227:
-  $E227: JSR $E4CE
-  $E228: DEC $A9E4
-  $E229: CPX $A9
-  $E22A: LDA #$00
-  $E22B: BRK
+  $E227: JSR  $E4CE                     ; 20 CE E4
+  $E22A: LDA  #$00                      ; A9 00
 
 sub_E22C:
-  $E22C: PHA
-  $E22D: JSR $C00D
-  $E22E: ORA $A9C0
-  $E22F: CPY #$A9
-  $E230: LDA #$10
-  $E231: BPL $2253
-  $E232: JSR $E726
-  $E233: ROL $E7
-  $E234: .db $E7
-  $E235: PLA
-  $E236: LDX #$00
-  $E237: BRK
-  $E238: STX $0527
-  $E239: .db $27
-  $E23A: ORA $8E
-  $E23B: STX $2000 ; PPUCTRL
-  $E23C: BRK
-  $E23D: JSR $018E
-  $E23E: STX $2001 ; PPUMASK
-  $E23F: ORA $20,X
-  $E240: JSR $0185
-  $E241: STA $01
-  $E242: ORA $85,X
-  $E243: STA $00
-  $E244: BRK
-  $E245: LDX $0533
-  $E246: .db $33
-  $E247: ORA $BD
-  $E248: LDA $E505,X
-  $E249: ORA $E5
-  $E24A: SBC $85
-  $E24B: STA $03
-  $E24C: .db $03
-  $E24D: LDA #$01
-  $E24E: ORA $85,X
-  $E24F: STA $05
-  $E250: ORA $A2
-  $E251: LDX #$FF
-  $E252: .db $FF
-  $E253: TXS
-  $E254: JMP $C180
-  $E255: .db $80
-  $E256: CMP $20,X
+  $E22C: PHA                            ; 48
+  $E22D: JSR  $C00D                     ; 20 0D C0
+  $E230: LDA  #$10                      ; A9 10
+  $E232: JSR  $E726                     ; 20 26 E7
+  $E235: PLA                            ; 68
+  $E236: LDX  #$00                      ; A2 00
+  $E238: STX  $0527                     ; 8E 27 05
+  $E23B: STX  $2000 ; PPUCTRL           ; 8E 00 20
+  $E23E: STX  $2001 ; PPUMASK           ; 8E 01 20
+  $E241: STA  $01                       ; 85 01
+  $E243: STA  $00                       ; 85 00
+  $E245: LDX  $0533                     ; AE 33 05
+  $E248: LDA  $E505,X                   ; BD 05 E5
+  $E24B: STA  $03                       ; 85 03
+  $E24D: LDA  #$01                      ; A9 01
+  $E24F: STA  $05                       ; 85 05
+  $E251: LDX  #$FF                      ; A2 FF
+  $E253: TXS                            ; 9A
+  $E254: JMP  $C180                     ; 4C 80 C1
 
 sub_E257:
-  $E257: JSR $DE00
-  $E258: BRK
-  $E259: DEC $04A5,X
-  $E25A: LDA $04
-  $E25B: .db $04
-  $E25C: CMP #$FF
-  $E25D: .db $FF
-  $E25E: BNE $2263
-  $E25F: .db $03
-  $E260: JMP $E3ED
-  $E261: SBC $C9E3
-  $E262: .db $E3
-  $E263: CMP #$8F
-  $E264: .db $8F
-  $E265: BNE $226A
-  $E266: .db $03
-  $E267: JMP $E20E
-  $E268: ASL $ADE2
-  $E269: .db $E2
-  $E26A: LDA $0670
-  $E26B: BVS $2273
-  $E26C: ASL $C9
-  $E26D: CMP #$01
-  $E26E: ORA $D0,X
-  $E26F: BNE $2279
-  $E270: PHP
-  $E271: LDA #$05
-  $E272: ORA $8D
-  $E273: STA $0670
-  $E274: BVS $227C
-  $E275: ASL $4C
-  $E276: JMP $E1F8
-  $E277: SED
-  $E278: SBC $20,X
-  $E279: JSR $DFCB
-  $E27A: .db $CB
-  $E27B: .db $DF
-  $E27C: JSR $ED57
-  $E27D: .db $57
-  $E27E: SBC $B8AD
-  $E27F: LDA $06B8
-  $E280: CLV
-  $E281: ASL $D0
-  $E282: BNE $228F
-  $E283: .db $0B
-  $E284: LDA $0670
-  $E285: BVS $228D
-  $E286: ASL $C9
-  $E287: CMP #$02
-  $E288: .db $02
-  $E289: BEQ $22A4
-  $E28A: ORA $03C9,Y
-  $E28B: CMP #$03
-  $E28C: .db $03
-  $E28D: BEQ $22A4
-  $E28E: ORA $A9,X
+  $E257: JSR  $DE00                     ; 20 00 DE
+  $E25A: LDA  $04                       ; A5 04
+  $E25C: CMP  #$FF                      ; C9 FF
+  $E25E: BNE  $E263                     ; D0 03
+  $E260: JMP  $E3ED                     ; 4C ED E3
+
+sub_E263:
+  $E263: CMP  #$8F                      ; C9 8F
+  $E265: BNE  $E26A                     ; D0 03
+  $E267: JMP  $E20E                     ; 4C 0E E2
+
+sub_E26A:
+  $E26A: LDA  $0670                     ; AD 70 06
+  $E26D: CMP  #$01                      ; C9 01
+  $E26F: BNE  $E279                     ; D0 08
+  $E271: LDA  #$05                      ; A9 05
+  $E273: STA  $0670                     ; 8D 70 06
+  $E276: JMP  $E1F8                     ; 4C F8 E1
+
+sub_E279:
+  $E279: JSR  $DFCB                     ; 20 CB DF
+  $E27C: JSR  $ED57                     ; 20 57 ED
+  $E27F: LDA  $06B8                     ; AD B8 06
+  $E282: BNE  $E28F                     ; D0 0B
+  $E284: LDA  $0670                     ; AD 70 06
+  $E287: CMP  #$02                      ; C9 02
+  $E289: BEQ  $E2A4                     ; F0 19
+  $E28B: CMP  #$03                      ; C9 03
+  $E28D: BEQ  $E2A4                     ; F0 15
 
 sub_E28F:
-  $E28F: LDA #$00
-  $E290: BRK
-  $E291: STA $E9
-  $E292: SBC #$20
-  $E293: JSR $EEA1
-  $E294: LDA $EE,X
-  $E295: INC $E9A5
-  $E296: LDA $E9
-  $E297: SBC #$F0
-  $E298: BEQ $229D
-  $E299: .db $03
-  $E29A: JMP $E37C
-  $E29B: .db $7C
-  $E29C: .db $E3
-  $E29D: LDA $050E
-  $E29E: ASL $C905
-  $E29F: ORA $C9
-  $E2A0: CMP #$0F
-  $E2A1: .db $0F
-  $E2A2: BEQ $22A7
-  $E2A3: .db $03
-  $E2A4: JMP $E2DD
-  $E2A5: CMP $A5E2,X
-  $E2A6: .db $E2
-  $E2A7: LDA $E3
-  $E2A8: .db $E3
-  $E2A9: CLC
-  $E2AA: ADC $E4
-  $E2AB: CPX $C9
-  $E2AC: CMP #$02
-  $E2AD: .db $02
-  $E2AE: BEQ $22CD
-  $E2AF: ORA $03A9,X
-  $E2B0: LDA #$03
-  $E2B1: .db $03
-  $E2B2: STA $0514
-  $E2B3: .db $14
-  $E2B4: ORA $A9
-  $E2B5: LDA #$05
-  $E2B6: ORA $20
-  $E2B7: JSR $E5DB
-  $E2B8: .db $DB
-  $E2B9: SBC $20
-  $E2BA: JSR $E5EC
-  $E2BB: CPX $A9E5
-  $E2BC: SBC $A9
-  $E2BD: LDA #$A2
-  $E2BE: LDX #$20
-  $E2BF: JSR $E7B7
-  $E2C0: .db $B7
-  $E2C1: .db $E7
-  $E2C2: JSR $E754
-  $E2C3: .db $54
-  $E2C4: .db $E7
-  $E2C5: LDA #$04
-  $E2C6: .db $04
-  $E2C7: STA $0670
-  $E2C8: BVS $22D0
-  $E2C9: ASL $4C
-  $E2CA: JMP $E35A
-  $E2CB: .db $5A
-  $E2CC: .db $E3
-  $E2CD: LDA #$06
-  $E2CE: ASL $20
-  $E2CF: JSR $E589
-  $E2D0: .db $89
-  $E2D1: SBC $20
-  $E2D2: JSR $A68A
-  $E2D3: TXA
-  $E2D4: LDX $A9
-  $E2D5: LDA #$01
-  $E2D6: ORA $8D,X
-  $E2D7: STA $0670
-  $E2D8: BVS $22E0
-  $E2D9: ASL $4C
-  $E2DA: JMP $E386
-  $E2DB: STX $E3
-  $E2DC: .db $E3
+  $E28F: LDA  #$00                      ; A9 00
+  $E291: STA  $E9                       ; 85 E9
+  $E293: JSR  $EEA1                     ; 20 A1 EE
+  $E296: LDA  $E9                       ; A5 E9
+  $E298: BEQ  $E29D                     ; F0 03
+  $E29A: JMP  $E37C                     ; 4C 7C E3
+
+sub_E29D:
+  $E29D: LDA  $050E                     ; AD 0E 05
+  $E2A0: CMP  #$0F                      ; C9 0F
+  $E2A2: BEQ  $E2A7                     ; F0 03
+  $E2A4: JMP  $E2DD                     ; 4C DD E2
+
+sub_E2A7:
+  $E2A7: LDA  $E3                       ; A5 E3
+  $E2A9: CLC                            ; 18
+  $E2AA: ADC  $E4                       ; 65 E4
+  $E2AC: CMP  #$02                      ; C9 02
+  $E2AE: BEQ  $E2CD                     ; F0 1D
+  $E2B0: LDA  #$03                      ; A9 03
+  $E2B2: STA  $0514                     ; 8D 14 05
+  $E2B5: LDA  #$05                      ; A9 05
+  $E2B7: JSR  $E5DB                     ; 20 DB E5
+  $E2BA: JSR  $E5EC                     ; 20 EC E5
+  $E2BD: LDA  #$A2                      ; A9 A2
+  $E2BF: JSR  $E7B7                     ; 20 B7 E7
+  $E2C2: JSR  $E754                     ; 20 54 E7
+  $E2C5: LDA  #$04                      ; A9 04
+  $E2C7: STA  $0670                     ; 8D 70 06
+  $E2CA: JMP  $E35A                     ; 4C 5A E3
+
+sub_E2CD:
+  $E2CD: LDA  #$06                      ; A9 06
+  $E2CF: JSR  $E589                     ; 20 89 E5
+  $E2D2: JSR  $A68A                     ; 20 8A A6
+
+sub_E2D5:
+  $E2D5: LDA  #$01                      ; A9 01
+  $E2D7: STA  $0670                     ; 8D 70 06
+  $E2DA: JMP  $E386                     ; 4C 86 E3
 
 sub_E2DD:
-  $E2DD: LDA $050E
-  $E2DE: ASL $C905
-  $E2DF: ORA $C9
-  $E2E0: CMP #$10
-  $E2E1: BPL $22D3
-  $E2E2: BEQ $22D5
-  $E2E3: SBC $AD,Y
-  $E2E4: LDA $0670
-  $E2E5: BVS $22ED
-  $E2E6: ASL $F0
-  $E2E7: BEQ $233D
-  $E2E8: .db $54
-  $E2E9: CMP #$04
-  $E2EA: .db $04
-  $E2EB: BNE $22F0
-  $E2EC: .db $03
-  $E2ED: JMP $E168
-  $E2EE: PLA
-  $E2EF: SBC $AD,X
-  $E2F0: LDA $050E
-  $E2F1: ASL $C905
-  $E2F2: ORA $C9
-  $E2F3: CMP #$03
-  $E2F4: .db $03
-  $E2F5: BEQ $2306
-  $E2F6: .db $0F
-  $E2F7: CMP #$02
-  $E2F8: .db $02
-  $E2F9: BNE $230C
-  $E2FA: ORA $A9,Y
-  $E2FB: LDA #$00
-  $E2FC: BRK
-  $E2FD: STA $0690
-  $E2FE: BCC $2306
-  $E2FF: ASL $20
-  $E300: JSR $E4A8
-  $E301: TAY
-  $E302: CPX $4C
-  $E303: JMP $E313
-  $E304: .db $13
-  $E305: .db $E3
-  $E306: JSR $E455
-  $E307: EOR $E4,X
-  $E308: CPX $4C
-  $E309: JMP $E313
-  $E30A: .db $13
-  $E30B: .db $E3
-  $E30C: CMP #$07
-  $E30D: .db $07
-  $E30E: BNE $2313
-  $E30F: .db $03
-  $E310: JSR $E498
-  $E311: TYA
-  $E312: CPX $AD
+  $E2DD: LDA  $050E                     ; AD 0E 05
+  $E2E0: CMP  #$10                      ; C9 10
+  $E2E2: BEQ  $E2D5                     ; F0 F1
+  $E2E4: LDA  $0670                     ; AD 70 06
+  $E2E7: BEQ  $E33D                     ; F0 54
+  $E2E9: CMP  #$04                      ; C9 04
+  $E2EB: BNE  $E2F0                     ; D0 03
+  $E2ED: JMP  $E168                     ; 4C 68 E1
+
+sub_E2F0:
+  $E2F0: LDA  $050E                     ; AD 0E 05
+  $E2F3: CMP  #$03                      ; C9 03
+  $E2F5: BEQ  $E306                     ; F0 0F
+  $E2F7: CMP  #$02                      ; C9 02
+  $E2F9: BNE  $E30C                     ; D0 11
+  $E2FB: LDA  #$00                      ; A9 00
+  $E2FD: STA  $0690                     ; 8D 90 06
+  $E300: JSR  $E4A8                     ; 20 A8 E4
+  $E303: JMP  $E313                     ; 4C 13 E3
+
+sub_E306:
+  $E306: JSR  $E455                     ; 20 55 E4
+  $E309: JMP  $E313                     ; 4C 13 E3
+
+sub_E30C:
+  $E30C: CMP  #$07                      ; C9 07
+  $E30E: BNE  $E313                     ; D0 03
+  $E310: JSR  $E498                     ; 20 98 E4
 
 sub_E313:
-  $E313: LDA $0533
-  $E314: .db $33
-  $E315: ORA $C9
-  $E316: CMP #$04
-  $E317: .db $04
-  $E318: BNE $2327
-  $E319: ORA $70AD
-  $E31A: LDA $0670
-  $E31B: BVS $2323
-  $E31C: ASL $C9
-  $E31D: CMP #$02
-  $E31E: .db $02
-  $E31F: BEQ $2324
-  $E320: .db $03
-  $E321: JMP $E327
-  $E322: .db $27
-  $E323: .db $E3
-  $E324: JSR $E4C1
-  $E325: CMP $E4,X
-  $E326: CPX $A9
+  $E313: LDA  $0533                     ; AD 33 05
+  $E316: CMP  #$04                      ; C9 04
+  $E318: BNE  $E327                     ; D0 0D
+  $E31A: LDA  $0670                     ; AD 70 06
+  $E31D: CMP  #$02                      ; C9 02
+  $E31F: BEQ  $E324                     ; F0 03
+  $E321: JMP  $E327                     ; 4C 27 E3
+
+sub_E324:
+  $E324: JSR  $E4C1                     ; 20 C1 E4
 
 sub_E327:
-  $E327: LDA #$00
-  $E328: BRK
-  $E329: STA $0670
-  $E32A: BVS $2332
-  $E32B: ASL $8D
-  $E32C: STA $0584
-  $E32D: STY $05
-  $E32E: ORA $8D
-  $E32F: STA $0585
-  $E330: STA $05
-  $E331: ORA $8D
-  $E332: STA $0586
-  $E333: STX $05
-  $E334: ORA $A9
-  $E335: LDA #$04
-  $E336: .db $04
-  $E337: JSR $E5DB
-  $E338: .db $DB
-  $E339: SBC $20
-  $E33A: JSR $E5EC
-  $E33B: CPX $ADE5
-  $E33C: SBC $AD
-  $E33D: LDA $065F
-  $E33E: .db $5F
-  $E33F: ASL $29
-  $E340: AND #$07
-  $E341: .db $07
-  $E342: STA $05AC
-  $E343: LDY $A905
-  $E344: ORA $A9
-  $E345: LDA #$05
-  $E346: ORA $8D
-  $E347: STA $0584
-  $E348: STY $05
-  $E349: ORA $D0
-  $E34A: BNE $2354
-  $E34B: PHP
-  $E34C: LDA #$05
-  $E34D: ORA $20
-  $E34E: JSR $E589
-  $E34F: .db $89
-  $E350: SBC $20
-  $E351: JSR $A275
-  $E352: ADC $A2,X
-  $E353: LDX #$20
-  $E354: JSR $F025
-  $E355: AND $F0
-  $E356: BEQ $2378
-  $E357: JSR $FF11
-  $E358: ORA $FF,Y
-  $E359: .db $FF
+  $E327: LDA  #$00                      ; A9 00
+  $E329: STA  $0670                     ; 8D 70 06
+  $E32C: STA  $0584                     ; 8D 84 05
+  $E32F: STA  $0585                     ; 8D 85 05
+  $E332: STA  $0586                     ; 8D 86 05
+  $E335: LDA  #$04                      ; A9 04
+  $E337: JSR  $E5DB                     ; 20 DB E5
+  $E33A: JSR  $E5EC                     ; 20 EC E5
 
-sub_E35A:
-  $E35A: LDA $0670
-  $E35B: BVS $2363
-  $E35C: ASL $F0
-  $E35D: BEQ $234C
-  $E35E: SBC $02C9
-  $E35F: CMP #$02
-  $E360: .db $02
-  $E361: BNE $2366
-  $E362: .db $03
-  $E363: JMP $E168
-  $E364: PLA
-  $E365: SBC $C9,X
-  $E366: CMP #$04
-  $E367: .db $04
-  $E368: BNE $236D
-  $E369: .db $03
-  $E36A: JMP $E41F
-  $E36B: .db $1F
-  $E36C: CPX $C9
-  $E36D: CMP #$DD
-  $E36E: CMP $03D0,X
-  $E36F: BNE $2374
-  $E370: .db $03
-  $E371: JMP $E417
-  $E372: .db $17
-  $E373: CPX $C9
-  $E374: CMP #$FE
-  $E375: INC $75F0,X
-  $E376: BEQ $23ED
-  $E377: ADC $C9,X
-  $E378: CMP #$FF
-  $E379: .db $FF
-  $E37A: BEQ $23ED
-  $E37B: ADC $AD,Y
+sub_E33D:
+  $E33D: LDA  $065F                     ; AD 5F 06
+  $E340: AND  #$07                      ; 29 07
+  $E342: STA  $05AC                     ; 8D AC 05
+  $E345: LDA  #$05                      ; A9 05
+  $E347: STA  $0584                     ; 8D 84 05
+  $E34A: BNE  $E354                     ; D0 08
+  $E34C: LDA  #$05                      ; A9 05
+  $E34E: JSR  $E589                     ; 20 89 E5
+  $E351: JSR  $A275                     ; 20 75 A2
+
+sub_E354:
+  $E354: JSR  $F025                     ; 20 25 F0
+  $E357: JSR  $FF11                     ; 20 11 FF
+  $E35A: LDA  $0670                     ; AD 70 06
+  $E35D: BEQ  $E34C                     ; F0 ED
+  $E35F: CMP  #$02                      ; C9 02
+  $E361: BNE  $E366                     ; D0 03
+  $E363: JMP  $E168                     ; 4C 68 E1
+
+sub_E366:
+  $E366: CMP  #$04                      ; C9 04
+  $E368: BNE  $E36D                     ; D0 03
+  $E36A: JMP  $E41F                     ; 4C 1F E4
+
+sub_E36D:
+  $E36D: CMP  #$DD                      ; C9 DD
+  $E36F: BNE  $E374                     ; D0 03
+  $E371: JMP  $E417                     ; 4C 17 E4
+
+sub_E374:
+  $E374: CMP  #$FE                      ; C9 FE
+  $E376: BEQ  $E3ED                     ; F0 75
+  $E378: CMP  #$FF                      ; C9 FF
+  $E37A: BEQ  $E3ED                     ; F0 71
 
 sub_E37C:
-  $E37C: LDA $050E
-  $E37D: ASL $C905
-  $E37E: ORA $C9
-  $E37F: CMP #$0B
-  $E380: .db $0B
-  $E381: BCC $2386
-  $E382: .db $03
-  $E383: JSR $E754
-  $E384: .db $54
-  $E385: .db $E7
+  $E37C: LDA  $050E                     ; AD 0E 05
+  $E37F: CMP  #$0B                      ; C9 0B
+  $E381: BCC  $E386                     ; 90 03
+  $E383: JSR  $E754                     ; 20 54 E7
 
 sub_E386:
-  $E386: JSR $E4CE
-  $E387: DEC $A9E4
-  $E388: CPX $A9
-  $E389: LDA #$01
-  $E38A: ORA $20,X
-  $E38B: JSR $E589
-  $E38C: .db $89
-  $E38D: SBC $20
-  $E38E: JSR $A75C
-  $E38F: .db $5C
-  $E390: .db $A7
-  $E391: LDX $0533
-  $E392: .db $33
-  $E393: ORA $A0
-  $E394: LDY #$FF
-  $E395: .db $FF
-  $E396: JSR $FB9F
-  $E397: .db $9F
-  $E398: .db $FB
-  $E399: LDA $0670
-  $E39A: BVS $23A2
-  $E39B: ASL $C9
-  $E39C: CMP #$01
-  $E39D: ORA $D0,X
-  $E39E: BNE $23EA
-  $E39F: LSR A
-  $E3A0: LDA $0533
-  $E3A1: .db $33
-  $E3A2: ORA $C9
-  $E3A3: CMP #$04
-  $E3A4: .db $04
-  $E3A5: BNE $23B3
-  $E3A6: .db $0C
-  $E3A7: LDA #$00
-  $E3A8: BRK
-  $E3A9: STA $0533
-  $E3AA: .db $33
-  $E3AB: ORA $A0
-  $E3AC: LDY #$04
-  $E3AD: .db $04
-  $E3AE: LDX #$00
-  $E3AF: BRK
-  $E3B0: JSR $FB9F
-  $E3B1: .db $9F
-  $E3B2: .db $FB
-  $E3B3: INC $067D
-  $E3B4: ADC $A906,X
-  $E3B5: ASL $A9
-  $E3B6: LDA #$00
-  $E3B7: BRK
-  $E3B8: STA $06CC
-  $E3B9: CPY $AD06
-  $E3BA: ASL $AD
-  $E3BB: LDA $067D
-  $E3BC: ADC $C906,X
-  $E3BD: ASL $C9
-  $E3BE: CMP #$0C
-  $E3BF: .db $0C
-  $E3C0: BNE $23DC
-  $E3C1: .db $1A
-  $E3C2: LDA $0673
-  $E3C3: .db $73
-  $E3C4: ASL $2C
-  $E3C5: BIT $FFC0
-  $E3C6: CPY #$FF
-  $E3C7: .db $FF
-  $E3C8: BNE $23D3
-  $E3C9: ORA #$A9
-  $E3CA: LDA #$00
-  $E3CB: BRK
-  $E3CC: STA $0533
-  $E3CD: .db $33
-  $E3CE: ORA $A9
-  $E3CF: LDA #$0E
-  $E3D0: ASL $0FD0
-  $E3D1: BNE $23E2
-  $E3D2: .db $0F
-  $E3D3: LDA #$02
-  $E3D4: .db $02
-  $E3D5: STA $0533
-  $E3D6: .db $33
-  $E3D7: ORA $A9
-  $E3D8: LDA #$0B
-  $E3D9: .db $0B
-  $E3DA: BNE $23E2
-  $E3DB: ASL $AE
-  $E3DC: LDX $067D
-  $E3DD: ADC $BD06,X
-  $E3DE: ASL $BD
-  $E3DF: LDA $E50B,X
-  $E3E0: .db $0B
-  $E3E1: SBC $8D
-  $E3E2: STA $06CD
-  $E3E3: CMP $0906
-  $E3E4: ASL $09
-  $E3E5: ORA #$30
-  $E3E6: BMI $2375
-  $E3E7: STA $0673
-  $E3E8: .db $73
-  $E3E9: ASL $4C
-  $E3EA: JMP $E168
-  $E3EB: PLA
-  $E3EC: SBC $20,X
+  $E386: JSR  $E4CE                     ; 20 CE E4
+  $E389: LDA  #$01                      ; A9 01
+  $E38B: JSR  $E589                     ; 20 89 E5
+  $E38E: JSR  $A75C                     ; 20 5C A7
+  $E391: LDX  $0533                     ; AE 33 05
+  $E394: LDY  #$FF                      ; A0 FF
+  $E396: JSR  $FB9F                     ; 20 9F FB
+  $E399: LDA  $0670                     ; AD 70 06
+  $E39C: CMP  #$01                      ; C9 01
+  $E39E: BNE  $E3EA                     ; D0 4A
+  $E3A0: LDA  $0533                     ; AD 33 05
+  $E3A3: CMP  #$04                      ; C9 04
+  $E3A5: BNE  $E3B3                     ; D0 0C
+  $E3A7: LDA  #$00                      ; A9 00
+  $E3A9: STA  $0533                     ; 8D 33 05
+  $E3AC: LDY  #$04                      ; A0 04
+  $E3AE: LDX  #$00                      ; A2 00
+  $E3B0: JSR  $FB9F                     ; 20 9F FB
+
+sub_E3B3:
+  $E3B3: INC  $067D                     ; EE 7D 06
+  $E3B6: LDA  #$00                      ; A9 00
+  $E3B8: STA  $06CC                     ; 8D CC 06
+  $E3BB: LDA  $067D                     ; AD 7D 06
+  $E3BE: CMP  #$0C                      ; C9 0C
+  $E3C0: BNE  $E3DC                     ; D0 1A
+  $E3C2: LDA  $0673                     ; AD 73 06
+  $E3C5: BIT  $FFC0                     ; 2C C0 FF
+  $E3C8: BNE  $E3D3                     ; D0 09
+  $E3CA: LDA  #$00                      ; A9 00
+  $E3CC: STA  $0533                     ; 8D 33 05
+  $E3CF: LDA  #$0E                      ; A9 0E
+  $E3D1: BNE  $E3E2                     ; D0 0F
+
+sub_E3D3:
+  $E3D3: LDA  #$02                      ; A9 02
+  $E3D5: STA  $0533                     ; 8D 33 05
+  $E3D8: LDA  #$0B                      ; A9 0B
+  $E3DA: BNE  $E3E2                     ; D0 06
+
+sub_E3DC:
+  $E3DC: LDX  $067D                     ; AE 7D 06
+  $E3DF: LDA  $E50B,X                   ; BD 0B E5
+
+sub_E3E2:
+  $E3E2: STA  $06CD                     ; 8D CD 06
+  $E3E5: ORA  #$30                      ; 09 30
+  $E3E7: STA  $0673                     ; 8D 73 06
+
+sub_E3EA:
+  $E3EA: JMP  $E168                     ; 4C 68 E1
 
 sub_E3ED:
-  $E3ED: JSR $F2E4
-  $E3EE: CPX $F2
-  $E3EF: .db $F2
-  $E3F0: NOP
-  $E3F1: NOP
-  $E3F2: NOP
-  $E3F3: NOP
-  $E3F4: NOP
-  $E3F5: NOP
-  $E3F6: NOP
-  $E3F7: LDA $0670
-  $E3F8: BVS $2400
-  $E3F9: ASL $C9
-  $E3FA: CMP #$DD
-  $E3FB: CMP $19F0,X
-  $E3FC: BEQ $2417
-  $E3FD: ORA $FEC9,Y
-  $E3FE: CMP #$FE
-  $E3FF: INC $E8D0,X
-  $E400: BNE $23EA
-  $E401: INX
-  $E402: LDX #$00
-  $E403: BRK
-  $E404: LDY $0533
-  $E405: .db $33
-  $E406: ORA $20
-  $E407: JSR $FB9F
-  $E408: .db $9F
-  $E409: .db $FB
-  $E40A: LDA #$00
-  $E40B: BRK
-  $E40C: STA $0533
-  $E40D: .db $33
-  $E40E: ORA $A9
-  $E40F: LDA #$01
-  $E410: ORA $8D,X
-  $E411: STA $0670
-  $E412: BVS $241A
-  $E413: ASL $4C
-  $E414: JMP $E3B3
-  $E415: .db $B3
-  $E416: .db $E3
+  $E3ED: JSR  $F2E4                     ; 20 E4 F2
+  $E3F0: NOP                            ; EA
+  $E3F1: NOP                            ; EA
+  $E3F2: NOP                            ; EA
+  $E3F3: NOP                            ; EA
+  $E3F4: NOP                            ; EA
+  $E3F5: NOP                            ; EA
+  $E3F6: NOP                            ; EA
+  $E3F7: LDA  $0670                     ; AD 70 06
+  $E3FA: CMP  #$DD                      ; C9 DD
+  $E3FC: BEQ  $E417                     ; F0 19
+  $E3FE: CMP  #$FE                      ; C9 FE
+  $E400: BNE  $E3EA                     ; D0 E8
+  $E402: LDX  #$00                      ; A2 00
+  $E404: LDY  $0533                     ; AC 33 05
+  $E407: JSR  $FB9F                     ; 20 9F FB
+  $E40A: LDA  #$00                      ; A9 00
+  $E40C: STA  $0533                     ; 8D 33 05
+  $E40F: LDA  #$01                      ; A9 01
+  $E411: STA  $0670                     ; 8D 70 06
+  $E414: JMP  $E3B3                     ; 4C B3 E3
 
 sub_E417:
-  $E417: LDA #$3F
-  $E418: .db $3F
-  $E419: STA $0673
-  $E41A: .db $73
-  $E41B: ASL $4C
-  $E41C: JMP $E187
-  $E41D: .db $87
-  $E41E: SBC $AE,X
+  $E417: LDA  #$3F                      ; A9 3F
+  $E419: STA  $0673                     ; 8D 73 06
+  $E41C: JMP  $E187                     ; 4C 87 E1
 
 sub_E41F:
-  $E41F: LDX $0533
-  $E420: .db $33
-  $E421: ORA $E0
-  $E422: CPX #$03
-  $E423: .db $03
-  $E424: BEQ $2445
-  $E425: .db $1F
-  $E426: LDA $0673
-  $E427: .db $73
-  $E428: ASL $2C
-  $E429: BIT $FFC3
-  $E42A: .db $C3
-  $E42B: .db $FF
-  $E42C: BEQ $243A
-  $E42D: .db $0C
-  $E42E: LDA $FFC0,X
-  $E42F: CPY #$FF
-  $E430: .db $FF
-  $E431: ORA $0673
-  $E432: .db $73
-  $E433: ASL $8D
-  $E434: STA $0673
-  $E435: .db $73
-  $E436: ASL $4C
-  $E437: JMP $E44D
-  $E438: EOR $BDE4
-  $E439: CPX $BD
-  $E43A: LDA $FFC0,X
-  $E43B: CPY #$FF
-  $E43C: .db $FF
-  $E43D: ORA $0673
-  $E43E: .db $73
-  $E43F: ASL $29
-  $E440: AND #$37
-  $E441: .db $37
-  $E442: STA $0673
-  $E443: .db $73
-  $E444: ASL $AD
-  $E445: LDA $06CC
-  $E446: CPY $2906
-  $E447: ASL $29
-  $E448: AND #$37
-  $E449: .db $37
-  $E44A: STA $06CC
-  $E44B: CPY $A906
-  $E44C: ASL $A9
+  $E41F: LDX  $0533                     ; AE 33 05
+  $E422: CPX  #$03                      ; E0 03
+  $E424: BEQ  $E445                     ; F0 1F
+  $E426: LDA  $0673                     ; AD 73 06
+  $E429: BIT  $FFC3                     ; 2C C3 FF
+  $E42C: BEQ  $E43A                     ; F0 0C
+  $E42E: LDA  $FFC0,X                   ; BD C0 FF
+  $E431: ORA  $0673                     ; 0D 73 06
+  $E434: STA  $0673                     ; 8D 73 06
+  $E437: JMP  $E44D                     ; 4C 4D E4
+
+sub_E43A:
+  $E43A: LDA  $FFC0,X                   ; BD C0 FF
+  $E43D: ORA  $0673                     ; 0D 73 06
+  $E440: AND  #$37                      ; 29 37
+  $E442: STA  $0673                     ; 8D 73 06
+
+sub_E445:
+  $E445: LDA  $06CC                     ; AD CC 06
+  $E448: AND  #$37                      ; 29 37
+  $E44A: STA  $06CC                     ; 8D CC 06
 
 sub_E44D:
-  $E44D: LDA #$FF
-  $E44E: .db $FF
-  $E44F: STA $0670
-  $E450: BVS $2458
-  $E451: ASL $4C
-  $E452: JMP $E168
-  $E453: PLA
-  $E454: SBC $A9,X
+  $E44D: LDA  #$FF                      ; A9 FF
+  $E44F: STA  $0670                     ; 8D 70 06
+  $E452: JMP  $E168                     ; 4C 68 E1
 
 sub_E455:
-  $E455: LDA #$59
-  $E456: EOR $6A8D,Y
-  $E457: STA $066A
-  $E458: ROR A
-  $E459: ASL $A9
-  $E45A: LDA #$91
-  $E45B: STA $8D,Y
-  $E45C: STA $066B
-  $E45D: .db $6B
-  $E45E: ASL $20
-  $E45F: JSR $DFBA
-  $E460: TSX
-  $E461: .db $DF
-  $E462: JSR $DFB1
-  $E463: LDA $DF,Y
-  $E464: .db $DF
-  $E465: LDX $050E
-  $E466: ASL $BD05
-  $E467: ORA $BD
-  $E468: LDA $EBEF,X
-  $E469: .db $EF
-  $E46A: .db $EB
-  $E46B: STA $0514
-  $E46C: .db $14
-  $E46D: ORA $A9
-  $E46E: LDA #$00
-  $E46F: BRK
-  $E470: STA $0515
-  $E471: ORA $05,X
-  $E472: ORA $20
-  $E473: JSR $EBDB
-  $E474: .db $DB
-  $E475: .db $EB
-  $E476: JSR $EB39
-  $E477: AND $A9EB,Y
-  $E478: .db $EB
-  $E479: LDA #$00
-  $E47A: BRK
-  $E47B: STA $0672
-  $E47C: .db $72
-  $E47D: ASL $20
-  $E47E: JSR $EC6D
-  $E47F: ADC $20EC
-  $E480: CPX $B820
-  $E481: JSR $ECB8
-  $E482: CLV
-  $E483: CPX $9220
-  $E484: JSR $DF92
-  $E485: .db $92
-  $E486: .db $DF
-  $E487: LDA #$04
-  $E488: .db $04
-  $E489: JSR $E5DB
-  $E48A: .db $DB
-  $E48B: SBC $20
-  $E48C: JSR $E5EC
-  $E48D: CPX $A9E5
-  $E48E: SBC $A9
-  $E48F: LDA #$02
-  $E490: .db $02
-  $E491: JSR $E5FF
-  $E492: .db $FF
-  $E493: SBC $20
-  $E494: JSR $E610
-  $E495: BPL $247D
-  $E496: INC $60
-  $E497: RTS
+  $E455: LDA  #$59                      ; A9 59
+  $E457: STA  $066A                     ; 8D 6A 06
+  $E45A: LDA  #$91                      ; A9 91
+  $E45C: STA  $066B                     ; 8D 6B 06
+
+sub_E45F:
+  $E45F: JSR  $DFBA                     ; 20 BA DF
+  $E462: JSR  $DFB1                     ; 20 B1 DF
+  $E465: LDX  $050E                     ; AE 0E 05
+  $E468: LDA  $EBEF,X                   ; BD EF EB
+  $E46B: STA  $0514                     ; 8D 14 05
+  $E46E: LDA  #$00                      ; A9 00
+  $E470: STA  $0515                     ; 8D 15 05
+  $E473: JSR  $EBDB                     ; 20 DB EB
+  $E476: JSR  $EB39                     ; 20 39 EB
+  $E479: LDA  #$00                      ; A9 00
+  $E47B: STA  $0672                     ; 8D 72 06
+  $E47E: JSR  $EC6D                     ; 20 6D EC
+  $E481: JSR  $ECB8                     ; 20 B8 EC
+  $E484: JSR  $DF92                     ; 20 92 DF
+  $E487: LDA  #$04                      ; A9 04
+  $E489: JSR  $E5DB                     ; 20 DB E5
+  $E48C: JSR  $E5EC                     ; 20 EC E5
+  $E48F: LDA  #$02                      ; A9 02
+  $E491: JSR  $E5FF                     ; 20 FF E5
+  $E494: JSR  $E610                     ; 20 10 E6
+  $E497: RTS                            ; 60
 
 sub_E498:
-  $E498: JSR $DFBA
-  $E499: TSX
-  $E49A: .db $DF
-  $E49B: LDA #$01
-  $E49C: ORA $8D,X
-  $E49D: STA $0514
-  $E49E: .db $14
-  $E49F: ORA $A9
-  $E4A0: LDA #$5C
-  $E4A1: .db $5C
-  $E4A2: JSR $E7B7
-  $E4A3: .db $B7
-  $E4A4: .db $E7
-  $E4A5: JMP $E484
-  $E4A6: STY $E4
-  $E4A7: CPX $20
+  $E498: JSR  $DFBA                     ; 20 BA DF
+  $E49B: LDA  #$01                      ; A9 01
+  $E49D: STA  $0514                     ; 8D 14 05
+  $E4A0: LDA  #$5C                      ; A9 5C
+  $E4A2: JSR  $E7B7                     ; 20 B7 E7
+  $E4A5: JMP  $E484                     ; 4C 84 E4
 
 sub_E4A8:
-  $E4A8: JSR $DFBA
-  $E4A9: TSX
-  $E4AA: .db $DF
-  $E4AB: LDA #$03
-  $E4AC: .db $03
-  $E4AD: STA $0514
-  $E4AE: .db $14
-  $E4AF: ORA $A9
-  $E4B0: LDA #$7A
-  $E4B1: .db $7A
-  $E4B2: JSR $E7B7
-  $E4B3: .db $B7
-  $E4B4: .db $E7
-  $E4B5: JMP $E484
-  $E4B6: STY $E4
-  $E4B7: CPX $A9
+  $E4A8: JSR  $DFBA                     ; 20 BA DF
+  $E4AB: LDA  #$03                      ; A9 03
+  $E4AD: STA  $0514                     ; 8D 14 05
+  $E4B0: LDA  #$7A                      ; A9 7A
+  $E4B2: JSR  $E7B7                     ; 20 B7 E7
+  $E4B5: JMP  $E484                     ; 4C 84 E4
 
 sub_E4B8:
-  $E4B8: LDA #$99
-  $E4B9: STA $6A8D,Y
-  $E4BA: STA $066A
-  $E4BB: ROR A
-  $E4BC: ASL $A9
-  $E4BD: LDA #$2B
-  $E4BE: .db $2B
-  $E4BF: BNE $24C8
-  $E4C0: .db $07
+  $E4B8: LDA  #$99                      ; A9 99
+  $E4BA: STA  $066A                     ; 8D 6A 06
+  $E4BD: LDA  #$2B                      ; A9 2B
+  $E4BF: BNE  $E4C8                     ; D0 07
 
 sub_E4C1:
-  $E4C1: LDA #$7D
-  $E4C2: ADC $6A8D,X
-  $E4C3: STA $066A
-  $E4C4: ROR A
-  $E4C5: ASL $A9
-  $E4C6: LDA #$7E
-  $E4C7: ROR $6B8D,X
-  $E4C8: STA $066B
-  $E4C9: .db $6B
-  $E4CA: ASL $4C
-  $E4CB: JMP $E45F
-  $E4CC: .db $5F
-  $E4CD: CPX $AD
+  $E4C1: LDA  #$7D                      ; A9 7D
+  $E4C3: STA  $066A                     ; 8D 6A 06
+  $E4C6: LDA  #$7E                      ; A9 7E
+  $E4C8: STA  $066B                     ; 8D 6B 06
+  $E4CB: JMP  $E45F                     ; 4C 5F E4
 
 sub_E4CE:
-  $E4CE: LDA $0533
-  $E4CF: .db $33
-  $E4D0: ORA $AA
-  $E4D1: TAX
-  $E4D2: TAY
-  $E4D3: JSR $FB9F
-  $E4D4: .db $9F
-  $E4D5: .db $FB
-  $E4D6: RTS
+  $E4CE: LDA  $0533                     ; AD 33 05
+  $E4D1: TAX                            ; AA
+  $E4D2: TAY                            ; A8
+  $E4D3: JSR  $FB9F                     ; 20 9F FB
+  $E4D6: RTS                            ; 60
 
 sub_E4D7:
-  $E4D7: LDX $067D
-  $E4D8: ADC $BD06,X
-  $E4D9: ASL $BD
-  $E4DA: LDA $E4E0,X
-  $E4DB: CPX #$E4
-  $E4DC: CPX $85
-  $E4DD: STA $02
-  $E4DE: .db $02
-  $E4DF: RTS
+  $E4D7: LDX  $067D                     ; AE 7D 06
+  $E4DA: LDA  $E4E0,X                   ; BD E0 E4
+  $E4DD: STA  $02                       ; 85 02
+  $E4DF: RTS                            ; 60
 
 sub_E4F2:
-  $E4F2: LDA #$01
-  $E4F3: ORA $8D,X
-  $E4F4: STA $0514
-  $E4F5: .db $14
-  $E4F6: ORA $20
-  $E4F7: JSR $DFBA
-  $E4F8: TSX
-  $E4F9: .db $DF
-  $E4FA: LDA #$5C
-  $E4FB: .db $5C
-  $E4FC: JSR $E7B3
-  $E4FD: .db $B3
-  $E4FE: .db $E7
-  $E4FF: LDA #$10
-  $E500: BPL $2522
-  $E501: JSR $E726
-  $E502: ROL $E7
-  $E503: .db $E7
-  $E504: RTS
+  $E4F2: LDA  #$01                      ; A9 01
+  $E4F4: STA  $0514                     ; 8D 14 05
+  $E4F7: JSR  $DFBA                     ; 20 BA DF
+  $E4FA: LDA  #$5C                      ; A9 5C
+  $E4FC: JSR  $E7B3                     ; 20 B3 E7
+  $E4FF: LDA  #$10                      ; A9 10
+  $E501: JSR  $E726                     ; 20 26 E7
+  $E504: RTS                            ; 60
 
 sub_E589:
-  $E589: STA $0639
-  $E58A: AND $A906,Y
-  $E58B: ASL $A9
-  $E58C: LDA #$01
-  $E58D: ORA $8D,X
-  $E58E: STA $0679
-  $E58F: ADC $AD06,Y
-  $E590: ASL $AD
-  $E591: LDA $0679
-  $E592: ADC $D006,Y
-  $E593: ASL $D0
-  $E594: BNE $2591
-  $E595: .db $FB
-  $E596: LDA #$04
-  $E597: .db $04
-  $E598: STA $063E
-  $E599: ROL $AD06,X
-  $E59A: ASL $AD
-  $E59B: LDA $0639
-  $E59C: AND $8D06,Y
-  $E59D: ASL $8D
-  $E59E: STA $FEFF
-  $E59F: .db $FF
-  $E5A0: INC $8D4A,X
-  $E5A1: LSR A
-  $E5A2: STA $FEFF
-  $E5A3: .db $FF
-  $E5A4: INC $8D4A,X
-  $E5A5: LSR A
-  $E5A6: STA $FEFF
-  $E5A7: .db $FF
-  $E5A8: INC $8D4A,X
-  $E5A9: LSR A
-  $E5AA: STA $FEFF
-  $E5AB: .db $FF
-  $E5AC: INC $8D4A,X
-  $E5AD: LSR A
-  $E5AE: STA $FEFF
-  $E5AF: .db $FF
-  $E5B0: INC $00A9,X
-  $E5B1: LDA #$00
-  $E5B2: BRK
-  $E5B3: STA $063E
-  $E5B4: ROL $6006,X
-  $E5B5: ASL $60
-  $E5B6: RTS
+  $E589: STA  $0639                     ; 8D 39 06
+  $E58C: LDA  #$01                      ; A9 01
+  $E58E: STA  $0679                     ; 8D 79 06
+  $E591: LDA  $0679                     ; AD 79 06
+  $E594: BNE  $E591                     ; D0 FB
+  $E596: LDA  #$04                      ; A9 04
+  $E598: STA  $063E                     ; 8D 3E 06
+  $E59B: LDA  $0639                     ; AD 39 06
+  $E59E: STA  $FEFF                     ; 8D FF FE
+  $E5A1: LSR  A                         ; 4A
+  $E5A2: STA  $FEFF                     ; 8D FF FE
+  $E5A5: LSR  A                         ; 4A
+  $E5A6: STA  $FEFF                     ; 8D FF FE
+  $E5A9: LSR  A                         ; 4A
+  $E5AA: STA  $FEFF                     ; 8D FF FE
+  $E5AD: LSR  A                         ; 4A
+  $E5AE: STA  $FEFF                     ; 8D FF FE
+  $E5B1: LDA  #$00                      ; A9 00
+  $E5B3: STA  $063E                     ; 8D 3E 06
+  $E5B6: RTS                            ; 60
 
 sub_E5B7:
-  $E5B7: STA $063A
-  $E5B8: .db $3A
-  $E5B9: ASL $A9
-  $E5BA: LDA #$04
-  $E5BB: .db $04
-  $E5BC: STA $063F
-  $E5BD: .db $3F
-  $E5BE: ASL $AD
-  $E5BF: LDA $063A
-  $E5C0: .db $3A
-  $E5C1: ASL $8D
-  $E5C2: STA $FEFF
-  $E5C3: .db $FF
-  $E5C4: INC $8D4A,X
-  $E5C5: LSR A
-  $E5C6: STA $FEFF
-  $E5C7: .db $FF
-  $E5C8: INC $8D4A,X
-  $E5C9: LSR A
-  $E5CA: STA $FEFF
-  $E5CB: .db $FF
-  $E5CC: INC $8D4A,X
-  $E5CD: LSR A
-  $E5CE: STA $FEFF
-  $E5CF: .db $FF
-  $E5D0: INC $8D4A,X
-  $E5D1: LSR A
-  $E5D2: STA $FEFF
-  $E5D3: .db $FF
-  $E5D4: INC $00A9,X
-  $E5D5: LDA #$00
-  $E5D6: BRK
-  $E5D7: STA $063F
-  $E5D8: .db $3F
-  $E5D9: ASL $60
-  $E5DA: RTS
+  $E5B7: STA  $063A                     ; 8D 3A 06
+  $E5BA: LDA  #$04                      ; A9 04
+  $E5BC: STA  $063F                     ; 8D 3F 06
+  $E5BF: LDA  $063A                     ; AD 3A 06
+  $E5C2: STA  $FEFF                     ; 8D FF FE
+  $E5C5: LSR  A                         ; 4A
+  $E5C6: STA  $FEFF                     ; 8D FF FE
+  $E5C9: LSR  A                         ; 4A
+  $E5CA: STA  $FEFF                     ; 8D FF FE
+  $E5CD: LSR  A                         ; 4A
+  $E5CE: STA  $FEFF                     ; 8D FF FE
+  $E5D1: LSR  A                         ; 4A
+  $E5D2: STA  $FEFF                     ; 8D FF FE
+  $E5D5: LDA  #$00                      ; A9 00
+  $E5D7: STA  $063F                     ; 8D 3F 06
+  $E5DA: RTS                            ; 60
 
 sub_E5DB:
-  $E5DB: STA $057E
-  $E5DC: ROR $AD05,X
-  $E5DD: ORA $AD
-  $E5DE: LDA $057D
-  $E5DF: ADC $0905,X
-  $E5E0: ORA $09
-  $E5E1: ORA #$01
-  $E5E2: ORA $8D,X
-  $E5E3: STA $057D
-  $E5E4: ADC $AD05,X
-  $E5E5: ORA $AD
-  $E5E6: LDA $057D
-  $E5E7: ADC $D005,X
-  $E5E8: ORA $D0
-  $E5E9: BNE $25E6
-  $E5EA: .db $FB
-  $E5EB: RTS
+  $E5DB: STA  $057E                     ; 8D 7E 05
+  $E5DE: LDA  $057D                     ; AD 7D 05
+  $E5E1: ORA  #$01                      ; 09 01
+  $E5E3: STA  $057D                     ; 8D 7D 05
+  $E5E6: LDA  $057D                     ; AD 7D 05
+  $E5E9: BNE  $E5E6                     ; D0 FB
+  $E5EB: RTS                            ; 60
 
 sub_E5EC:
-  $E5EC: LDA $0538
-  $E5ED: SEC
-  $E5EE: ORA $09
-  $E5EF: ORA #$01
-  $E5F0: ORA $8D,X
-  $E5F1: STA $0538
-  $E5F2: SEC
-  $E5F3: ORA $A9
-  $E5F4: LDA #$01
-  $E5F5: ORA $8D,X
-  $E5F6: STA $053A
-  $E5F7: .db $3A
-  $E5F8: ORA $AD
-  $E5F9: LDA $0538
-  $E5FA: SEC
-  $E5FB: ORA $D0
-  $E5FC: BNE $25F9
-  $E5FD: .db $FB
-  $E5FE: RTS
+  $E5EC: LDA  $0538                     ; AD 38 05
+  $E5EF: ORA  #$01                      ; 09 01
+  $E5F1: STA  $0538                     ; 8D 38 05
+  $E5F4: LDA  #$01                      ; A9 01
+  $E5F6: STA  $053A                     ; 8D 3A 05
+  $E5F9: LDA  $0538                     ; AD 38 05
+  $E5FC: BNE  $E5F9                     ; D0 FB
+  $E5FE: RTS                            ; 60
 
 sub_E5FF:
-  $E5FF: STA $057F
-  $E600: .db $7F
-  $E601: ORA $AD
-  $E602: LDA $057D
-  $E603: ADC $0905,X
-  $E604: ORA $09
-  $E605: ORA #$02
-  $E606: .db $02
-  $E607: STA $057D
-  $E608: ADC $AD05,X
-  $E609: ORA $AD
-  $E60A: LDA $057D
-  $E60B: ADC $D005,X
-  $E60C: ORA $D0
-  $E60D: BNE $260A
-  $E60E: .db $FB
-  $E60F: RTS
+  $E5FF: STA  $057F                     ; 8D 7F 05
+  $E602: LDA  $057D                     ; AD 7D 05
+  $E605: ORA  #$02                      ; 09 02
+  $E607: STA  $057D                     ; 8D 7D 05
+  $E60A: LDA  $057D                     ; AD 7D 05
+  $E60D: BNE  $E60A                     ; D0 FB
+  $E60F: RTS                            ; 60
 
 sub_E610:
-  $E610: LDA $0538
-  $E611: SEC
-  $E612: ORA $09
-  $E613: ORA #$02
-  $E614: .db $02
-  $E615: STA $0538
-  $E616: SEC
-  $E617: ORA $A9
-  $E618: LDA #$01
-  $E619: ORA $8D,X
-  $E61A: STA $055B
-  $E61B: .db $5B
-  $E61C: ORA $AD
-  $E61D: LDA $0538
-  $E61E: SEC
-  $E61F: ORA $D0
-  $E620: BNE $261D
-  $E621: .db $FB
-  $E622: RTS
+  $E610: LDA  $0538                     ; AD 38 05
+  $E613: ORA  #$02                      ; 09 02
+  $E615: STA  $0538                     ; 8D 38 05
+  $E618: LDA  #$01                      ; A9 01
+  $E61A: STA  $055B                     ; 8D 5B 05
+  $E61D: LDA  $0538                     ; AD 38 05
+  $E620: BNE  $E61D                     ; D0 FB
+  $E622: RTS                            ; 60
 
 sub_E623:
-  $E623: LDA $050E
-  $E624: ASL $C905
-  $E625: ORA $C9
-  $E626: CMP #$0A
-  $E627: ASL A
-  $E628: BNE $2633
-  $E629: ORA #$AD
-  $E62A: LDA $06D3
-  $E62B: .db $D3
-  $E62C: ASL $F0
-  $E62D: BEQ $2633
-  $E62E: .db $04
-  $E62F: LDX #$02
-  $E630: .db $02
-  $E631: BNE $2636
-  $E632: .db $03
-  $E633: LDX $050E
-  $E634: ASL $BD05
-  $E635: ORA $BD
-  $E636: LDA $E63D,X
-  $E637: AND $8DE6,X
-  $E638: INC $8D
-  $E639: STA $0632
-  $E63A: .db $32
-  $E63B: ASL $60
-  $E63C: RTS
+  $E623: LDA  $050E                     ; AD 0E 05
+  $E626: CMP  #$0A                      ; C9 0A
+  $E628: BNE  $E633                     ; D0 09
+  $E62A: LDA  $06D3                     ; AD D3 06
+  $E62D: BEQ  $E633                     ; F0 04
+  $E62F: LDX  #$02                      ; A2 02
+  $E631: BNE  $E636                     ; D0 03
+
+sub_E633:
+  $E633: LDX  $050E                     ; AE 0E 05
+
+sub_E636:
+  $E636: LDA  $E63D,X                   ; BD 3D E6
+  $E639: STA  $0632                     ; 8D 32 06
+  $E63C: RTS                            ; 60
 
 sub_E64F:
-  $E64F: LDX $0533
-  $E650: .db $33
-  $E651: ORA $BD
-  $E652: LDA $E659,X
-  $E653: EOR $8DE6,Y
-  $E654: INC $8D
-  $E655: STA $0633
-  $E656: .db $33
-  $E657: ASL $60
-  $E658: RTS
+  $E64F: LDX  $0533                     ; AE 33 05
+  $E652: LDA  $E659,X                   ; BD 59 E6
+  $E655: STA  $0633                     ; 8D 33 06
+  $E658: RTS                            ; 60
 
 sub_E65F:
-  $E65F: LDX $050E
-  $E660: ASL $BD05
-  $E661: ORA $BD
-  $E662: LDA $E669,X
-  $E663: ADC #$E6
-  $E664: INC $8D
-  $E665: STA $0630
-  $E666: BMI $266E
-  $E667: ASL $60
-  $E668: RTS
+  $E65F: LDX  $050E                     ; AE 0E 05
+  $E662: LDA  $E669,X                   ; BD 69 E6
+  $E665: STA  $0630                     ; 8D 30 06
+  $E668: RTS                            ; 60
 
 sub_E67B:
-  $E67B: LDA $0639
-  $E67C: AND $8D06,Y
-  $E67D: ASL $8D
-  $E67E: STA $06D8
-  $E67F: CLD
-  $E680: ASL $A9
-  $E681: LDA #$05
-  $E682: ORA $20
-  $E683: JSR $E589
-  $E684: .db $89
-  $E685: SBC $20
-  $E686: JSR $AF2F
-  $E687: .db $2F
-  $E688: .db $AF
-  $E689: LDA $06D8
-  $E68A: CLD
-  $E68B: ASL $20
-  $E68C: JSR $E589
-  $E68D: .db $89
-  $E68E: SBC $60
-  $E68F: RTS
+  $E67B: LDA  $0639                     ; AD 39 06
+  $E67E: STA  $06D8                     ; 8D D8 06
+  $E681: LDA  #$05                      ; A9 05
+  $E683: JSR  $E589                     ; 20 89 E5
+  $E686: JSR  $AF2F                     ; 20 2F AF
+  $E689: LDA  $06D8                     ; AD D8 06
+  $E68C: JSR  $E589                     ; 20 89 E5
+  $E68F: RTS                            ; 60
 
 sub_E690:
-  $E690: LDA #$05
-  $E691: ORA $20
-  $E692: JSR $E589
-  $E693: .db $89
-  $E694: SBC $4C
-  $E695: JMP $AF9D
-  $E696: STA $A0AF,X
-  $E697: .db $AF
+  $E690: LDA  #$05                      ; A9 05
+  $E692: JSR  $E589                     ; 20 89 E5
+  $E695: JMP  $AF9D                     ; 4C 9D AF
 
 sub_E698:
-  $E698: LDY #$FF
-  $E699: .db $FF
-  $E69A: STY $9D
-  $E69B: STA $850A,X
-  $E69C: ASL A
-  $E69D: STA $93
-  $E69E: .db $93
-  $E69F: PLA
-  $E6A0: STA $97
-  $E6A1: .db $97
-  $E6A2: PLA
-  $E6A3: STA $98
-  $E6A4: TYA
-  $E6A5: CLC
-  $E6A6: LDA $97
-  $E6A7: .db $97
-  $E6A8: ADC #$01
-  $E6A9: ORA $85,X
-  $E6AA: STA $97
-  $E6AB: .db $97
-  $E6AC: LDA $98
-  $E6AD: TYA
-  $E6AE: ADC #$00
-  $E6AF: BRK
-  $E6B0: STA $98
-  $E6B1: TYA
-  $E6B2: LDY $93
-  $E6B3: .db $93
-  $E6B4: LDA $97,Y
-  $E6B5: .db $97
-  $E6B6: STA $91
-  $E6B7: STA $C8,Y
-  $E6B8: INY
-  $E6B9: LDA $97,Y
-  $E6BA: .db $97
-  $E6BB: STA $92
-  $E6BC: .db $92
-  $E6BD: LDY #$00
-  $E6BE: BRK
-  $E6BF: STY $9D
-  $E6C0: STA $916C,X
-  $E6C1: JMP $0091
-  $E6C2: STA $00,Y
-  $E6C3: BRK
-  $E6C4: CMP #$00
-  $E6C5: BRK
-  $E6C6: BEQ $26EF
-  $E6C7: .db $27
-  $E6C8: BIT $FFC0
-  $E6C9: CPY #$FF
-  $E6CA: .db $FF
-  $E6CB: BNE $26F3
-  $E6CC: ROL $2C
-  $E6CD: BIT $FFC1
-  $E6CE: CMP $FF,X
-  $E6CF: .db $FF
-  $E6D0: BNE $26F7
-  $E6D1: AND $2C
-  $E6D2: BIT $FFC2
-  $E6D3: .db $C2
-  $E6D4: .db $FF
-  $E6D5: BNE $26FC
-  $E6D6: AND $2C
-  $E6D7: BIT $FFC3
-  $E6D8: .db $C3
-  $E6D9: .db $FF
-  $E6DA: BNE $2701
-  $E6DB: AND $2C
-  $E6DC: BIT $FFC4
-  $E6DD: CPY $FF
-  $E6DE: .db $FF
-  $E6DF: BNE $2706
-  $E6E0: AND $2C
-  $E6E1: BIT $FFC5
-  $E6E2: CMP $FF
-  $E6E3: .db $FF
-  $E6E4: BNE $270B
-  $E6E5: AND $2C
-  $E6E6: BIT $FFC6
-  $E6E7: DEC $FF
-  $E6E8: .db $FF
-  $E6E9: BNE $2710
-  $E6EA: AND $A9
-  $E6EB: LDA #$08
-  $E6EC: PHP
-  $E6ED: BNE $2698
-  $E6EE: LDA #$A9
-  $E6EF: LDA #$00
-  $E6F0: BRK
-  $E6F1: BNE $2698
-  $E6F2: LDA $A9
-  $E6F3: LDA #$01
-  $E6F4: ORA $D0,X
-  $E6F5: BNE $2698
-  $E6F6: LDA $A9,X
-  $E6F7: LDA #$02
-  $E6F8: .db $02
-  $E6F9: JMP $E698
-  $E6FA: TYA
-  $E6FB: INC $A9
-  $E6FC: LDA #$03
-  $E6FD: .db $03
-  $E6FE: JMP $E698
-  $E6FF: TYA
-  $E700: INC $A9
-  $E701: LDA #$04
-  $E702: .db $04
-  $E703: JMP $E698
-  $E704: TYA
-  $E705: INC $A9
-  $E706: LDA #$05
-  $E707: ORA $4C
-  $E708: JMP $E698
-  $E709: TYA
-  $E70A: INC $A9
-  $E70B: LDA #$06
-  $E70C: ASL $4C
-  $E70D: JMP $E698
-  $E70E: TYA
-  $E70F: INC $A9
-  $E710: LDA #$07
-  $E711: .db $07
-  $E712: JMP $E698
-  $E713: TYA
-  $E714: INC $A2
+  $E698: LDY  #$FF                      ; A0 FF
+  $E69A: STY  $9D                       ; 84 9D
+  $E69C: ASL  A                         ; 0A
+  $E69D: STA  $93                       ; 85 93
+  $E69F: PLA                            ; 68
+  $E6A0: STA  $97                       ; 85 97
+  $E6A2: PLA                            ; 68
+  $E6A3: STA  $98                       ; 85 98
+  $E6A5: CLC                            ; 18
+  $E6A6: LDA  $97                       ; A5 97
+  $E6A8: ADC  #$01                      ; 69 01
+  $E6AA: STA  $97                       ; 85 97
+  $E6AC: LDA  $98                       ; A5 98
+  $E6AE: ADC  #$00                      ; 69 00
+  $E6B0: STA  $98                       ; 85 98
+  $E6B2: LDY  $93                       ; A4 93
+  $E6B4: LDA  $97,Y                     ; B1 97
+  $E6B6: STA  $91                       ; 85 91
+  $E6B8: INY                            ; C8
+  $E6B9: LDA  $97,Y                     ; B1 97
+  $E6BB: STA  $92                       ; 85 92
+  $E6BD: LDY  #$00                      ; A0 00
+  $E6BF: STY  $9D                       ; 84 9D
+  $E6C1: JMP  $0091                     ; 6C 91 00
 
 sub_E715:
-  $E715: LDX #$00
-  $E716: BRK
-  $E717: LDY #$40
-  $E718: RTI
+  $E715: LDX  #$00                      ; A2 00
+  $E717: LDY  #$40                      ; A0 40
 
 sub_E719:
-  $E719: LDA #$F0
-  $E71A: BEQ $26B9
-  $E71B: STA $0700,X
-  $E71C: BRK
-  $E71D: .db $07
-  $E71E: INX
-  $E71F: INX
-  $E720: INX
-  $E721: INX
-  $E722: DEY
-  $E723: BNE $271B
-  $E724: INC $60,X
-  $E725: RTS
+  $E719: LDA  #$F0                      ; A9 F0
+  $E71B: STA  $0700,X                   ; 9D 00 07
+  $E71E: INX                            ; E8
+  $E71F: INX                            ; E8
+  $E720: INX                            ; E8
+  $E721: INX                            ; E8
+  $E722: DEY                            ; 88
+  $E723: BNE  $E71B                     ; D0 F6
+  $E725: RTS                            ; 60
 
 sub_E726:
-  $E726: STA $0504
-  $E727: .db $04
-  $E728: ORA $A9
-  $E729: LDA #$00
-  $E72A: BRK
-  $E72B: STA $0505
-  $E72C: ORA $05
-  $E72D: ORA $8D
-  $E72E: STA $0506
-  $E72F: ASL $05
-  $E730: ORA $AD
-  $E731: LDA $0505
-  $E732: ORA $05
-  $E733: ORA $EE
-  $E734: INC $0505
-  $E735: ORA $05
-  $E736: ORA $C9
-  $E737: CMP #$00
-  $E738: BRK
-  $E739: BNE $2731
-  $E73A: INC $EE,X
-  $E73B: INC $0506
-  $E73C: ASL $05
-  $E73D: ORA $AD
-  $E73E: LDA $0506
-  $E73F: ASL $05
-  $E740: ORA $CD
-  $E741: CMP $0504
-  $E742: .db $04
-  $E743: ORA $D0
-  $E744: BNE $2731
-  $E745: .db $EB
-  $E746: RTS
+  $E726: STA  $0504                     ; 8D 04 05
+  $E729: LDA  #$00                      ; A9 00
+  $E72B: STA  $0505                     ; 8D 05 05
+  $E72E: STA  $0506                     ; 8D 06 05
+  $E731: LDA  $0505                     ; AD 05 05
+  $E734: INC  $0505                     ; EE 05 05
+  $E737: CMP  #$00                      ; C9 00
+  $E739: BNE  $E731                     ; D0 F6
+  $E73B: INC  $0506                     ; EE 06 05
+  $E73E: LDA  $0506                     ; AD 06 05
+  $E741: CMP  $0504                     ; CD 04 05
+  $E744: BNE  $E731                     ; D0 EB
+  $E746: RTS                            ; 60
 
 sub_E747:
-  $E747: LDA #$80
-  $E748: .db $80
-  $E749: STA $06BF
-  $E74A: .db $BF
-  $E74B: ASL $AD
-  $E74C: LDA $06BF
-  $E74D: .db $BF
-  $E74E: ASL $C9
-  $E74F: CMP #$01
-  $E750: ORA $D0,X
-  $E751: BNE $274C
-  $E752: SBC $A960,Y
-  $E753: RTS
+  $E747: LDA  #$80                      ; A9 80
+  $E749: STA  $06BF                     ; 8D BF 06
+  $E74C: LDA  $06BF                     ; AD BF 06
+  $E74F: CMP  #$01                      ; C9 01
+  $E751: BNE  $E74C                     ; D0 F9
+  $E753: RTS                            ; 60
 
 sub_E754:
-  $E754: LDA #$80
-  $E755: .db $80
-  $E756: STA $06C0
-  $E757: CPY #$06
-  $E758: ASL $AD
-  $E759: LDA $06C0
-  $E75A: CPY #$06
-  $E75B: ASL $C9
-  $E75C: CMP #$01
-  $E75D: ORA $D0,X
-  $E75E: BNE $2759
-  $E75F: SBC $A960,Y
-  $E760: RTS
+  $E754: LDA  #$80                      ; A9 80
+  $E756: STA  $06C0                     ; 8D C0 06
+  $E759: LDA  $06C0                     ; AD C0 06
+  $E75C: CMP  #$01                      ; C9 01
+  $E75E: BNE  $E759                     ; D0 F9
+  $E760: RTS                            ; 60
 
 sub_E7B3:
-  $E7B3: LDX #$FF
-  $E7B4: .db $FF
-  $E7B5: BNE $27B9
-  $E7B6: .db $02
+  $E7B3: LDX  #$FF                      ; A2 FF
+  $E7B5: BNE  $E7B9                     ; D0 02
 
 sub_E7B7:
-  $E7B7: LDX #$00
-  $E7B8: BRK
-  $E7B9: STX $0672
-  $E7BA: .db $72
-  $E7BB: ASL $8D
-  $E7BC: STA $066A
-  $E7BD: ROR A
-  $E7BE: ASL $20
-  $E7BF: JSR $EC6D
-  $E7C0: ADC $60EC
-  $E7C1: CPX $A260
-  $E7C2: RTS
+  $E7B7: LDX  #$00                      ; A2 00
+  $E7B9: STX  $0672                     ; 8E 72 06
+  $E7BC: STA  $066A                     ; 8D 6A 06
+  $E7BF: JSR  $EC6D                     ; 20 6D EC
+  $E7C2: RTS                            ; 60
 
 sub_E7D3:
-  $E7D3: LDA #$00
-  $E7D4: BRK
-  $E7D5: STA $06AC
-  $E7D6: LDY $8D06
-  $E7D7: ASL $8D
-  $E7D8: STA $06B5
-  $E7D9: LDA $06,X
-  $E7DA: ASL $AD
-  $E7DB: LDA $FFD4
-  $E7DC: .db $D4
-  $E7DD: .db $FF
-  $E7DE: STA $C1
-  $E7DF: CMP $AD,X
-  $E7E0: LDA $FFD5
-  $E7E1: CMP $FF,X
-  $E7E2: .db $FF
-  $E7E3: STA $C2
-  $E7E4: .db $C2
-  $E7E5: RTS
+  $E7D3: LDA  #$00                      ; A9 00
+  $E7D5: STA  $06AC                     ; 8D AC 06
+  $E7D8: STA  $06B5                     ; 8D B5 06
+  $E7DB: LDA  $FFD4                     ; AD D4 FF
+  $E7DE: STA  $C1                       ; 85 C1
+  $E7E0: LDA  $FFD5                     ; AD D5 FF
+  $E7E3: STA  $C2                       ; 85 C2
+  $E7E5: RTS                            ; 60
 
 sub_E809:
-  $E809: LDA $D9
-  $E80A: CMP $A948,Y
-  $E80B: PHA
-  $E80C: LDA #$00
-  $E80D: BRK
-  $E80E: STA $D9
-  $E80F: CMP $C968,Y
-  $E810: PLA
-  $E811: CMP #$00
-  $E812: BRK
-  $E813: RTS
+  $E809: LDA  $D9                       ; A5 D9
+  $E80B: PHA                            ; 48
+  $E80C: LDA  #$00                      ; A9 00
+  $E80E: STA  $D9                       ; 85 D9
+  $E810: PLA                            ; 68
+  $E811: CMP  #$00                      ; C9 00
+  $E813: RTS                            ; 60
 
 sub_E856:
-  $E856: LDA #$1E
-  $E857: ASL $018D,X
-  $E858: STA $2001 ; PPUMASK
-  $E859: ORA $20,X
-  $E85A: JSR $AC85
-  $E85B: STA $AC
-  $E85C: LDY $FFA9
-  $E85D: LDA #$FF
-  $E85E: .db $FF
-  $E85F: STA $9C
-  $E860: .db $9C
-  $E861: RTS
+  $E856: LDA  #$1E                      ; A9 1E
+  $E858: STA  $2001 ; PPUMASK           ; 8D 01 20
+  $E85B: STA  $AC                       ; 85 AC
+  $E85D: LDA  #$FF                      ; A9 FF
+  $E85F: STA  $9C                       ; 85 9C
+  $E861: RTS                            ; 60
 
 sub_E862:
-  $E862: LDA #$00
-  $E863: BRK
-  $E864: STA $2001 ; PPUMASK
-  $E865: ORA $20,X
-  $E866: JSR $AC85
-  $E867: STA $AC
-  $E868: LDY $A960
-  $E869: RTS
+  $E862: LDA  #$00                      ; A9 00
+  $E864: STA  $2001 ; PPUMASK           ; 8D 01 20
+  $E867: STA  $AC                       ; 85 AC
+  $E869: RTS                            ; 60
 
 sub_E86A:
-  $E86A: LDA #$00
-  $E86B: BRK
-  $E86C: STA $9C
-  $E86D: .db $9C
-  $E86E: LDA #$FF
-  $E86F: .db $FF
-  $E870: STA $050B
-  $E871: .db $0B
-  $E872: ORA $A9
-  $E873: LDA #$90
-  $E874: BCC $27FB
-  $E875: STA $AB
-  $E876: .db $AB
-  $E877: STA $2000 ; PPUCTRL
-  $E878: BRK
-  $E879: JSR $A960
-  $E87A: RTS
+  $E86A: LDA  #$00                      ; A9 00
+  $E86C: STA  $9C                       ; 85 9C
+  $E86E: LDA  #$FF                      ; A9 FF
+  $E870: STA  $050B                     ; 8D 0B 05
+  $E873: LDA  #$90                      ; A9 90
+  $E875: STA  $AB                       ; 85 AB
+  $E877: STA  $2000 ; PPUCTRL           ; 8D 00 20
+  $E87A: RTS                            ; 60
 
 sub_E87B:
-  $E87B: LDA #$00
-  $E87C: BRK
-  $E87D: STA $9C
-  $E87E: .db $9C
-  $E87F: LDA #$10
-  $E880: BPL $2807
-  $E881: STA $AB
-  $E882: .db $AB
-  $E883: STA $2000 ; PPUCTRL
-  $E884: BRK
-  $E885: JSR $A960
-  $E886: RTS
+  $E87B: LDA  #$00                      ; A9 00
+  $E87D: STA  $9C                       ; 85 9C
+  $E87F: LDA  #$10                      ; A9 10
+  $E881: STA  $AB                       ; 85 AB
+  $E883: STA  $2000 ; PPUCTRL           ; 8D 00 20
+  $E886: RTS                            ; 60
 
 sub_E887:
-  $E887: LDA #$F8
-  $E888: SED
-  $E889: STA $050A
-  $E88A: ASL A
-  $E88B: ORA $20
-  $E88C: JSR $E87B
-  $E88D: .db $7B
-  $E88E: INX
-  $E88F: JSR $E862
-  $E890: .db $62
-  $E891: INX
-  $E892: LDA $2002 ; PPUSTATUS
-  $E893: .db $02
-  $E894: JSR $C72C
-  $E895: BIT $FFC7
-  $E896: .db $C7
-  $E897: .db $FF
-  $E898: BNE $2892
-  $E899: SED
-  $E89A: LDA $2002 ; PPUSTATUS
-  $E89B: .db $02
-  $E89C: JSR $C72C
-  $E89D: BIT $FFC7
-  $E89E: .db $C7
-  $E89F: .db $FF
-  $E8A0: BEQ $289A
-  $E8A1: SED
-  $E8A2: LDA $2002 ; PPUSTATUS
-  $E8A3: .db $02
-  $E8A4: JSR $3FA9
-  $E8A5: LDA #$3F
-  $E8A6: .db $3F
-  $E8A7: STA $2006 ; PPUADDR
-  $E8A8: ASL $20
-  $E8A9: JSR $00A9
-  $E8AA: LDA #$00
-  $E8AB: BRK
-  $E8AC: STA $2006 ; PPUADDR
-  $E8AD: ASL $20
-  $E8AE: JSR $20A2
-  $E8AF: LDX #$20
-  $E8B0: JSR $0FA9
-  $E8B1: LDA #$0F
-  $E8B2: .db $0F
-  $E8B3: STA $2007 ; PPUDATA
-  $E8B4: .db $07
-  $E8B5: JSR $D0CA
-  $E8B6: DEX
-  $E8B7: BNE $28B3
-  $E8B8: .db $FA
-  $E8B9: LDA #$01
-  $E8BA: ORA $20,X
-  $E8BB: JSR $E5B7
-  $E8BC: .db $B7
-  $E8BD: SBC $20
-  $E8BE: JSR $A9A4
-  $E8BF: LDY $A9
-  $E8C0: LDA #$4C
-  $E8C1: JMP $E8D3
-  $E8C2: .db $D3
-  $E8C3: INX
+  $E887: LDA  #$F8                      ; A9 F8
+  $E889: STA  $050A                     ; 8D 0A 05
+  $E88C: JSR  $E87B                     ; 20 7B E8
+  $E88F: JSR  $E862                     ; 20 62 E8
+  $E892: LDA  $2002 ; PPUSTATUS         ; AD 02 20
+  $E895: BIT  $FFC7                     ; 2C C7 FF
+  $E898: BNE  $E892                     ; D0 F8
+  $E89A: LDA  $2002 ; PPUSTATUS         ; AD 02 20
+  $E89D: BIT  $FFC7                     ; 2C C7 FF
+  $E8A0: BEQ  $E89A                     ; F0 F8
+  $E8A2: LDA  $2002 ; PPUSTATUS         ; AD 02 20
+  $E8A5: LDA  #$3F                      ; A9 3F
+  $E8A7: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $E8AA: LDA  #$00                      ; A9 00
+  $E8AC: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $E8AF: LDX  #$20                      ; A2 20
+  $E8B1: LDA  #$0F                      ; A9 0F
+  $E8B3: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $E8B6: DEX                            ; CA
+  $E8B7: BNE  $E8B3                     ; D0 FA
+  $E8B9: LDA  #$01                      ; A9 01
+  $E8BB: JSR  $E5B7                     ; 20 B7 E5
+  $E8BE: JSR  $A9A4                     ; 20 A4 A9
+  $E8C1: JMP  $E8D3                     ; 4C D3 E8
 
 sub_E8C4:
-  $E8C4: LDA #$FD
-  $E8C5: SBC $02D0,X
-  $E8C6: BNE $28CA
-  $E8C7: .db $02
-  $E8C8: LDA #$F8
-  $E8C9: SED
-  $E8CA: STA $050A
-  $E8CB: ASL A
-  $E8CC: ORA $20
-  $E8CD: JSR $E87B
-  $E8CE: .db $7B
-  $E8CF: INX
-  $E8D0: JSR $E862
-  $E8D1: .db $62
-  $E8D2: INX
-  $E8D3: LDA $2002 ; PPUSTATUS
-  $E8D4: .db $02
-  $E8D5: JSR $0AAD
-  $E8D6: LDA $050A
-  $E8D7: ASL A
-  $E8D8: ORA $85
-  $E8D9: STA $96
-  $E8DA: STX $A9,Y
-  $E8DB: LDA #$20
-  $E8DC: JSR $F020
-  $E8DD: JSR $E8F0
-  $E8DE: BEQ $28C8
-  $E8DF: INX
-  $E8E0: LDA #$24
-  $E8E1: BIT $20
-  $E8E2: JSR $E8F0
-  $E8E3: BEQ $28CD
-  $E8E4: INX
-  $E8E5: LDA $050A
-  $E8E6: ASL A
-  $E8E7: ORA $C9
-  $E8E8: CMP #$F8
-  $E8E9: SED
-  $E8EA: BNE $28EF
-  $E8EB: .db $03
-  $E8EC: JSR $E91A
-  $E8ED: .db $1A
-  $E8EE: SBC #$60
-  $E8EF: RTS
+  $E8C4: LDA  #$FD                      ; A9 FD
+  $E8C6: BNE  $E8CA                     ; D0 02
+  $E8C8: LDA  #$F8                      ; A9 F8
+
+sub_E8CA:
+  $E8CA: STA  $050A                     ; 8D 0A 05
+  $E8CD: JSR  $E87B                     ; 20 7B E8
+  $E8D0: JSR  $E862                     ; 20 62 E8
+  $E8D3: LDA  $2002 ; PPUSTATUS         ; AD 02 20
+  $E8D6: LDA  $050A                     ; AD 0A 05
+  $E8D9: STA  $96                       ; 85 96
+  $E8DB: LDA  #$20                      ; A9 20
+  $E8DD: JSR  $E8F0                     ; 20 F0 E8
+  $E8E0: LDA  #$24                      ; A9 24
+  $E8E2: JSR  $E8F0                     ; 20 F0 E8
+  $E8E5: LDA  $050A                     ; AD 0A 05
+  $E8E8: CMP  #$F8                      ; C9 F8
+  $E8EA: BNE  $E8EF                     ; D0 03
+  $E8EC: JSR  $E91A                     ; 20 1A E9
+
+sub_E8EF:
+  $E8EF: RTS                            ; 60
 
 sub_E8F0:
-  $E8F0: STA $2006 ; PPUADDR
-  $E8F1: ASL $20
-  $E8F2: JSR $00A9
-  $E8F3: LDA #$00
-  $E8F4: BRK
-  $E8F5: STA $2006 ; PPUADDR
-  $E8F6: ASL $20
-  $E8F7: JSR $A9A8
-  $E8F8: TAY
-  $E8F9: LDA #$03
-  $E8FA: .db $03
-  $E8FB: STA $95
-  $E8FC: STA $A5,X
-  $E8FD: LDA $96
-  $E8FE: STX $8D,Y
-  $E8FF: STA $2007 ; PPUDATA
-  $E900: .db $07
-  $E901: JSR $D088
-  $E902: DEY
-  $E903: BNE $28FF
-  $E904: .db $FA
-  $E905: DEC $95
-  $E906: STA $D0,X
-  $E907: BNE $28FF
-  $E908: INC $8D,X
-  $E909: STA $2007 ; PPUDATA
-  $E90A: .db $07
-  $E90B: JSR $C0C8
-  $E90C: INY
-  $E90D: CPY #$C0
-  $E90E: CPY #$90
-  $E90F: BCC $2909
-  $E910: SED
-  $E911: LDA #$00
-  $E912: BRK
-  $E913: STA $2007 ; PPUDATA
-  $E914: .db $07
-  $E915: JSR $D0C8
-  $E916: INY
-  $E917: BNE $2913
-  $E918: .db $FA
-  $E919: RTS
+  $E8F0: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $E8F3: LDA  #$00                      ; A9 00
+  $E8F5: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $E8F8: TAY                            ; A8
+  $E8F9: LDA  #$03                      ; A9 03
+  $E8FB: STA  $95                       ; 85 95
+  $E8FD: LDA  $96                       ; A5 96
+  $E8FF: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $E902: DEY                            ; 88
+  $E903: BNE  $E8FF                     ; D0 FA
+  $E905: DEC  $95                       ; C6 95
+  $E907: BNE  $E8FF                     ; D0 F6
+  $E909: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $E90C: INY                            ; C8
+  $E90D: CPY  #$C0                      ; C0 C0
+  $E90F: BCC  $E909                     ; 90 F8
+  $E911: LDA  #$00                      ; A9 00
+  $E913: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $E916: INY                            ; C8
+  $E917: BNE  $E913                     ; D0 FA
+  $E919: RTS                            ; 60
 
 sub_E91A:
-  $E91A: LDA #$20
-  $E91B: JSR $068D
-  $E91C: STA $2006 ; PPUADDR
-  $E91D: ASL $20
-  $E91E: JSR $00A9
-  $E91F: LDA #$00
-  $E920: BRK
-  $E921: STA $2006 ; PPUADDR
-  $E922: ASL $20
-  $E923: JSR $00A2
-  $E924: LDX #$00
-  $E925: BRK
-  $E926: LDA #$FD
-  $E927: SBC $078D,X
-  $E928: STA $2007 ; PPUDATA
-  $E929: .db $07
-  $E92A: JSR $D0CA
-  $E92B: DEX
-  $E92C: BNE $2928
-  $E92D: .db $FA
-  $E92E: LDA #$22
-  $E92F: .db $22
-  $E930: STA $2006 ; PPUADDR
-  $E931: ASL $20
-  $E932: JSR $C0A9
-  $E933: LDA #$C0
-  $E934: CPY #$8D
-  $E935: STA $2006 ; PPUADDR
-  $E936: ASL $20
-  $E937: JSR $00A2
-  $E938: LDX #$00
-  $E939: BRK
-  $E93A: LDA #$FD
-  $E93B: SBC $078D,X
-  $E93C: STA $2007 ; PPUDATA
-  $E93D: .db $07
-  $E93E: JSR $D0CA
-  $E93F: DEX
-  $E940: BNE $293C
-  $E941: .db $FA
-  $E942: RTS
+  $E91A: LDA  #$20                      ; A9 20
+  $E91C: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $E91F: LDA  #$00                      ; A9 00
+  $E921: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $E924: LDX  #$00                      ; A2 00
+  $E926: LDA  #$FD                      ; A9 FD
+  $E928: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $E92B: DEX                            ; CA
+  $E92C: BNE  $E928                     ; D0 FA
+  $E92E: LDA  #$22                      ; A9 22
+  $E930: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $E933: LDA  #$C0                      ; A9 C0
+  $E935: STA  $2006 ; PPUADDR           ; 8D 06 20
+  $E938: LDX  #$00                      ; A2 00
+  $E93A: LDA  #$FD                      ; A9 FD
+  $E93C: STA  $2007 ; PPUDATA           ; 8D 07 20
+  $E93F: DEX                            ; CA
+  $E940: BNE  $E93C                     ; D0 FA
+  $E942: RTS                            ; 60
 
 sub_EB28:
-  $EB28: LDA #$00
-  $EB29: BRK
-  $EB2A: STA $0527
-  $EB2B: .db $27
-  $EB2C: ORA $8D
-  $EB2D: STA $06D6
-  $EB2E: DEC $06,X
-  $EB2F: ASL $60
-  $EB30: RTS
+  $EB28: LDA  #$00                      ; A9 00
+  $EB2A: STA  $0527                     ; 8D 27 05
+  $EB2D: STA  $06D6                     ; 8D D6 06
+  $EB30: RTS                            ; 60
 
 sub_EB31:
-  $EB31: LDA #$00
-  $EB32: BRK
-  $EB33: BEQ $2B2D
-  $EB34: SED
+  $EB31: LDA  #$00                      ; A9 00
+  $EB33: BEQ  $EB2D                     ; F0 F8
+  $EB35: LDA  #$01                      ; A9 01
+  $EB37: BNE  $EB2D                     ; D0 F4
+  $EB39: LDA  $0639                     ; AD 39 06
+  $EB3C: STA  $0668                     ; 8D 68 06
+  $EB3F: LDA  $050E                     ; AD 0E 05
+  $EB42: CMP  #$0B                      ; C9 0B
+  $EB44: BCS  $EB4E                     ; B0 08
+  $EB46: LDA  #$04                      ; A9 04
+  $EB48: JSR  $E589                     ; 20 89 E5
+  $EB4B: JMP  $EB53                     ; 4C 53 EB
 
-sub_EB35:
-  $EB35: LDA #$01
-  $EB36: ORA $D0,X
-  $EB37: BNE $2B2D
-  $EB38: .db $F4
-
-sub_EB39:
-  $EB39: LDA $0639
-  $EB3A: AND $8D06,Y
-  $EB3B: ASL $8D
-  $EB3C: STA $0668
-  $EB3D: PLA
-  $EB3E: ASL $AD
-  $EB3F: LDA $050E
-  $EB40: ASL $C905
-  $EB41: ORA $C9
-  $EB42: CMP #$0B
-  $EB43: .db $0B
-  $EB44: BCS $2B4E
-  $EB45: PHP
-  $EB46: LDA #$04
-  $EB47: .db $04
-  $EB48: JSR $E589
-  $EB49: .db $89
-  $EB4A: SBC $4C
-  $EB4B: JMP $EB53
-  $EB4C: .db $53
-  $EB4D: .db $EB
-  $EB4E: LDA #$05
-  $EB4F: ORA $20
-  $EB50: JSR $E589
-  $EB51: .db $89
-  $EB52: SBC $AD
+sub_EB4E:
+  $EB4E: LDA  #$05                      ; A9 05
+  $EB50: JSR  $E589                     ; 20 89 E5
 
 sub_EB53:
-  $EB53: LDA $051B
-  $EB54: .db $1B
-  $EB55: ORA $F0
-  $EB56: BEQ $2B74
-  $EB57: .db $1C
-  $EB58: LDA #$01
-  $EB59: ORA $8D,X
-  $EB5A: STA $050D
-  $EB5B: ORA $2005 ; PPUSCROLL
-  $EB5C: ORA $20
-  $EB5D: JSR $EB75
-  $EB5E: ADC $EB,X
-  $EB5F: .db $EB
-  $EB60: LDA $050D
-  $EB61: ORA $CD05
-  $EB62: ORA $CD
-  $EB63: CMP $051B
-  $EB64: .db $1B
-  $EB65: ORA $F0
-  $EB66: BEQ $2B6E
-  $EB67: ASL $EE
-  $EB68: INC $050D
-  $EB69: ORA $4C05
-  $EB6A: ORA $4C
-  $EB6B: JMP $EB5D
-  $EB6C: EOR $ADEB,X
-  $EB6D: .db $EB
-  $EB6E: LDA $0668
-  $EB6F: PLA
-  $EB70: ASL $20
-  $EB71: JSR $E589
-  $EB72: .db $89
-  $EB73: SBC $60
-  $EB74: RTS
+  $EB53: LDA  $051B                     ; AD 1B 05
+  $EB56: BEQ  $EB74                     ; F0 1C
+  $EB58: LDA  #$01                      ; A9 01
+  $EB5A: STA  $050D                     ; 8D 0D 05
+  $EB5D: JSR  $EB75                     ; 20 75 EB
+  $EB60: LDA  $050D                     ; AD 0D 05
+  $EB63: CMP  $051B                     ; CD 1B 05
+  $EB66: BEQ  $EB6E                     ; F0 06
+  $EB68: INC  $050D                     ; EE 0D 05
+  $EB6B: JMP  $EB5D                     ; 4C 5D EB
+
+sub_EB6E:
+  $EB6E: LDA  $0668                     ; AD 68 06
+  $EB71: JSR  $E589                     ; 20 89 E5
+
+sub_EB74:
+  $EB74: RTS                            ; 60
 
 sub_EB75:
-  $EB75: LDA $050E
-  $EB76: ASL $0A05
-  $EB77: ORA $0A
-  $EB78: ASL A
-  $EB79: TAX
-  $EB7A: LDA $8000,X ; MMC1 CTRL
-  $EB7B: BRK
-  $EB7C: .db $80
-  $EB7D: STA $C3
-  $EB7E: .db $C3
-  $EB7F: LDA $8001,X
-  $EB80: ORA $80,X
-  $EB81: .db $80
-  $EB82: STA $C4
-  $EB83: CPY $AC
-  $EB84: LDY $050D
-  $EB85: ORA $B905
-  $EB86: ORA $B9
-  $EB87: LDA $051B,Y
-  $EB88: .db $1B
-  $EB89: ORA $0A
-  $EB8A: ASL A
-  $EB8B: TAY
-  $EB8C: LDA $C3,Y
-  $EB8D: .db $C3
-  $EB8E: STA $C5
-  $EB8F: CMP $C8
-  $EB90: INY
-  $EB91: LDA $C3,Y
-  $EB92: .db $C3
-  $EB93: STA $C6
-  $EB94: DEC $A0
-  $EB95: LDY #$00
-  $EB96: BRK
-  $EB97: INY
-  $EB98: LDA $C5,Y
-  $EB99: CMP $8D
-  $EB9A: STA $0512
-  $EB9B: .db $12
-  $EB9C: ORA $C8
-  $EB9D: INY
-  $EB9E: LDA $C5,Y
-  $EB9F: CMP $4A
-  $EBA0: LSR A
-  $EBA1: LSR A
-  $EBA2: STA $0513
-  $EBA3: .db $13
-  $EBA4: ORA $A9
-  $EBA5: LDA #$00
-  $EBA6: BRK
-  $EBA7: STA $0669
-  $EBA8: ADC #$06
-  $EBA9: ASL $A0
-  $EBAA: LDY #$03
-  $EBAB: .db $03
-  $EBAC: LDX $0512
-  $EBAD: .db $12
-  $EBAE: ORA $B1
-  $EBAF: LDA $C5,Y
-  $EBB0: CMP $18
-  $EBB1: CLC
-  $EBB2: ADC $06EE
-  $EBB3: INC $C906
-  $EBB4: ASL $C9
-  $EBB5: CMP #$40
-  $EBB6: RTI
-  $EBB7: BCS $2BBB
-  $EBB8: .db $02
-  $EBB9: LDA #$EF
-  $EBBA: .db $EF
-  $EBBB: JSR $EBD5
-  $EBBC: CMP $EB,X
-  $EBBD: .db $EB
-  $EBBE: JSR $EBD3
-  $EBBF: .db $D3
-  $EBC0: .db $EB
-  $EBC1: JSR $EBD3
-  $EBC2: .db $D3
-  $EBC3: .db $EB
-  $EBC4: JSR $EBD3
-  $EBC5: .db $D3
-  $EBC6: .db $EB
-  $EBC7: INC $0669
-  $EBC8: ADC #$06
-  $EBC9: ASL $AD
-  $EBCA: LDA $0669
-  $EBCB: ADC #$06
-  $EBCC: ASL $CD
-  $EBCD: CMP $0513
-  $EBCE: .db $13
-  $EBCF: ORA $D0
-  $EBD0: BNE $2BAF
-  $EBD1: CMP $B160,X
-  $EBD2: RTS
+  $EB75: LDA  $050E                     ; AD 0E 05
+  $EB78: ASL  A                         ; 0A
+  $EB79: TAX                            ; AA
+  $EB7A: LDA  $8000,X                   ; BD 00 80
+  $EB7D: STA  $C3                       ; 85 C3
+  $EB7F: LDA  $8001,X                   ; BD 01 80
+  $EB82: STA  $C4                       ; 85 C4
+  $EB84: LDY  $050D                     ; AC 0D 05
+  $EB87: LDA  $051B,Y                   ; B9 1B 05
+  $EB8A: ASL  A                         ; 0A
+  $EB8B: TAY                            ; A8
+  $EB8C: LDA  $C3,Y                     ; B1 C3
+  $EB8E: STA  $C5                       ; 85 C5
+  $EB90: INY                            ; C8
+  $EB91: LDA  $C3,Y                     ; B1 C3
+  $EB93: STA  $C6                       ; 85 C6
+  $EB95: LDY  #$00                      ; A0 00
+  $EB97: INY                            ; C8
+  $EB98: LDA  $C5,Y                     ; B1 C5
+  $EB9A: STA  $0512                     ; 8D 12 05
+  $EB9D: INY                            ; C8
+  $EB9E: LDA  $C5,Y                     ; B1 C5
+  $EBA0: LSR  A                         ; 4A
+  $EBA1: LSR  A                         ; 4A
+  $EBA2: STA  $0513                     ; 8D 13 05
+  $EBA5: LDA  #$00                      ; A9 00
+  $EBA7: STA  $0669                     ; 8D 69 06
+  $EBAA: LDY  #$03                      ; A0 03
+  $EBAC: LDX  $0512                     ; AE 12 05
+  $EBAF: LDA  $C5,Y                     ; B1 C5
+  $EBB1: CLC                            ; 18
+  $EBB2: ADC  $06EE                     ; 6D EE 06
+  $EBB5: CMP  #$40                      ; C9 40
+  $EBB7: BCS  $EBBB                     ; B0 02
+  $EBB9: LDA  #$EF                      ; A9 EF
+
+sub_EBBB:
+  $EBBB: JSR  $EBD5                     ; 20 D5 EB
+  $EBBE: JSR  $EBD3                     ; 20 D3 EB
+  $EBC1: JSR  $EBD3                     ; 20 D3 EB
+  $EBC4: JSR  $EBD3                     ; 20 D3 EB
+  $EBC7: INC  $0669                     ; EE 69 06
+  $EBCA: LDA  $0669                     ; AD 69 06
+  $EBCD: CMP  $0513                     ; CD 13 05
+  $EBD0: BNE  $EBAF                     ; D0 DD
+  $EBD2: RTS                            ; 60
 
 sub_EBD3:
-  $EBD3: LDA $C5,Y
-  $EBD4: CMP $9D
+  $EBD3: LDA  $C5,Y                     ; B1 C5
 
 sub_EBD5:
-  $EBD5: STA $0700,X
-  $EBD6: BRK
-  $EBD7: .db $07
-  $EBD8: INY
-  $EBD9: INX
-  $EBDA: RTS
+  $EBD5: STA  $0700,X                   ; 9D 00 07
+  $EBD8: INY                            ; C8
+  $EBD9: INX                            ; E8
+  $EBDA: RTS                            ; 60
 
 sub_EBDB:
-  $EBDB: LDA $0639
-  $EBDC: AND $8D06,Y
-  $EBDD: ASL $8D
-  $EBDE: STA $06BE
-  $EBDF: LDX $A906,Y
-  $EBE0: ASL $A9
-  $EBE1: LDA #$04
-  $EBE2: .db $04
-  $EBE3: JSR $E589
-  $EBE4: .db $89
-  $EBE5: SBC $20
-  $EBE6: JSR $8200
-  $EBE7: BRK
-  $EBE8: .db $82
-  $EBE9: LDA $06BE
-  $EBEA: LDX $4C06,Y
-  $EBEB: ASL $4C
-  $EBEC: JMP $E589
-  $EBED: .db $89
-  $EBEE: SBC $02
+  $EBDB: LDA  $0639                     ; AD 39 06
+  $EBDE: STA  $06BE                     ; 8D BE 06
+  $EBE1: LDA  #$04                      ; A9 04
+  $EBE3: JSR  $E589                     ; 20 89 E5
+  $EBE6: JSR  $8200                     ; 20 00 82
+  $EBE9: LDA  $06BE                     ; AD BE 06
+  $EBEC: JMP  $E589                     ; 4C 89 E5
 
 sub_EC6D:
-  $EC6D: LDA $0639
-  $EC6E: AND $8D06,Y
-  $EC6F: ASL $8D
-  $EC70: STA $0685
-  $EC71: STA $06
-  $EC72: ASL $A9
-  $EC73: LDA #$00
-  $EC74: BRK
-  $EC75: STA $0640
-  $EC76: RTI
-  $EC77: ASL $A9
-  $EC78: LDA #$04
-  $EC79: .db $04
-  $EC7A: STA $0642
-  $EC7B: .db $42
-  $EC7C: ASL $A9
-  $EC7D: LDA #$06
-  $EC7E: ASL $20
-  $EC7F: JSR $E589
-  $EC80: .db $89
-  $EC81: SBC $AD
-  $EC82: LDA $066A
-  $EC83: ROR A
-  $EC84: ASL $8D
-  $EC85: STA $0693
-  $EC86: .db $93
-  $EC87: ASL $20
-  $EC88: JSR $ED1A
-  $EC89: .db $1A
-  $EC8A: SBC $00A9
-  $EC8B: LDA #$00
-  $EC8C: BRK
-  $EC8D: STA $0515
-  $EC8E: ORA $05,X
-  $EC8F: ORA $A5
-  $EC90: LDA $E1
-  $EC91: SBC $D0,X
-  $EC92: BNE $2C9A
-  $EC93: ASL $20
-  $EC94: JSR $EBDB
-  $EC95: .db $DB
-  $EC96: .db $EB
-  $EC97: JSR $EB39
-  $EC98: AND $A9EB,Y
-  $EC99: .db $EB
-  $EC9A: LDA #$0C
-  $EC9B: .db $0C
-  $EC9C: JSR $E726
-  $EC9D: ROL $E7
-  $EC9E: .db $E7
-  $EC9F: LDA $0641
-  $ECA0: EOR $06,X
-  $ECA1: ASL $D0
-  $ECA2: BNE $2C90
-  $ECA3: CPX $72AD
-  $ECA4: LDA $0672
-  $ECA5: .db $72
-  $ECA6: ASL $D0
-  $ECA7: BNE $2CB1
-  $ECA8: PHP
-  $ECA9: JSR $E809
-  $ECAA: ORA #$E8
-  $ECAB: INX
-  $ECAC: BIT $FFC0
-  $ECAD: CPY #$FF
-  $ECAE: .db $FF
-  $ECAF: BEQ $2CA9
-  $ECB0: SED
-  $ECB1: LDA $0685
-  $ECB2: STA $06
-  $ECB3: ASL $20
-  $ECB4: JSR $E589
-  $ECB5: .db $89
-  $ECB6: SBC $60
-  $ECB7: RTS
+  $EC6D: LDA  $0639                     ; AD 39 06
+  $EC70: STA  $0685                     ; 8D 85 06
+  $EC73: LDA  #$00                      ; A9 00
+  $EC75: STA  $0640                     ; 8D 40 06
+  $EC78: LDA  #$04                      ; A9 04
+  $EC7A: STA  $0642                     ; 8D 42 06
+  $EC7D: LDA  #$06                      ; A9 06
+  $EC7F: JSR  $E589                     ; 20 89 E5
+  $EC82: LDA  $066A                     ; AD 6A 06
+  $EC85: STA  $0693                     ; 8D 93 06
+  $EC88: JSR  $ED1A                     ; 20 1A ED
+  $EC8B: LDA  #$00                      ; A9 00
+  $EC8D: STA  $0515                     ; 8D 15 05
+  $EC90: LDA  $E1                       ; A5 E1
+  $EC92: BNE  $EC9A                     ; D0 06
+  $EC94: JSR  $EBDB                     ; 20 DB EB
+  $EC97: JSR  $EB39                     ; 20 39 EB
+
+sub_EC9A:
+  $EC9A: LDA  #$0C                      ; A9 0C
+  $EC9C: JSR  $E726                     ; 20 26 E7
+  $EC9F: LDA  $0641                     ; AD 41 06
+  $ECA2: BNE  $EC90                     ; D0 EC
+  $ECA4: LDA  $0672                     ; AD 72 06
+  $ECA7: BNE  $ECB1                     ; D0 08
+  $ECA9: JSR  $E809                     ; 20 09 E8
+  $ECAC: BIT  $FFC0                     ; 2C C0 FF
+  $ECAF: BEQ  $ECA9                     ; F0 F8
+
+sub_ECB1:
+  $ECB1: LDA  $0685                     ; AD 85 06
+  $ECB4: JSR  $E589                     ; 20 89 E5
+  $ECB7: RTS                            ; 60
 
 sub_ECB8:
-  $ECB8: LDA $0639
-  $ECB9: AND $8D06,Y
-  $ECBA: ASL $8D
-  $ECBB: STA $0686
-  $ECBC: STX $06
-  $ECBD: ASL $A9
-  $ECBE: LDA #$01
-  $ECBF: ORA $8D,X
-  $ECC0: STA $0640
-  $ECC1: RTI
-  $ECC2: ASL $A9
-  $ECC3: LDA #$04
-  $ECC4: .db $04
-  $ECC5: STA $0642
-  $ECC6: .db $42
-  $ECC7: ASL $A9
-  $ECC8: LDA #$06
-  $ECC9: ASL $20
-  $ECCA: JSR $E589
-  $ECCB: .db $89
-  $ECCC: SBC $AD
-  $ECCD: LDA $066B
-  $ECCE: .db $6B
-  $ECCF: ASL $8D
-  $ECD0: STA $0693
-  $ECD1: .db $93
-  $ECD2: ASL $20
-  $ECD3: JSR $ED1A
-  $ECD4: .db $1A
-  $ECD5: SBC $00A9
-  $ECD6: LDA #$00
-  $ECD7: BRK
-  $ECD8: STA $06B6
-  $ECD9: LDX $06,Y
-  $ECDA: ASL $8D
-  $ECDB: STA $06B7
-  $ECDC: .db $B7
-  $ECDD: ASL $AD
-  $ECDE: LDA $0640
-  $ECDF: RTI
-  $ECE0: ASL $C9
-  $ECE1: CMP #$01
-  $ECE2: ORA $D0,X
-  $ECE3: BNE $2CFC
-  $ECE4: .db $17
-  $ECE5: LDA $FFCA
-  $ECE6: DEX
-  $ECE7: .db $FF
-  $ECE8: JSR $E726
-  $ECE9: ROL $E7
-  $ECEA: .db $E7
-  $ECEB: INC $06B7
-  $ECEC: .db $B7
-  $ECED: ASL $AD
-  $ECEE: LDA $06B7
-  $ECEF: .db $B7
-  $ECF0: ASL $29
-  $ECF1: AND #$01
-  $ECF2: ORA $8D,X
-  $ECF3: STA $0525
-  $ECF4: AND $05
-  $ECF5: ORA $20
-  $ECF6: JSR $EE37
-  $ECF7: .db $37
-  $ECF8: INC $014C
-  $ECF9: JMP $ED01
-  $ECFA: ORA $ED,X
-  $ECFB: SBC $30A9
-  $ECFC: LDA #$30
-  $ECFD: BMI $2D1F
-  $ECFE: JSR $E726
-  $ECFF: ROL $E7
-  $ED00: .db $E7
+  $ECB8: LDA  $0639                     ; AD 39 06
+  $ECBB: STA  $0686                     ; 8D 86 06
+  $ECBE: LDA  #$01                      ; A9 01
+  $ECC0: STA  $0640                     ; 8D 40 06
+  $ECC3: LDA  #$04                      ; A9 04
+  $ECC5: STA  $0642                     ; 8D 42 06
+  $ECC8: LDA  #$06                      ; A9 06
+  $ECCA: JSR  $E589                     ; 20 89 E5
+  $ECCD: LDA  $066B                     ; AD 6B 06
+  $ECD0: STA  $0693                     ; 8D 93 06
+  $ECD3: JSR  $ED1A                     ; 20 1A ED
+  $ECD6: LDA  #$00                      ; A9 00
+  $ECD8: STA  $06B6                     ; 8D B6 06
+  $ECDB: STA  $06B7                     ; 8D B7 06
+  $ECDE: LDA  $0640                     ; AD 40 06
+  $ECE1: CMP  #$01                      ; C9 01
+  $ECE3: BNE  $ECFC                     ; D0 17
+  $ECE5: LDA  $FFCA                     ; AD CA FF
+  $ECE8: JSR  $E726                     ; 20 26 E7
+  $ECEB: INC  $06B7                     ; EE B7 06
+  $ECEE: LDA  $06B7                     ; AD B7 06
+  $ECF1: AND  #$01                      ; 29 01
+  $ECF3: STA  $0525                     ; 8D 25 05
+  $ECF6: JSR  $EE37                     ; 20 37 EE
+  $ECF9: JMP  $ED01                     ; 4C 01 ED
+
+sub_ECFC:
+  $ECFC: LDA  #$30                      ; A9 30
+  $ECFE: JSR  $E726                     ; 20 26 E7
 
 sub_ED01:
-  $ED01: LDA $0641
-  $ED02: EOR $06,X
-  $ED03: ASL $D0
-  $ED04: BNE $2CDE
-  $ED05: CLD
-  $ED06: LDA $0672
-  $ED07: .db $72
-  $ED08: ASL $D0
-  $ED09: BNE $2D13
-  $ED0A: PHP
-  $ED0B: JSR $E809
-  $ED0C: ORA #$E8
-  $ED0D: INX
-  $ED0E: BIT $FFC0
-  $ED0F: CPY #$FF
-  $ED10: .db $FF
-  $ED11: BEQ $2D0B
-  $ED12: SED
-  $ED13: LDA $0686
-  $ED14: STX $06
-  $ED15: ASL $20
-  $ED16: JSR $E589
-  $ED17: .db $89
-  $ED18: SBC $60
-  $ED19: RTS
+  $ED01: LDA  $0641                     ; AD 41 06
+  $ED04: BNE  $ECDE                     ; D0 D8
+  $ED06: LDA  $0672                     ; AD 72 06
+  $ED09: BNE  $ED13                     ; D0 08
+  $ED0B: JSR  $E809                     ; 20 09 E8
+  $ED0E: BIT  $FFC0                     ; 2C C0 FF
+  $ED11: BEQ  $ED0B                     ; F0 F8
+
+sub_ED13:
+  $ED13: LDA  $0686                     ; AD 86 06
+  $ED16: JSR  $E589                     ; 20 89 E5
+  $ED19: RTS                            ; 60
 
 sub_ED1A:
-  $ED1A: JSR $ED23
-  $ED1B: .db $23
-  $ED1C: SBC $01A9
-  $ED1D: LDA #$01
-  $ED1E: ORA $8D,X
-  $ED1F: STA $0641
-  $ED20: EOR $06,X
-  $ED21: ASL $60
-  $ED22: RTS
+  $ED1A: JSR  $ED23                     ; 20 23 ED
+  $ED1D: LDA  #$01                      ; A9 01
+  $ED1F: STA  $0641                     ; 8D 41 06
+  $ED22: RTS                            ; 60
 
 sub_ED23:
-  $ED23: LDX #$00
-  $ED24: BRK
-  $ED25: LDA $A479,X
-  $ED26: ADC $85A4,Y
-  $ED27: LDY $85
-  $ED28: STA $D3
-  $ED29: .db $D3
-  $ED2A: INX
-  $ED2B: LDA $A479,X
-  $ED2C: ADC $85A4,Y
-  $ED2D: LDY $85
-  $ED2E: STA $D4
-  $ED2F: .db $D4
-  $ED30: LDA $0693
-  $ED31: .db $93
-  $ED32: ASL $0A
-  $ED33: ASL A
-  $ED34: STA $066C
-  $ED35: JMP $A506
-  $ED36: ASL $A5
-  $ED37: LDA $D4
-  $ED38: .db $D4
-  $ED39: ADC #$00
-  $ED3A: BRK
-  $ED3B: STA $D4
-  $ED3C: .db $D4
-  $ED3D: LDA $D3
-  $ED3E: .db $D3
-  $ED3F: CLC
-  $ED40: ADC $066C
-  $ED41: JMP $8506
-  $ED42: ASL $85
-  $ED43: STA $D3
-  $ED44: .db $D3
-  $ED45: LDA $D4
-  $ED46: .db $D4
-  $ED47: ADC #$00
-  $ED48: BRK
-  $ED49: STA $D4
-  $ED4A: .db $D4
-  $ED4B: LDY #$00
-  $ED4C: BRK
-  $ED4D: LDA $D3,Y
-  $ED4E: .db $D3
-  $ED4F: STA $D1
-  $ED50: CMP $C8,Y
-  $ED51: INY
-  $ED52: LDA $D3,Y
-  $ED53: .db $D3
-  $ED54: STA $D2
-  $ED55: .db $D2
-  $ED56: RTS
+  $ED23: LDX  #$00                      ; A2 00
+  $ED25: LDA  $A479,X                   ; BD 79 A4
+  $ED28: STA  $D3                       ; 85 D3
+  $ED2A: INX                            ; E8
+  $ED2B: LDA  $A479,X                   ; BD 79 A4
+  $ED2E: STA  $D4                       ; 85 D4
+  $ED30: LDA  $0693                     ; AD 93 06
+  $ED33: ASL  A                         ; 0A
+  $ED34: STA  $066C                     ; 8D 6C 06
+  $ED37: LDA  $D4                       ; A5 D4
+  $ED39: ADC  #$00                      ; 69 00
+  $ED3B: STA  $D4                       ; 85 D4
+  $ED3D: LDA  $D3                       ; A5 D3
+  $ED3F: CLC                            ; 18
+  $ED40: ADC  $066C                     ; 6D 6C 06
+  $ED43: STA  $D3                       ; 85 D3
+  $ED45: LDA  $D4                       ; A5 D4
+  $ED47: ADC  #$00                      ; 69 00
+  $ED49: STA  $D4                       ; 85 D4
+  $ED4B: LDY  #$00                      ; A0 00
+  $ED4D: LDA  $D3,Y                     ; B1 D3
+  $ED4F: STA  $D1                       ; 85 D1
+  $ED51: INY                            ; C8
+  $ED52: LDA  $D3,Y                     ; B1 D3
+  $ED54: STA  $D2                       ; 85 D2
+  $ED56: RTS                            ; 60
 
 sub_ED57:
-  $ED57: LDA #$00
-  $ED58: BRK
-  $ED59: STA $0690
-  $ED5A: BCC $2D62
-  $ED5B: ASL $20
-  $ED5C: JSR $EB35
-  $ED5D: AND $EB,X
-  $ED5E: .db $EB
-  $ED5F: LDA $0670
-  $ED60: BVS $2D68
-  $ED61: ASL $C9
-  $ED62: CMP #$02
-  $ED63: .db $02
-  $ED64: BEQ $2D8F
-  $ED65: AND #$C9
-  $ED66: CMP #$03
-  $ED67: .db $03
-  $ED68: BEQ $2D8F
-  $ED69: AND $A9
-  $ED6A: LDA #$01
-  $ED6B: ORA $20,X
-  $ED6C: JSR $E589
-  $ED6D: .db $89
-  $ED6E: SBC $20
-  $ED6F: JSR $A973
-  $ED70: .db $73
-  $ED71: LDA #$C9
-  $ED72: CMP #$02
-  $ED73: .db $02
-  $ED74: BEQ $2D87
-  $ED75: ORA $C9,Y
-  $ED76: CMP #$04
-  $ED77: .db $04
-  $ED78: BEQ $2D87
-  $ED79: ORA $08C9
-  $ED7A: CMP #$08
-  $ED7B: PHP
-  $ED7C: BEQ $2D87
-  $ED7D: ORA #$C9
-  $ED7E: CMP #$0A
-  $ED7F: ASL A
-  $ED80: BNE $2DB7
-  $ED81: AND $AD,X
-  $ED82: LDA $06CE
-  $ED83: DEC $D006
-  $ED84: ASL $D0
-  $ED85: BNE $2DB7
-  $ED86: BMI $2D31
-  $ED87: LDA #$FF
-  $ED88: .db $FF
-  $ED89: STA $0690
-  $ED8A: BCC $2D92
-  $ED8B: ASL $4C
-  $ED8C: JMP $EDB7
-  $ED8D: .db $B7
-  $ED8E: SBC $7CEE
-  $ED8F: INC $067C
-  $ED90: .db $7C
-  $ED91: ASL $AD
-  $ED92: LDA $050E
-  $ED93: ASL $C905
-  $ED94: ORA $C9
-  $ED95: CMP #$02
-  $ED96: .db $02
-  $ED97: BNE $2DB7
-  $ED98: ASL $33AD,X
-  $ED99: LDA $0533
-  $ED9A: .db $33
-  $ED9B: ORA $C9
-  $ED9C: CMP #$01
-  $ED9D: ORA $D0,X
-  $ED9E: BNE $2DB7
-  $ED9F: .db $17
-  $EDA0: LDA #$08
-  $EDA1: PHP
-  $EDA2: STA $050E
-  $EDA3: ASL $A905
-  $EDA4: ORA $A9
-  $EDA5: LDA #$0A
-  $EDA6: ASL A
-  $EDA7: STA $06B8
-  $EDA8: CLV
-  $EDA9: ASL $A9
-  $EDAA: LDA #$FF
-  $EDAB: .db $FF
-  $EDAC: STA $0690
-  $EDAD: BCC $2DB5
-  $EDAE: ASL $4C
-  $EDAF: JMP $EDB7
-  $EDB0: .db $B7
-  $EDB1: SBC $FFA9
-  $EDB2: LDA #$FF
-  $EDB3: .db $FF
-  $EDB4: JMP $EDB9
-  $EDB5: LDA $A9ED,Y
-  $EDB6: SBC $00A9
+  $ED57: LDA  #$00                      ; A9 00
+  $ED59: STA  $0690                     ; 8D 90 06
+  $ED5C: JSR  $EB35                     ; 20 35 EB
+  $ED5F: LDA  $0670                     ; AD 70 06
+  $ED62: CMP  #$02                      ; C9 02
+  $ED64: BEQ  $ED8F                     ; F0 29
+  $ED66: CMP  #$03                      ; C9 03
+  $ED68: BEQ  $ED8F                     ; F0 25
+  $ED6A: LDA  #$01                      ; A9 01
+  $ED6C: JSR  $E589                     ; 20 89 E5
+  $ED6F: JSR  $A973                     ; 20 73 A9
+  $ED72: CMP  #$02                      ; C9 02
+  $ED74: BEQ  $ED87                     ; F0 11
+  $ED76: CMP  #$04                      ; C9 04
+  $ED78: BEQ  $ED87                     ; F0 0D
+  $ED7A: CMP  #$08                      ; C9 08
+  $ED7C: BEQ  $ED87                     ; F0 09
+  $ED7E: CMP  #$0A                      ; C9 0A
+  $ED80: BNE  $EDB7                     ; D0 35
+  $ED82: LDA  $06CE                     ; AD CE 06
+  $ED85: BNE  $EDB7                     ; D0 30
+
+sub_ED87:
+  $ED87: LDA  #$FF                      ; A9 FF
+  $ED89: STA  $0690                     ; 8D 90 06
+  $ED8C: JMP  $EDB7                     ; 4C B7 ED
+
+sub_ED8F:
+  $ED8F: INC  $067C                     ; EE 7C 06
+  $ED92: LDA  $050E                     ; AD 0E 05
+  $ED95: CMP  #$02                      ; C9 02
+  $ED97: BNE  $EDB7                     ; D0 1E
+  $ED99: LDA  $0533                     ; AD 33 05
+  $ED9C: CMP  #$01                      ; C9 01
+  $ED9E: BNE  $EDB7                     ; D0 17
+  $EDA0: LDA  #$08                      ; A9 08
+  $EDA2: STA  $050E                     ; 8D 0E 05
+  $EDA5: LDA  #$0A                      ; A9 0A
+  $EDA7: STA  $06B8                     ; 8D B8 06
+  $EDAA: LDA  #$FF                      ; A9 FF
+  $EDAC: STA  $0690                     ; 8D 90 06
+  $EDAF: JMP  $EDB7                     ; 4C B7 ED
 
 sub_EDB7:
-  $EDB7: LDA #$00
-  $EDB8: BRK
-  $EDB9: STA $E2
-  $EDBA: .db $E2
-  $EDBB: LDA $0639
-  $EDBC: AND $8D06,Y
-  $EDBD: ASL $8D
-  $EDBE: STA $06DE
-  $EDBF: DEC $2006,X ; PPUADDR
-  $EDC0: ASL $20
-  $EDC1: JSR $EB35
-  $EDC2: AND $EB,X
-  $EDC3: .db $EB
-  $EDC4: LDA #$01
-  $EDC5: ORA $20,X
-  $EDC6: JSR $E589
-  $EDC7: .db $89
-  $EDC8: SBC $20
-  $EDC9: JSR $A99E
-  $EDCA: .db $9E
-  $EDCB: LDA #$20
-  $EDCC: JSR $E86A
-  $EDCD: ROR A
-  $EDCE: INX
-  $EDCF: JSR $E856
-  $EDD0: LSR $E8,X
-  $EDD1: INX
-  $EDD2: LDA #$01
-  $EDD3: ORA $8D,X
-  $EDD4: STA $0631
-  $EDD5: AND $06,Y
-  $EDD6: ASL $8D
-  $EDD7: STA $0635
-  $EDD8: AND $06,X
-  $EDD9: ASL $20
-  $EDDA: JSR $E65F
-  $EDDB: .db $5F
-  $EDDC: INC $20
-  $EDDD: JSR $E64F
-  $EDDE: .db $4F
-  $EDDF: INC $20
-  $EDE0: JSR $E623
-  $EDE1: .db $23
-  $EDE2: INC $A9
-  $EDE3: LDA #$05
-  $EDE4: ORA $8D
-  $EDE5: STA $0634
-  $EDE6: .db $34
-  $EDE7: ASL $A9
-  $EDE8: LDA #$00
-  $EDE9: BRK
-  $EDEA: STA $0527
-  $EDEB: .db $27
-  $EDEC: ORA $20
-  $EDED: JSR $E690
-  $EDEE: BCC $2DD6
-  $EDEF: INC $20
-  $EDF0: JSR $E67B
-  $EDF1: .db $7B
-  $EDF2: INC $A9
-  $EDF3: LDA #$05
-  $EDF4: ORA $20
-  $EDF5: JSR $E589
-  $EDF6: .db $89
-  $EDF7: SBC $20
-  $EDF8: JSR $942E
-  $EDF9: ROL $2094
-  $EDFA: STY $20,X
-  $EDFB: JSR $94B1
-  $EDFC: LDA $94,Y
-  $EDFD: STY $A9,X
-  $EDFE: LDA #$01
-  $EDFF: ORA $8D,X
-  $EE00: STA $0527
-  $EE01: .db $27
-  $EE02: ORA $A9
-  $EE03: LDA #$04
-  $EE04: .db $04
-  $EE05: JSR $E5DB
-  $EE06: .db $DB
-  $EE07: SBC $A5
-  $EE08: LDA $E2
-  $EE09: .db $E2
-  $EE0A: BEQ $2E15
-  $EE0B: ORA #$20
-  $EE0C: JSR $E5EC
-  $EE0D: CPX $20E5
-  $EE0E: SBC $20
-  $EE0F: JSR $DFA2
-  $EE10: LDX #$DF
-  $EE11: .db $DF
-  $EE12: JMP $EE1A
-  $EE13: .db $1A
-  $EE14: INC $07A9
-  $EE15: LDA #$07
-  $EE16: .db $07
-  $EE17: JSR $E5FF
-  $EE18: .db $FF
-  $EE19: SBC $20
+  $EDB7: LDA  #$00                      ; A9 00
+  $EDB9: STA  $E2                       ; 85 E2
+  $EDBB: LDA  $0639                     ; AD 39 06
+  $EDBE: STA  $06DE                     ; 8D DE 06
+  $EDC1: JSR  $EB35                     ; 20 35 EB
+  $EDC4: LDA  #$01                      ; A9 01
+  $EDC6: JSR  $E589                     ; 20 89 E5
+  $EDC9: JSR  $A99E                     ; 20 9E A9
+  $EDCC: JSR  $E86A                     ; 20 6A E8
+  $EDCF: JSR  $E856                     ; 20 56 E8
+  $EDD2: LDA  #$01                      ; A9 01
+  $EDD4: STA  $0631                     ; 8D 31 06
+  $EDD7: STA  $0635                     ; 8D 35 06
+  $EDDA: JSR  $E65F                     ; 20 5F E6
+  $EDDD: JSR  $E64F                     ; 20 4F E6
+  $EDE0: JSR  $E623                     ; 20 23 E6
+  $EDE3: LDA  #$05                      ; A9 05
+  $EDE5: STA  $0634                     ; 8D 34 06
+  $EDE8: LDA  #$00                      ; A9 00
+  $EDEA: STA  $0527                     ; 8D 27 05
+  $EDED: JSR  $E690                     ; 20 90 E6
+  $EDF0: JSR  $E67B                     ; 20 7B E6
+  $EDF3: LDA  #$05                      ; A9 05
+  $EDF5: JSR  $E589                     ; 20 89 E5
+  $EDF8: JSR  $942E                     ; 20 2E 94
+  $EDFB: JSR  $94B1                     ; 20 B1 94
+  $EDFE: LDA  #$01                      ; A9 01
+  $EE00: STA  $0527                     ; 8D 27 05
+  $EE03: LDA  #$04                      ; A9 04
+  $EE05: JSR  $E5DB                     ; 20 DB E5
+  $EE08: LDA  $E2                       ; A5 E2
+  $EE0A: BEQ  $EE15                     ; F0 09
+  $EE0C: JSR  $E5EC                     ; 20 EC E5
+  $EE0F: JSR  $DFA2                     ; 20 A2 DF
+  $EE12: JMP  $EE1A                     ; 4C 1A EE
+
+sub_EE15:
+  $EE15: LDA  #$07                      ; A9 07
+  $EE17: JSR  $E5FF                     ; 20 FF E5
 
 sub_EE1A:
-  $EE1A: JSR $DFC0
-  $EE1B: CPY #$DF
-  $EE1C: .db $DF
-  $EE1D: JSR $EBDB
-  $EE1E: .db $DB
-  $EE1F: .db $EB
-  $EE20: JSR $EB39
-  $EE21: AND $20EB,Y
-  $EE22: .db $EB
-  $EE23: JSR $EE37
-  $EE24: .db $37
-  $EE25: INC $0EAD
-  $EE26: LDA $050E
-  $EE27: ASL $C905
-  $EE28: ORA $C9
-  $EE29: CMP #$0B
-  $EE2A: .db $0B
-  $EE2B: BCC $2E30
-  $EE2C: .db $03
-  $EE2D: JSR $E747
-  $EE2E: .db $47
-  $EE2F: .db $E7
-  $EE30: LDA $06DE
-  $EE31: DEC $2006,X ; PPUADDR
-  $EE32: ASL $20
-  $EE33: JSR $E589
-  $EE34: .db $89
-  $EE35: SBC $60
-  $EE36: RTS
+  $EE1A: JSR  $DFC0                     ; 20 C0 DF
+  $EE1D: JSR  $EBDB                     ; 20 DB EB
+  $EE20: JSR  $EB39                     ; 20 39 EB
+  $EE23: JSR  $EE37                     ; 20 37 EE
+  $EE26: LDA  $050E                     ; AD 0E 05
+  $EE29: CMP  #$0B                      ; C9 0B
+  $EE2B: BCC  $EE30                     ; 90 03
+  $EE2D: JSR  $E747                     ; 20 47 E7
+
+sub_EE30:
+  $EE30: LDA  $06DE                     ; AD DE 06
+  $EE33: JSR  $E589                     ; 20 89 E5
+  $EE36: RTS                            ; 60
 
 sub_EE37:
-  $EE37: LDA $0639
-  $EE38: AND $8D06,Y
-  $EE39: ASL $8D
-  $EE3A: STA $0689
-  $EE3B: .db $89
-  $EE3C: ASL $A9
-  $EE3D: LDA #$06
-  $EE3E: ASL $20
-  $EE3F: JSR $E589
-  $EE40: .db $89
-  $EE41: SBC $AD
-  $EE42: LDA $0533
-  $EE43: .db $33
-  $EE44: ORA $0A
-  $EE45: ASL A
-  $EE46: TAX
-  $EE47: LDA $949D,X
-  $EE48: STA $8594,X
-  $EE49: STY $85,X
-  $EE4A: STA $C7
-  $EE4B: .db $C7
-  $EE4C: INX
-  $EE4D: LDA $949D,X
-  $EE4E: STA $8594,X
-  $EE4F: STY $85,X
-  $EE50: STA $C8
-  $EE51: INY
-  $EE52: LDA $0525
-  $EE53: AND $05
-  $EE54: ORA $0A
-  $EE55: ASL A
-  $EE56: ASL A
-  $EE57: TAY
-  $EE58: LDX #$00
-  $EE59: BRK
-  $EE5A: LDA $C7,Y
-  $EE5B: .db $C7
-  $EE5C: STA $CB,X
-  $EE5D: .db $CB
-  $EE5E: INY
-  $EE5F: INX
-  $EE60: CPX #$04
-  $EE61: .db $04
-  $EE62: BNE $2E5A
-  $EE63: INC $A0,X
-  $EE64: LDY #$00
-  $EE65: BRK
-  $EE66: LDA $CB,Y
-  $EE67: .db $CB
-  $EE68: STA $C9
-  $EE69: CMP #$C8
-  $EE6A: INY
-  $EE6B: LDA $CB,Y
-  $EE6C: .db $CB
-  $EE6D: STA $CA
-  $EE6E: DEX
-  $EE6F: INY
-  $EE70: LDA $CB,Y
-  $EE71: .db $CB
-  $EE72: STA $0536
-  $EE73: ROL $05,X
-  $EE74: ORA $C8
-  $EE75: INY
-  $EE76: LDA $CB,Y
-  $EE77: .db $CB
-  $EE78: STA $0537
-  $EE79: .db $37
-  $EE7A: ORA $A5
-  $EE7B: LDA $CB
-  $EE7C: .db $CB
-  $EE7D: CLC
-  $EE7E: ADC #$04
-  $EE7F: .db $04
-  $EE80: STA $CB
-  $EE81: .db $CB
-  $EE82: LDA #$00
-  $EE83: BRK
-  $EE84: ADC $CC
-  $EE85: CPY $CC85
-  $EE86: STA $CC
-  $EE87: CPY $00A9
-  $EE88: LDA #$00
-  $EE89: BRK
-  $EE8A: STA $0529
-  $EE8B: AND #$05
-  $EE8C: ORA $A9
-  $EE8D: LDA #$01
-  $EE8E: ORA $8D,X
-  $EE8F: STA $0528
-  $EE90: PLP
-  $EE91: ORA $8D
-  $EE92: STA $0526
-  $EE93: ROL $05
-  $EE94: ORA $AD
-  $EE95: LDA $0528
-  $EE96: PLP
-  $EE97: ORA $D0
-  $EE98: BNE $2E95
-  $EE99: .db $FB
-  $EE9A: LDA $0689
-  $EE9B: .db $89
-  $EE9C: ASL $20
-  $EE9D: JSR $E589
-  $EE9E: .db $89
-  $EE9F: SBC $60
-  $EEA0: RTS
+  $EE37: LDA  $0639                     ; AD 39 06
+  $EE3A: STA  $0689                     ; 8D 89 06
+  $EE3D: LDA  #$06                      ; A9 06
+  $EE3F: JSR  $E589                     ; 20 89 E5
+  $EE42: LDA  $0533                     ; AD 33 05
+  $EE45: ASL  A                         ; 0A
+  $EE46: TAX                            ; AA
+  $EE47: LDA  $949D,X                   ; BD 9D 94
+  $EE4A: STA  $C7                       ; 85 C7
+  $EE4C: INX                            ; E8
+  $EE4D: LDA  $949D,X                   ; BD 9D 94
+  $EE50: STA  $C8                       ; 85 C8
+  $EE52: LDA  $0525                     ; AD 25 05
+  $EE55: ASL  A                         ; 0A
+  $EE56: ASL  A                         ; 0A
+  $EE57: TAY                            ; A8
+  $EE58: LDX  #$00                      ; A2 00
+  $EE5A: LDA  $C7,Y                     ; B1 C7
+  $EE5C: STA  $CB,X                     ; 95 CB
+  $EE5E: INY                            ; C8
+  $EE5F: INX                            ; E8
+  $EE60: CPX  #$04                      ; E0 04
+  $EE62: BNE  $EE5A                     ; D0 F6
+  $EE64: LDY  #$00                      ; A0 00
+  $EE66: LDA  $CB,Y                     ; B1 CB
+  $EE68: STA  $C9                       ; 85 C9
+  $EE6A: INY                            ; C8
+  $EE6B: LDA  $CB,Y                     ; B1 CB
+  $EE6D: STA  $CA                       ; 85 CA
+  $EE6F: INY                            ; C8
+  $EE70: LDA  $CB,Y                     ; B1 CB
+  $EE72: STA  $0536                     ; 8D 36 05
+  $EE75: INY                            ; C8
+  $EE76: LDA  $CB,Y                     ; B1 CB
+  $EE78: STA  $0537                     ; 8D 37 05
+  $EE7B: LDA  $CB                       ; A5 CB
+  $EE7D: CLC                            ; 18
+  $EE7E: ADC  #$04                      ; 69 04
+  $EE80: STA  $CB                       ; 85 CB
+  $EE82: LDA  #$00                      ; A9 00
+  $EE84: ADC  $CC                       ; 65 CC
+  $EE86: STA  $CC                       ; 85 CC
+  $EE88: LDA  #$00                      ; A9 00
+  $EE8A: STA  $0529                     ; 8D 29 05
+  $EE8D: LDA  #$01                      ; A9 01
+  $EE8F: STA  $0528                     ; 8D 28 05
+  $EE92: STA  $0526                     ; 8D 26 05
+  $EE95: LDA  $0528                     ; AD 28 05
+  $EE98: BNE  $EE95                     ; D0 FB
+  $EE9A: LDA  $0689                     ; AD 89 06
+  $EE9D: JSR  $E589                     ; 20 89 E5
+  $EEA0: RTS                            ; 60
 
 sub_EEA1:
-  $EEA1: JSR $EB35
-  $EEA2: AND $EB,X
-  $EEA3: .db $EB
-  $EEA4: LDA $050E
-  $EEA5: ASL $C905
-  $EEA6: ORA $C9
-  $EEA7: CMP #$0F
-  $EEA8: .db $0F
-  $EEA9: BNE $2EAE
-  $EEAA: .db $03
-  $EEAB: JMP $EFBE
-  $EEAC: LDX $C9EF,Y
-  $EEAD: .db $EF
-  $EEAE: CMP #$10
-  $EEAF: BPL $2E81
-  $EEB0: BNE $2EB5
-  $EEB1: .db $03
-  $EEB2: JMP $F00A
-  $EEB3: ASL A
-  $EEB4: BEQ $2E7F
-  $EEB5: CMP #$0B
-  $EEB6: .db $0B
-  $EEB7: BCC $2EBF
-  $EEB8: ASL $20
-  $EEB9: JSR $DF99
-  $EEBA: STA $4CDF,Y
-  $EEBB: .db $DF
-  $EEBC: JMP $EEC2
-  $EEBD: .db $C2
-  $EEBE: INC $BA20
-  $EEBF: JSR $DFBA
-  $EEC0: TSX
-  $EEC1: .db $DF
+  $EEA1: JSR  $EB35                     ; 20 35 EB
+  $EEA4: LDA  $050E                     ; AD 0E 05
+  $EEA7: CMP  #$0F                      ; C9 0F
+  $EEA9: BNE  $EEAE                     ; D0 03
+  $EEAB: JMP  $EFBE                     ; 4C BE EF
+
+sub_EEAE:
+  $EEAE: CMP  #$10                      ; C9 10
+  $EEB0: BNE  $EEB5                     ; D0 03
+  $EEB2: JMP  $F00A                     ; 4C 0A F0
+
+sub_EEB5:
+  $EEB5: CMP  #$0B                      ; C9 0B
+  $EEB7: BCC  $EEBF                     ; 90 06
+  $EEB9: JSR  $DF99                     ; 20 99 DF
+  $EEBC: JMP  $EEC2                     ; 4C C2 EE
+
+sub_EEBF:
+  $EEBF: JSR  $DFBA                     ; 20 BA DF
 
 sub_EEC2:
-  $EEC2: LDA #$07
-  $EEC3: .db $07
-  $EEC4: JSR $E5FF
-  $EEC5: .db $FF
-  $EEC6: SBC $20
-  $EEC7: JSR $E610
-  $EEC8: BPL $2EB0
-  $EEC9: INC $AE
-  $EECA: LDX $050E
-  $EECB: ASL $BD05
-  $EECC: ORA $BD
-  $EECD: LDA $EBEF,X
-  $EECE: .db $EF
-  $EECF: .db $EB
-  $EED0: STA $0514
-  $EED1: .db $14
-  $EED2: ORA $A5
-  $EED3: LDA $DD
-  $EED4: CMP $158D,X
-  $EED5: STA $0515
-  $EED6: ORA $05,X
-  $EED7: ORA $20
-  $EED8: JSR $EBDB
-  $EED9: .db $DB
-  $EEDA: .db $EB
-  $EEDB: JSR $EB39
-  $EEDC: AND $ADEB,Y
-  $EEDD: .db $EB
-  $EEDE: LDA $050E
-  $EEDF: ASL $C905
-  $EEE0: ORA $C9
-  $EEE1: CMP #$0A
-  $EEE2: ASL A
-  $EEE3: BNE $2F21
-  $EEE4: .db $3C
-  $EEE5: JSR $DFBA
-  $EEE6: TSX
-  $EEE7: .db $DF
-  $EEE8: JSR $DFB1
-  $EEE9: LDA $DF,Y
-  $EEEA: .db $DF
-  $EEEB: LDA $06CE
-  $EEEC: DEC $2006 ; PPUADDR
-  $EEED: ASL $20
-  $EEEE: JSR $E698
-  $EEEF: TYA
-  $EEF0: INC $21
-  $EEF1: AND $EF,X
-  $EEF2: .db $EF
-  $EF21: LDA #$01
-  $EF22: ORA $20,X
-  $EF23: JSR $E589
-  $EF24: .db $89
-  $EF25: SBC $20
-  $EF26: JSR $AA42
-  $EF27: .db $42
-  $EF28: TAX
-  $EF29: LDA #$FF
-  $EF2A: .db $FF
-  $EF2B: STA $0672
-  $EF2C: .db $72
-  $EF2D: ASL $20
-  $EF2E: JSR $EC6D
-  $EF2F: ADC $A5EC
-  $EF30: CPX $AAA5
-  $EF31: LDA $AA
-  $EF32: TAX
-  $EF33: BIT $FFC0
-  $EF34: CPY #$FF
-  $EF35: .db $FF
-  $EF36: BEQ $2F40
-  $EF37: PHP
-  $EF38: LDA $FFDE
-  $EF39: DEC $F0FF,X
-  $EF3A: .db $FF
-  $EF3B: BEQ $2F40
-  $EF3C: .db $03
-  $EF3D: JMP $EFB6
-  $EF3E: LDX $EF,Y
-  $EF3F: .db $EF
-  $EF40: LDA $A9
-  $EF41: LDA #$2C
-  $EF42: BIT $FFC0
-  $EF43: CPY #$FF
-  $EF44: .db $FF
-  $EF45: BEQ $2F31
-  $EF46: NOP
-  $EF47: LDA #$00
-  $EF48: BRK
-  $EF49: STA $0672
-  $EF4A: .db $72
-  $EF4B: ASL $20
-  $EF4C: JSR $DFB1
-  $EF4D: LDA $DF,Y
-  $EF4E: .db $DF
-  $EF4F: JSR $ECB8
-  $EF50: CLV
-  $EF51: CPX $0EAD
-  $EF52: LDA $050E
-  $EF53: ASL $F005
-  $EF54: ORA $F0
-  $EF55: BEQ $2F64
-  $EF56: ORA $0DC9
-  $EF57: CMP #$0D
-  $EF58: ORA $09F0
-  $EF59: BEQ $2F64
-  $EF5A: ORA #$C9
-  $EF5B: CMP #$0C
-  $EF5C: .db $0C
-  $EF5D: BEQ $2F64
-  $EF5E: ORA $AD
-  $EF5F: LDA $06B8
-  $EF60: CLV
-  $EF61: ASL $F0
-  $EF62: BEQ $2F67
-  $EF63: .db $03
-  $EF64: JMP $EF8B
-  $EF65: .db $8B
-  $EF66: .db $EF
-  $EF67: JSR $EB31
-  $EF68: AND $EB,Y
-  $EF69: .db $EB
-  $EF6A: LDA #$06
-  $EF6B: ASL $20
-  $EF6C: JSR $E589
-  $EF6D: .db $89
-  $EF6E: SBC $20
-  $EF6F: JSR $925F
-  $EF70: .db $5F
-  $EF71: .db $92
-  $EF72: JSR $EDB7
-  $EF73: .db $B7
-  $EF74: SBC $39AD
-  $EF75: LDA $0639
-  $EF76: AND $8D06,Y
-  $EF77: ASL $8D
-  $EF78: STA $068B
-  $EF79: .db $8B
-  $EF7A: ASL $A9
-  $EF7B: LDA #$F0
-  $EF7C: BEQ $2F0B
-  $EF7D: STA $0728
-  $EF7E: PLP
-  $EF7F: .db $07
-  $EF80: JSR $FAE6
-  $EF81: INC $FA
-  $EF82: .db $FA
-  $EF83: LDA #$01
-  $EF84: ORA $20,X
-  $EF85: JSR $E589
-  $EF86: .db $89
-  $EF87: SBC $20
-  $EF88: JSR $A892
-  $EF89: .db $92
-  $EF8A: TAY
+  $EEC2: LDA  #$07                      ; A9 07
+  $EEC4: JSR  $E5FF                     ; 20 FF E5
+  $EEC7: JSR  $E610                     ; 20 10 E6
+  $EECA: LDX  $050E                     ; AE 0E 05
+  $EECD: LDA  $EBEF,X                   ; BD EF EB
+  $EED0: STA  $0514                     ; 8D 14 05
+  $EED3: LDA  $DD                       ; A5 DD
+  $EED5: STA  $0515                     ; 8D 15 05
+  $EED8: JSR  $EBDB                     ; 20 DB EB
+  $EEDB: JSR  $EB39                     ; 20 39 EB
+  $EEDE: LDA  $050E                     ; AD 0E 05
+  $EEE1: CMP  #$0A                      ; C9 0A
+  $EEE3: BNE  $EF21                     ; D0 3C
+  $EEE5: JSR  $DFBA                     ; 20 BA DF
+  $EEE8: JSR  $DFB1                     ; 20 B1 DF
+  $EEEB: LDA  $06CE                     ; AD CE 06
+  $EEEE: JSR  $E698                     ; 20 98 E6
+  $EEF1: AND  $EF,X                     ; 21 EF
+
+sub_EF21:
+  $EF21: LDA  #$01                      ; A9 01
+  $EF23: JSR  $E589                     ; 20 89 E5
+  $EF26: JSR  $AA42                     ; 20 42 AA
+  $EF29: LDA  #$FF                      ; A9 FF
+  $EF2B: STA  $0672                     ; 8D 72 06
+  $EF2E: JSR  $EC6D                     ; 20 6D EC
+  $EF31: LDA  $AA                       ; A5 AA
+  $EF33: BIT  $FFC0                     ; 2C C0 FF
+  $EF36: BEQ  $EF40                     ; F0 08
+  $EF38: LDA  $FFDE                     ; AD DE FF
+  $EF3B: BEQ  $EF40                     ; F0 03
+  $EF3D: JMP  $EFB6                     ; 4C B6 EF
+
+sub_EF40:
+  $EF40: LDA  $A9                       ; A5 A9
+  $EF42: BIT  $FFC0                     ; 2C C0 FF
+  $EF45: BEQ  $EF31                     ; F0 EA
+  $EF47: LDA  #$00                      ; A9 00
+  $EF49: STA  $0672                     ; 8D 72 06
+  $EF4C: JSR  $DFB1                     ; 20 B1 DF
+  $EF4F: JSR  $ECB8                     ; 20 B8 EC
+  $EF52: LDA  $050E                     ; AD 0E 05
+  $EF55: BEQ  $EF64                     ; F0 0D
+  $EF57: CMP  #$0D                      ; C9 0D
+  $EF59: BEQ  $EF64                     ; F0 09
+  $EF5B: CMP  #$0C                      ; C9 0C
+  $EF5D: BEQ  $EF64                     ; F0 05
+  $EF5F: LDA  $06B8                     ; AD B8 06
+  $EF62: BEQ  $EF67                     ; F0 03
+
+sub_EF64:
+  $EF64: JMP  $EF8B                     ; 4C 8B EF
+
+sub_EF67:
+  $EF67: JSR  $EB31                     ; 20 31 EB
+  $EF6A: LDA  #$06                      ; A9 06
+  $EF6C: JSR  $E589                     ; 20 89 E5
+  $EF6F: JSR  $925F                     ; 20 5F 92
+  $EF72: JSR  $EDB7                     ; 20 B7 ED
+  $EF75: LDA  $0639                     ; AD 39 06
+  $EF78: STA  $068B                     ; 8D 8B 06
+  $EF7B: LDA  #$F0                      ; A9 F0
+  $EF7D: STA  $0728                     ; 8D 28 07
+  $EF80: JSR  $FAE6                     ; 20 E6 FA
+  $EF83: LDA  #$01                      ; A9 01
+  $EF85: JSR  $E589                     ; 20 89 E5
+  $EF88: JSR  $A892                     ; 20 92 A8
 
 sub_EF8B:
-  $EF8B: LDA $EE
-  $EF8C: INC $0DD0
-  $EF8D: BNE $2F9C
-  $EF8E: ORA $0EAD
-  $EF8F: LDA $050E
-  $EF90: ASL $C905
-  $EF91: ORA $C9
-  $EF92: CMP #$0B
-  $EF93: .db $0B
-  $EF94: BCS $2F99
-  $EF95: .db $03
-  $EF96: JSR $DF92
-  $EF97: .db $92
-  $EF98: .db $DF
-  $EF99: JSR $DFA2
-  $EF9A: LDX #$DF
-  $EF9B: .db $DF
-  $EF9C: LDA $050E
-  $EF9D: ASL $C905
-  $EF9E: ORA $C9
-  $EF9F: CMP #$0B
-  $EFA0: .db $0B
-  $EFA1: BCC $2FA7
-  $EFA2: .db $04
-  $EFA3: LDA #$05
-  $EFA4: ORA $D0
-  $EFA5: BNE $2FA9
-  $EFA6: .db $02
-  $EFA7: LDA #$04
-  $EFA8: .db $04
-  $EFA9: JSR $E5DB
-  $EFAA: .db $DB
-  $EFAB: SBC $20
-  $EFAC: JSR $E5EC
-  $EFAD: CPX $ADE5
-  $EFAE: SBC $AD
-  $EFAF: LDA $068B
-  $EFB0: .db $8B
-  $EFB1: ASL $20
-  $EFB2: JSR $E589
-  $EFB3: .db $89
-  $EFB4: SBC $60
-  $EFB5: RTS
+  $EF8B: LDA  $EE                       ; A5 EE
+  $EF8D: BNE  $EF9C                     ; D0 0D
+  $EF8F: LDA  $050E                     ; AD 0E 05
+  $EF92: CMP  #$0B                      ; C9 0B
+  $EF94: BCS  $EF99                     ; B0 03
+  $EF96: JSR  $DF92                     ; 20 92 DF
+
+sub_EF99:
+  $EF99: JSR  $DFA2                     ; 20 A2 DF
+
+sub_EF9C:
+  $EF9C: LDA  $050E                     ; AD 0E 05
+  $EF9F: CMP  #$0B                      ; C9 0B
+  $EFA1: BCC  $EFA7                     ; 90 04
+  $EFA3: LDA  #$05                      ; A9 05
+  $EFA5: BNE  $EFA9                     ; D0 02
+
+sub_EFA7:
+  $EFA7: LDA  #$04                      ; A9 04
+
+sub_EFA9:
+  $EFA9: JSR  $E5DB                     ; 20 DB E5
+  $EFAC: JSR  $E5EC                     ; 20 EC E5
+  $EFAF: LDA  $068B                     ; AD 8B 06
+  $EFB2: JSR  $E589                     ; 20 89 E5
+  $EFB5: RTS                            ; 60
 
 sub_EFB6:
-  $EFB6: LDA #$01
-  $EFB7: ORA $8D,X
-  $EFB8: STA $0670
-  $EFB9: BVS $2FC1
-  $EFBA: ASL $85
-  $EFBB: STA $E9
-  $EFBC: SBC #$60
-  $EFBD: RTS
+  $EFB6: LDA  #$01                      ; A9 01
+  $EFB8: STA  $0670                     ; 8D 70 06
+  $EFBB: STA  $E9                       ; 85 E9
+  $EFBD: RTS                            ; 60
 
 sub_EFBE:
-  $EFBE: JSR $EB35
-  $EFBF: AND $EB,X
-  $EFC0: .db $EB
-  $EFC1: LDA #$03
-  $EFC2: .db $03
-  $EFC3: JSR $E5FF
-  $EFC4: .db $FF
-  $EFC5: SBC $20
-  $EFC6: JSR $DF99
-  $EFC7: STA $A9DF,Y
-  $EFC8: .db $DF
-  $EFC9: LDA #$00
-  $EFCA: BRK
-  $EFCB: STA $0515
-  $EFCC: ORA $05,X
-  $EFCD: ORA $A9
-  $EFCE: LDA #$04
-  $EFCF: .db $04
-  $EFD0: STA $0514
-  $EFD1: .db $14
-  $EFD2: ORA $A9
-  $EFD3: LDA #$A1
-  $EFD4: LDA $20,X
-  $EFD5: JSR $E7B3
-  $EFD6: .db $B3
-  $EFD7: .db $E7
-  $EFD8: LDA $A9
-  $EFD9: LDA #$2C
-  $EFDA: BIT $FFC0
-  $EFDB: CPY #$FF
-  $EFDC: .db $FF
-  $EFDD: BEQ $2FD8
-  $EFDE: SBC $00A9,Y
-  $EFDF: LDA #$00
-  $EFE0: BRK
-  $EFE1: STA $E3
-  $EFE2: .db $E3
-  $EFE3: STA $E4
-  $EFE4: CPX $A9
-  $EFE5: LDA #$C0
-  $EFE6: CPY #$20
-  $EFE7: JSR $FAA1
-  $EFE8: LDA $FA,X
-  $EFE9: .db $FA
-  $EFEA: JSR $FA9B
-  $EFEB: .db $9B
-  $EFEC: .db $FA
-  $EFED: JSR $FA9B
-  $EFEE: .db $9B
-  $EFEF: .db $FA
-  $EFF0: JSR $FA9B
-  $EFF1: .db $9B
-  $EFF2: .db $FA
-  $EFF3: LDA #$03
-  $EFF4: .db $03
-  $EFF5: STA $0535
-  $EFF6: AND $05,X
-  $EFF7: ORA $A5
-  $EFF8: LDA $A9
-  $EFF9: LDA #$2C
-  $EFFA: BIT $FFC0
-  $EFFB: CPY #$FF
-  $EFFC: .db $FF
-  $EFFD: BNE $2FF8
-  $EFFE: SBC $05A9,Y
-  $EFFF: LDA #$05
-  $F000: ORA $20
-  $F001: JSR $E589
-  $F002: .db $89
-  $F003: SBC $20
-  $F004: JSR $A2B0
-  $F005: BCS $2FA9
-  $F006: LDX #$D0
-  $F007: BNE $2FFF
-  $F008: INC $60,X
-  $F009: RTS
+  $EFBE: JSR  $EB35                     ; 20 35 EB
+  $EFC1: LDA  #$03                      ; A9 03
+  $EFC3: JSR  $E5FF                     ; 20 FF E5
+  $EFC6: JSR  $DF99                     ; 20 99 DF
+  $EFC9: LDA  #$00                      ; A9 00
+  $EFCB: STA  $0515                     ; 8D 15 05
+  $EFCE: LDA  #$04                      ; A9 04
+  $EFD0: STA  $0514                     ; 8D 14 05
+  $EFD3: LDA  #$A1                      ; A9 A1
+  $EFD5: JSR  $E7B3                     ; 20 B3 E7
+  $EFD8: LDA  $A9                       ; A5 A9
+  $EFDA: BIT  $FFC0                     ; 2C C0 FF
+  $EFDD: BEQ  $EFD8                     ; F0 F9
+  $EFDF: LDA  #$00                      ; A9 00
+  $EFE1: STA  $E3                       ; 85 E3
+  $EFE3: STA  $E4                       ; 85 E4
+  $EFE5: LDA  #$C0                      ; A9 C0
+  $EFE7: JSR  $FAA1                     ; 20 A1 FA
+  $EFEA: JSR  $FA9B                     ; 20 9B FA
+  $EFED: JSR  $FA9B                     ; 20 9B FA
+  $EFF0: JSR  $FA9B                     ; 20 9B FA
+  $EFF3: LDA  #$03                      ; A9 03
+  $EFF5: STA  $0535                     ; 8D 35 05
+  $EFF8: LDA  $A9                       ; A5 A9
+  $EFFA: BIT  $FFC0                     ; 2C C0 FF
+  $EFFD: BNE  $EFF8                     ; D0 F9
+  $EFFF: LDA  #$05                      ; A9 05
+  $F001: JSR  $E589                     ; 20 89 E5
+  $F004: JSR  $A2B0                     ; 20 B0 A2
+  $F007: BNE  $EFFF                     ; D0 F6
+  $F009: RTS                            ; 60
 
 sub_F00A:
-  $F00A: JSR $EB35
-  $F00B: AND $EB,X
-  $F00C: .db $EB
-  $F00D: LDA #$01
-  $F00E: ORA $20,X
-  $F00F: JSR $E589
-  $F010: .db $89
-  $F011: SBC $20
-  $F012: JSR $A189
-  $F013: .db $89
-  $F014: LDA $60,X
-  $F015: RTS
+  $F00A: JSR  $EB35                     ; 20 35 EB
+  $F00D: LDA  #$01                      ; A9 01
+  $F00F: JSR  $E589                     ; 20 89 E5
+  $F012: JSR  $A189                     ; 20 89 A1
+  $F015: RTS                            ; 60
 
 sub_F025:
-  $F025: LDA $0584
-  $F026: STY $05
-  $F027: ORA $A2
-  $F028: LDX #$00
-  $F029: BRK
-  $F02A: STX $0584
-  $F02B: STY $05
-  $F02C: ORA $20
-  $F02D: JSR $E698
-  $F02E: TYA
-  $F02F: INC $3C
+  $F025: LDA  $0584                     ; AD 84 05
+  $F028: LDX  #$00                      ; A2 00
+  $F02A: STX  $0584                     ; 8E 84 05
+  $F02D: JSR  $E698                     ; 20 98 E6
 
 sub_F2E4:
-  $F2E4: LDA #$05
-  $F2E5: ORA $20
-  $F2E6: JSR $E589
-  $F2E7: .db $89
-  $F2E8: SBC $20
-  $F2E9: JSR $970A
-  $F2EA: ASL A
-  $F2EB: .db $97
-  $F2EC: RTS
+  $F2E4: LDA  #$05                      ; A9 05
+  $F2E6: JSR  $E589                     ; 20 89 E5
+  $F2E9: JSR  $970A                     ; 20 0A 97
+  $F2EC: RTS                            ; 60
 
 sub_F31E:
-  $F31E: STA $99
-  $F31F: STA $0F29,Y
-  $F320: AND #$0F
-  $F321: .db $0F
-  $F322: STA $9A
-  $F323: TXS
-  $F324: LDA $05AB
-  $F325: .db $AB
-  $F326: ORA $29
-  $F327: AND #$0F
-  $F328: .db $0F
-  $F329: CLC
-  $F32A: ADC $9A
-  $F32B: TXS
-  $F32C: CMP #$0A
-  $F32D: ASL A
-  $F32E: BCC $333D
-  $F32F: ORA $0AE9
-  $F330: SBC #$0A
-  $F331: ASL A
-  $F332: PHA
-  $F333: CLC
-  $F334: LDA $05AB
-  $F335: .db $AB
-  $F336: ORA $69
-  $F337: ADC #$10
-  $F338: BPL $32C7
-  $F339: STA $05AB
-  $F33A: .db $AB
-  $F33B: ORA $68
-  $F33C: PLA
-  $F33D: STA $9A
-  $F33E: TXS
-  $F33F: LDA $05AB
-  $F340: .db $AB
-  $F341: ORA $29
-  $F342: AND #$F0
-  $F343: BEQ $334A
-  $F344: ORA $9A
-  $F345: TXS
-  $F346: STA $05AB
-  $F347: .db $AB
-  $F348: ORA $A5
-  $F349: LDA $99
-  $F34A: STA $F029,Y
-  $F34B: AND #$F0
-  $F34C: BEQ $32D3
-  $F34D: STA $99
-  $F34E: STA $ABAD,Y
-  $F34F: LDA $05AB
-  $F350: .db $AB
-  $F351: ORA $18
-  $F352: CLC
-  $F353: ADC $99
-  $F354: STA $A0C9,Y
-  $F355: CMP #$A0
-  $F356: LDY #$90
-  $F357: BCC $335B
-  $F358: .db $02
-  $F359: LDA #$99
-  $F35A: STA $AB8D,Y
-  $F35B: STA $05AB
-  $F35C: .db $AB
-  $F35D: ORA $A5
-  $F35E: LDA $F2
-  $F35F: .db $F2
-  $F360: BNE $3367
-  $F361: ORA $A9
-  $F362: LDA #$6C
-  $F363: JMP $0A20
-  $F364: JSR $C00A
-  $F365: ASL A
-  $F366: CPY #$A9
-  $F367: LDA #$00
-  $F368: BRK
-  $F369: STA $F2
-  $F36A: .db $F2
-  $F36B: JSR $DE00
-  $F36C: BRK
-  $F36D: DEC $FF60,X
-  $F36E: RTS
+  $F31E: STA  $99                       ; 85 99
+  $F320: AND  #$0F                      ; 29 0F
+  $F322: STA  $9A                       ; 85 9A
+  $F324: LDA  $05AB                     ; AD AB 05
+  $F327: AND  #$0F                      ; 29 0F
+  $F329: CLC                            ; 18
+  $F32A: ADC  $9A                       ; 65 9A
+  $F32C: CMP  #$0A                      ; C9 0A
+  $F32E: BCC  $F33D                     ; 90 0D
+  $F330: SBC  #$0A                      ; E9 0A
+  $F332: PHA                            ; 48
+  $F333: CLC                            ; 18
+  $F334: LDA  $05AB                     ; AD AB 05
+  $F337: ADC  #$10                      ; 69 10
+  $F339: STA  $05AB                     ; 8D AB 05
+  $F33C: PLA                            ; 68
+
+sub_F33D:
+  $F33D: STA  $9A                       ; 85 9A
+  $F33F: LDA  $05AB                     ; AD AB 05
+  $F342: AND  #$F0                      ; 29 F0
+  $F344: ORA  $9A                       ; 05 9A
+  $F346: STA  $05AB                     ; 8D AB 05
+  $F349: LDA  $99                       ; A5 99
+  $F34B: AND  #$F0                      ; 29 F0
+  $F34D: STA  $99                       ; 85 99
+  $F34F: LDA  $05AB                     ; AD AB 05
+  $F352: CLC                            ; 18
+  $F353: ADC  $99                       ; 65 99
+  $F355: CMP  #$A0                      ; C9 A0
+  $F357: BCC  $F35B                     ; 90 02
+  $F359: LDA  #$99                      ; A9 99
+
+sub_F35B:
+  $F35B: STA  $05AB                     ; 8D AB 05
+  $F35E: LDA  $F2                       ; A5 F2
+  $F360: BNE  $F367                     ; D0 05
+  $F362: LDA  #$6C                      ; A9 6C
+  $F364: JSR  $C00A                     ; 20 0A C0
+
+sub_F367:
+  $F367: LDA  #$00                      ; A9 00
+  $F369: STA  $F2                       ; 85 F2
+  $F36B: JSR  $DE00                     ; 20 00 DE
+  $F36E: RTS                            ; 60
 
 sub_F381:
-  $F381: LDA $04
-  $F382: .db $04
-  $F383: CMP #$8F
-  $F384: .db $8F
-  $F385: BEQ $338A
-  $F386: .db $03
-  $F387: JSR $C00D
-  $F388: ORA $20C0
-  $F389: CPY #$20
-  $F38A: JSR $EB31
-  $F38B: AND $EB,Y
-  $F38C: .db $EB
-  $F38D: LDA $068F
-  $F38E: .db $8F
-  $F38F: ASL $C9
-  $F390: CMP #$55
-  $F391: EOR $F0,X
-  $F392: BEQ $3398
-  $F393: .db $04
-  $F394: CMP #$8F
-  $F395: .db $8F
-  $F396: BNE $33A5
-  $F397: ORA $20A9
-  $F398: LDA #$20
-  $F399: JSR $CD8D
-  $F39A: STA $06CD
-  $F39B: CMP $8D06
-  $F39C: ASL $8D
-  $F39D: STA $0673
-  $F39E: .db $73
-  $F39F: ASL $A9
-  $F3A0: LDA #$21
-  $F3A1: AND $8D,X
-  $F3A2: STA $06CC
-  $F3A3: CPY $A906
-  $F3A4: ASL $A9
-  $F3A5: LDA #$00
-  $F3A6: BRK
-  $F3A7: STA $AF
-  $F3A8: .db $AF
-  $F3A9: STA $B0
-  $F3AA: BCS $3331
-  $F3AB: STA $C1
-  $F3AC: CMP $20,X
-  $F3AD: JSR $F5B6
-  $F3AE: LDX $F5,Y
-  $F3AF: SBC $AD,X
-  $F3B0: LDA $068F
-  $F3B1: .db $8F
-  $F3B2: ASL $C9
-  $F3B3: CMP #$8F
-  $F3B4: .db $8F
-  $F3B5: BNE $33BF
-  $F3B6: PHP
-  $F3B7: LDA #$00
-  $F3B8: BRK
-  $F3B9: JSR $E589
-  $F3BA: .db $89
-  $F3BB: SBC $4C
-  $F3BC: JMP $BC39
-  $F3BD: AND $C9BC,Y
-  $F3BE: LDY $DDC9,X
-  $F3BF: CMP #$DD
-  $F3C0: CMP $25D0,X
-  $F3C1: BNE $33E8
-  $F3C2: AND $20
-  $F3C3: JSR $DFAB
-  $F3C4: .db $AB
-  $F3C5: .db $DF
-  $F3C6: LDA #$29
-  $F3C7: AND #$8D
-  $F3C8: STA $0693
-  $F3C9: .db $93
-  $F3CA: ASL $A9
-  $F3CB: LDA #$06
-  $F3CC: ASL $20
-  $F3CD: JSR $E589
-  $F3CE: .db $89
-  $F3CF: SBC $20
-  $F3D0: JSR $ED23
-  $F3D1: .db $23
-  $F3D2: SBC $02A9
-  $F3D3: LDA #$02
-  $F3D4: .db $02
-  $F3D5: STA $0640
-  $F3D6: RTI
-  $F3D7: ASL $A9
-  $F3D8: LDA #$04
-  $F3D9: .db $04
-  $F3DA: STA $0642
-  $F3DB: .db $42
-  $F3DC: ASL $A9
-  $F3DD: LDA #$01
-  $F3DE: ORA $8D,X
-  $F3DF: STA $0641
-  $F3E0: EOR $06,X
-  $F3E1: ASL $AD
-  $F3E2: LDA $0641
-  $F3E3: EOR $06,X
-  $F3E4: ASL $D0
-  $F3E5: BNE $33E2
-  $F3E6: .db $FB
-  $F3E7: RTS
-  $F3E8: LDA #$00
-  $F3E9: BRK
-  $F3EA: STA $E3
-  $F3EB: .db $E3
-  $F3EC: STA $E7
-  $F3ED: .db $E7
-  $F3EE: LDA $068F
-  $F3EF: .db $8F
-  $F3F0: ASL $C9
-  $F3F1: CMP #$55
-  $F3F2: EOR $D0,X
-  $F3F3: BNE $33F9
-  $F3F4: .db $04
-  $F3F5: LDX #$01
-  $F3F6: ORA $D0,X
-  $F3F7: BNE $33FC
-  $F3F8: .db $03
-  $F3F9: LDX $0533
-  $F3FA: .db $33
-  $F3FB: ORA $BD
-  $F3FC: LDA $F78C,X
-  $F3FD: STY $C9F7
-  $F3FE: .db $F7
-  $F3FF: CMP #$03
-  $F400: .db $03
-  $F401: BCC $340F
-  $F402: .db $0C
-  $F403: SEC
-  $F404: SBC #$03
-  $F405: .db $03
-  $F406: STA $E4
-  $F407: CPX $A9
-  $F408: LDA #$03
-  $F409: .db $03
-  $F40A: STA $E5
-  $F40B: SBC $4C
-  $F40C: JMP $F415
-  $F40D: ORA $F4,X
-  $F40E: .db $F4
-  $F40F: STA $E4
-  $F410: CPX $A9
-  $F411: LDA #$00
-  $F412: BRK
-  $F413: STA $E5
-  $F414: SBC $20
+  $F381: LDA  $04                       ; A5 04
+  $F383: CMP  #$8F                      ; C9 8F
+  $F385: BEQ  $F38A                     ; F0 03
+  $F387: JSR  $C00D                     ; 20 0D C0
+
+sub_F38A:
+  $F38A: JSR  $EB31                     ; 20 31 EB
+  $F38D: LDA  $068F                     ; AD 8F 06
+  $F390: CMP  #$55                      ; C9 55
+  $F392: BEQ  $F398                     ; F0 04
+  $F394: CMP  #$8F                      ; C9 8F
+  $F396: BNE  $F3A5                     ; D0 0D
+
+sub_F398:
+  $F398: LDA  #$20                      ; A9 20
+  $F39A: STA  $06CD                     ; 8D CD 06
+  $F39D: STA  $0673                     ; 8D 73 06
+  $F3A0: LDA  #$21                      ; A9 21
+  $F3A2: STA  $06CC                     ; 8D CC 06
+
+sub_F3A5:
+  $F3A5: LDA  #$00                      ; A9 00
+  $F3A7: STA  $AF                       ; 85 AF
+  $F3A9: STA  $B0                       ; 85 B0
+  $F3AB: STA  $C1                       ; 85 C1
+  $F3AD: JSR  $F5B6                     ; 20 B6 F5
+  $F3B0: LDA  $068F                     ; AD 8F 06
+  $F3B3: CMP  #$8F                      ; C9 8F
+  $F3B5: BNE  $F3BF                     ; D0 08
+  $F3B7: LDA  #$00                      ; A9 00
+  $F3B9: JSR  $E589                     ; 20 89 E5
+  $F3BC: JMP  $BC39                     ; 4C 39 BC
+
+sub_F3BF:
+  $F3BF: CMP  #$DD                      ; C9 DD
+  $F3C1: BNE  $F3E8                     ; D0 25
+  $F3C3: JSR  $DFAB                     ; 20 AB DF
+  $F3C6: LDA  #$29                      ; A9 29
+  $F3C8: STA  $0693                     ; 8D 93 06
+  $F3CB: LDA  #$06                      ; A9 06
+  $F3CD: JSR  $E589                     ; 20 89 E5
+  $F3D0: JSR  $ED23                     ; 20 23 ED
+  $F3D3: LDA  #$02                      ; A9 02
+  $F3D5: STA  $0640                     ; 8D 40 06
+  $F3D8: LDA  #$04                      ; A9 04
+  $F3DA: STA  $0642                     ; 8D 42 06
+  $F3DD: LDA  #$01                      ; A9 01
+  $F3DF: STA  $0641                     ; 8D 41 06
+  $F3E2: LDA  $0641                     ; AD 41 06
+  $F3E5: BNE  $F3E2                     ; D0 FB
+  $F3E7: RTS                            ; 60
+
+sub_F3E8:
+  $F3E8: LDA  #$00                      ; A9 00
+  $F3EA: STA  $E3                       ; 85 E3
+  $F3EC: STA  $E7                       ; 85 E7
+  $F3EE: LDA  $068F                     ; AD 8F 06
+  $F3F1: CMP  #$55                      ; C9 55
+  $F3F3: BNE  $F3F9                     ; D0 04
+  $F3F5: LDX  #$01                      ; A2 01
+  $F3F7: BNE  $F3FC                     ; D0 03
+
+sub_F3F9:
+  $F3F9: LDX  $0533                     ; AE 33 05
+
+sub_F3FC:
+  $F3FC: LDA  $F78C,X                   ; BD 8C F7
+  $F3FF: CMP  #$03                      ; C9 03
+  $F401: BCC  $F40F                     ; 90 0C
+  $F403: SEC                            ; 38
+  $F404: SBC  #$03                      ; E9 03
+  $F406: STA  $E4                       ; 85 E4
+  $F408: LDA  #$03                      ; A9 03
+  $F40A: STA  $E5                       ; 85 E5
+  $F40C: JMP  $F415                     ; 4C 15 F4
+
+sub_F40F:
+  $F40F: STA  $E4                       ; 85 E4
+  $F411: LDA  #$00                      ; A9 00
+  $F413: STA  $E5                       ; 85 E5
 
 sub_F415:
-  $F415: JSR $F774
-  $F416: .db $74
-  $F417: .db $F7
-  $F418: TAX
-  $F419: LDA $F786,X
-  $F41A: STX $F7
-  $F41B: .db $F7
-  $F41C: BIT $0673
-  $F41D: .db $73
-  $F41E: ASL $D0
-  $F41F: BNE $3429
-  $F420: PHP
-  $F421: BIT $06CC
-  $F422: CPY $D006
-  $F423: ASL $D0
-  $F424: BNE $3429
-  $F425: .db $03
-  $F426: JMP $F4C2
-  $F427: .db $C2
-  $F428: .db $F4
-  $F429: JSR $F4E6
-  $F42A: INC $F4
-  $F42B: .db $F4
-  $F42C: JMP $F452
-  $F42D: .db $52
-  $F42E: .db $F4
-  $F42F: JSR $E809
-  $F430: ORA #$E8
-  $F431: INX
-  $F432: LDA $D9
-  $F433: CMP $C32C,Y
-  $F434: BIT $FFC3
-  $F435: .db $C3
-  $F436: .db $FF
-  $F437: BNE $34A0
-  $F438: .db $67
-  $F439: BIT $FFC7
-  $F43A: .db $C7
-  $F43B: .db $FF
-  $F43C: BNE $34AF
-  $F43D: ADC $2C,Y
-  $F43E: BIT $FFC6
-  $F43F: DEC $FF
-  $F440: .db $FF
-  $F441: BNE $34AF
-  $F442: JMP $C52C
-  $F443: BIT $FFC5
-  $F444: CMP $FF
-  $F445: .db $FF
-  $F446: BNE $34AF
-  $F447: .db $67
-  $F448: BIT $FFC4
-  $F449: CPY $FF
-  $F44A: .db $FF
-  $F44B: BNE $34AF
-  $F44C: .db $62
-  $F44D: BIT $FFC0
-  $F44E: CPY #$FF
-  $F44F: .db $FF
-  $F450: BEQ $3432
-  $F451: CPX #$A9
+  $F415: JSR  $F774                     ; 20 74 F7
+  $F418: TAX                            ; AA
+  $F419: LDA  $F786,X                   ; BD 86 F7
+  $F41C: BIT  $0673                     ; 2C 73 06
+  $F41F: BNE  $F429                     ; D0 08
+  $F421: BIT  $06CC                     ; 2C CC 06
+  $F424: BNE  $F429                     ; D0 03
+  $F426: JMP  $F4C2                     ; 4C C2 F4
 
-sub_F452:
-  $F452: LDA #$01
-  $F453: ORA $85,X
-  $F454: STA $E7
-  $F455: .db $E7
-  $F456: JSR $DFAB
-  $F457: .db $AB
-  $F458: .db $DF
-  $F459: JSR $F6B5
-  $F45A: LDA $F6,X
-  $F45B: INC $A9,X
-  $F45C: LDA #$02
-  $F45D: .db $02
-  $F45E: STA $0640
-  $F45F: RTI
-  $F460: ASL $A9
-  $F461: LDA #$04
-  $F462: .db $04
-  $F463: STA $0642
-  $F464: .db $42
-  $F465: ASL $A9
-  $F466: LDA #$01
-  $F467: ORA $8D,X
-  $F468: STA $0641
-  $F469: EOR $06,X
-  $F46A: ASL $20
-  $F46B: JSR $F60A
-  $F46C: ASL A
-  $F46D: INC $AD,X
-  $F46E: LDA $0641
-  $F46F: EOR $06,X
-  $F470: ASL $D0
-  $F471: BNE $346B
-  $F472: SED
-  $F473: LDA #$00
-  $F474: BRK
-  $F475: STA $E7
-  $F476: .db $E7
-  $F477: LDA $068F
-  $F478: .db $8F
-  $F479: ASL $C9
-  $F47A: CMP #$55
-  $F47B: EOR $D0,X
-  $F47C: BNE $349D
-  $F47D: .db $1F
-  $F47E: JSR $F774
-  $F47F: .db $74
-  $F480: .db $F7
-  $F481: TAX
-  $F482: LDA $F786,X
-  $F483: STX $F7
-  $F484: .db $F7
-  $F485: BIT $06D4
-  $F486: .db $D4
-  $F487: ASL $D0
-  $F488: BNE $349D
-  $F489: .db $13
-  $F48A: ORA $06D4
-  $F48B: .db $D4
-  $F48C: ASL $8D
-  $F48D: STA $06D4
-  $F48E: .db $D4
-  $F48F: ASL $A9
-  $F490: LDA #$0A
-  $F491: ASL A
-  $F492: JSR $F31E
-  $F493: ASL $A9F3,X
-  $F494: .db $F3
-  $F495: LDA #$03
-  $F496: .db $03
-  $F497: STA $0587
-  $F498: .db $87
-  $F499: ORA $8D
-  $F49A: STA $0696
-  $F49B: STX $06,Y
-  $F49C: ASL $4C
-  $F49D: JMP $F42F
-  $F49E: .db $2F
-  $F49F: .db $F4
-  $F4A0: JSR $F774
-  $F4A1: .db $74
-  $F4A2: .db $F7
-  $F4A3: TAX
-  $F4A4: LDA $F786,X
-  $F4A5: STX $F7
-  $F4A6: .db $F7
-  $F4A7: BIT $06CC
-  $F4A8: CPY $D006
-  $F4A9: ASL $D0
-  $F4AA: BNE $349D
-  $F4AB: SBC $4C,Y
-  $F4AC: JMP $F502
-  $F4AD: .db $02
-  $F4AE: SBC $85,X
-  $F4AF: STA $E3
-  $F4B0: .db $E3
-  $F4B1: JSR $F5CE
-  $F4B2: DEC $ADF5
-  $F4B3: SBC $AD,X
-  $F4B4: LDA $0639
-  $F4B5: AND $8D06,Y
-  $F4B6: ASL $8D
-  $F4B7: STA $06AD
-  $F4B8: LDA $A906
-  $F4B9: ASL $A9
-  $F4BA: LDA #$01
-  $F4BB: ORA $20,X
-  $F4BC: JSR $E589
-  $F4BD: .db $89
-  $F4BE: SBC $20
-  $F4BF: JSR $A330
-  $F4C0: BMI $3465
-  $F4C1: .db $A3
+sub_F429:
+  $F429: JSR  $F4E6                     ; 20 E6 F4
+  $F42C: JMP  $F452                     ; 4C 52 F4
+
+sub_F42F:
+  $F42F: JSR  $E809                     ; 20 09 E8
+  $F432: LDA  $D9                       ; A5 D9
+  $F434: BIT  $FFC3                     ; 2C C3 FF
+  $F437: BNE  $F4A0                     ; D0 67
+  $F439: BIT  $FFC7                     ; 2C C7 FF
+  $F43C: BNE  $F4AF                     ; D0 71
+  $F43E: BIT  $FFC6                     ; 2C C6 FF
+  $F441: BNE  $F4AF                     ; D0 6C
+  $F443: BIT  $FFC5                     ; 2C C5 FF
+  $F446: BNE  $F4AF                     ; D0 67
+  $F448: BIT  $FFC4                     ; 2C C4 FF
+  $F44B: BNE  $F4AF                     ; D0 62
+  $F44D: BIT  $FFC0                     ; 2C C0 FF
+  $F450: BEQ  $F432                     ; F0 E0
+  $F452: LDA  #$01                      ; A9 01
+  $F454: STA  $E7                       ; 85 E7
+  $F456: JSR  $DFAB                     ; 20 AB DF
+  $F459: JSR  $F6B5                     ; 20 B5 F6
+  $F45C: LDA  #$02                      ; A9 02
+  $F45E: STA  $0640                     ; 8D 40 06
+  $F461: LDA  #$04                      ; A9 04
+  $F463: STA  $0642                     ; 8D 42 06
+  $F466: LDA  #$01                      ; A9 01
+  $F468: STA  $0641                     ; 8D 41 06
+  $F46B: JSR  $F60A                     ; 20 0A F6
+  $F46E: LDA  $0641                     ; AD 41 06
+  $F471: BNE  $F46B                     ; D0 F8
+  $F473: LDA  #$00                      ; A9 00
+  $F475: STA  $E7                       ; 85 E7
+  $F477: LDA  $068F                     ; AD 8F 06
+  $F47A: CMP  #$55                      ; C9 55
+  $F47C: BNE  $F49D                     ; D0 1F
+  $F47E: JSR  $F774                     ; 20 74 F7
+  $F481: TAX                            ; AA
+  $F482: LDA  $F786,X                   ; BD 86 F7
+  $F485: BIT  $06D4                     ; 2C D4 06
+  $F488: BNE  $F49D                     ; D0 13
+  $F48A: ORA  $06D4                     ; 0D D4 06
+  $F48D: STA  $06D4                     ; 8D D4 06
+  $F490: LDA  #$0A                      ; A9 0A
+  $F492: JSR  $F31E                     ; 20 1E F3
+  $F495: LDA  #$03                      ; A9 03
+  $F497: STA  $0587                     ; 8D 87 05
+  $F49A: STA  $0696                     ; 8D 96 06
+
+sub_F49D:
+  $F49D: JMP  $F42F                     ; 4C 2F F4
+
+sub_F4A0:
+  $F4A0: JSR  $F774                     ; 20 74 F7
+  $F4A3: TAX                            ; AA
+  $F4A4: LDA  $F786,X                   ; BD 86 F7
+  $F4A7: BIT  $06CC                     ; 2C CC 06
+  $F4AA: BNE  $F49D                     ; D0 F1
+  $F4AC: JMP  $F502                     ; 4C 02 F5
+
+sub_F4AF:
+  $F4AF: STA  $E3                       ; 85 E3
+  $F4B1: JSR  $F5CE                     ; 20 CE F5
+
+sub_F4B4:
+  $F4B4: LDA  $0639                     ; AD 39 06
+  $F4B7: STA  $06AD                     ; 8D AD 06
+  $F4BA: LDA  #$01                      ; A9 01
+  $F4BC: JSR  $E589                     ; 20 89 E5
+  $F4BF: JSR  $A330                     ; 20 30 A3
 
 sub_F4C2:
-  $F4C2: JSR $F774
-  $F4C3: .db $74
-  $F4C4: .db $F7
-  $F4C5: TAX
-  $F4C6: LDA $F786,X
-  $F4C7: STX $F7
-  $F4C8: .db $F7
-  $F4C9: BIT $0673
-  $F4CA: .db $73
-  $F4CB: ASL $F0
-  $F4CC: BEQ $34D4
-  $F4CD: ASL $A9
-  $F4CE: LDA #$80
-  $F4CF: .db $80
-  $F4D0: STA $E3
-  $F4D1: .db $E3
-  $F4D2: BNE $34B4
-  $F4D3: CPX #$2C
-  $F4D4: BIT $06CC
-  $F4D5: CPY $D006
-  $F4D6: ASL $D0
-  $F4D7: BNE $34CE
-  $F4D8: SBC $20,X
-  $F4D9: JSR $F4E6
-  $F4DA: INC $F4
-  $F4DB: .db $F4
-  $F4DC: LDA $E7
-  $F4DD: .db $E7
-  $F4DE: BEQ $34E3
-  $F4DF: .db $03
-  $F4E0: JSR $DFAB
-  $F4E1: .db $AB
-  $F4E2: .db $DF
-  $F4E3: JMP $F42F
-  $F4E4: .db $2F
-  $F4E5: .db $F4
+  $F4C2: JSR  $F774                     ; 20 74 F7
+  $F4C5: TAX                            ; AA
+  $F4C6: LDA  $F786,X                   ; BD 86 F7
+  $F4C9: BIT  $0673                     ; 2C 73 06
+  $F4CC: BEQ  $F4D4                     ; F0 06
+  $F4CE: LDA  #$80                      ; A9 80
+  $F4D0: STA  $E3                       ; 85 E3
+  $F4D2: BNE  $F4B4                     ; D0 E0
+
+sub_F4D4:
+  $F4D4: BIT  $06CC                     ; 2C CC 06
+  $F4D7: BNE  $F4CE                     ; D0 F5
+  $F4D9: JSR  $F4E6                     ; 20 E6 F4
+  $F4DC: LDA  $E7                       ; A5 E7
+  $F4DE: BEQ  $F4E3                     ; F0 03
+  $F4E0: JSR  $DFAB                     ; 20 AB DF
+
+sub_F4E3:
+  $F4E3: JMP  $F42F                     ; 4C 2F F4
 
 sub_F4E6:
-  $F4E6: JSR $F774
-  $F4E7: .db $74
-  $F4E8: .db $F7
-  $F4E9: ASL A
-  $F4EA: TAX
-  $F4EB: LDA $F798,X
-  $F4EC: TYA
-  $F4ED: .db $F7
-  $F4EE: STA $07FC
-  $F4EF: .db $FC
-  $F4F0: .db $07
-  $F4F1: LDA $F799,X
-  $F4F2: STA $8DF7,Y
-  $F4F3: .db $F7
-  $F4F4: STA $07FF
-  $F4F5: .db $FF
-  $F4F6: .db $07
-  $F4F7: LDA #$FE
-  $F4F8: INC $FD8D,X
-  $F4F9: STA $07FD
-  $F4FA: SBC $A907,X
-  $F4FB: .db $07
-  $F4FC: LDA #$00
-  $F4FD: BRK
-  $F4FE: STA $07FE
-  $F4FF: INC $6007,X
-  $F500: .db $07
-  $F501: RTS
+  $F4E6: JSR  $F774                     ; 20 74 F7
+  $F4E9: ASL  A                         ; 0A
+  $F4EA: TAX                            ; AA
+  $F4EB: LDA  $F798,X                   ; BD 98 F7
+  $F4EE: STA  $07FC                     ; 8D FC 07
+  $F4F1: LDA  $F799,X                   ; BD 99 F7
+  $F4F4: STA  $07FF                     ; 8D FF 07
+  $F4F7: LDA  #$FE                      ; A9 FE
+  $F4F9: STA  $07FD                     ; 8D FD 07
+  $F4FC: LDA  #$00                      ; A9 00
+  $F4FE: STA  $07FE                     ; 8D FE 07
+  $F501: RTS                            ; 60
 
 sub_F502:
-  $F502: LDA #$F0
-  $F503: BEQ $3492
-  $F504: STA $07FC
-  $F505: .db $FC
-  $F506: .db $07
-  $F507: LDA $068F
-  $F508: .db $8F
-  $F509: ASL $C9
-  $F50A: CMP #$55
-  $F50B: EOR $D0,X
-  $F50C: BNE $3511
-  $F50D: .db $03
-  $F50E: JMP $F5A3
-  $F50F: .db $A3
-  $F510: SBC $20,X
-  $F511: JSR $F774
-  $F512: .db $74
-  $F513: .db $F7
-  $F514: TAX
-  $F515: LDA $F792,X
-  $F516: .db $92
-  $F517: .db $F7
-  $F518: TAX
-  $F519: LDY $0533
-  $F51A: .db $33
-  $F51B: ORA $8E
-  $F51C: STX $0533
-  $F51D: .db $33
-  $F51E: ORA $BD
-  $F51F: LDA $0587,X
-  $F520: .db $87
-  $F521: ORA $8D
-  $F522: STA $0696
-  $F523: STX $06,Y
-  $F524: ASL $20
-  $F525: JSR $FB9F
-  $F526: .db $9F
-  $F527: .db $FB
-  $F528: LDA $068F
-  $F529: .db $8F
-  $F52A: ASL $F0
-  $F52B: BEQ $3530
-  $F52C: .db $03
-  $F52D: JMP $F5A3
-  $F52E: .db $A3
-  $F52F: SBC $20,X
-  $F530: JSR $EB28
-  $F531: PLP
-  $F532: .db $EB
-  $F533: JSR $F774
-  $F534: .db $74
-  $F535: .db $F7
-  $F536: TAX
-  $F537: LDA $F792,X
-  $F538: .db $92
-  $F539: .db $F7
-  $F53A: CMP #$04
-  $F53B: .db $04
-  $F53C: BCC $3541
-  $F53D: .db $03
-  $F53E: JMP $F5A3
-  $F53F: .db $A3
-  $F540: SBC $A9,X
-  $F541: LDA #$00
-  $F542: BRK
-  $F543: STA $0527
-  $F544: .db $27
-  $F545: ORA $20
-  $F546: JSR $E8C4
-  $F547: CPY $E8
-  $F548: INX
-  $F549: LDA #$01
-  $F54A: ORA $8D,X
-  $F54B: STA $0631
-  $F54C: AND $06,Y
-  $F54D: ASL $8D
-  $F54E: STA $0633
-  $F54F: .db $33
-  $F550: ASL $8D
-  $F551: STA $0635
-  $F552: AND $06,X
-  $F553: ASL $A9
-  $F554: LDA #$05
-  $F555: ORA $8D
-  $F556: STA $0630
-  $F557: BMI $355F
-  $F558: ASL $8D
-  $F559: STA $0632
-  $F55A: .db $32
-  $F55B: ASL $8D
-  $F55C: STA $0634
-  $F55D: .db $34
-  $F55E: ASL $A2
-  $F55F: LDX #$04
-  $F560: .db $04
-  $F561: LDY #$3F
-  $F562: .db $3F
-  $F563: JSR $E719
-  $F564: ORA $20E7,Y
-  $F565: .db $E7
-  $F566: JSR $E86A
-  $F567: ROR A
-  $F568: INX
-  $F569: JSR $E856
-  $F56A: LSR $E8,X
-  $F56B: INX
-  $F56C: LDA #$0B
-  $F56D: .db $0B
-  $F56E: JSR $E5FF
-  $F56F: .db $FF
-  $F570: SBC $A9
-  $F571: LDA #$00
-  $F572: BRK
-  $F573: STA $0664
-  $F574: .db $64
-  $F575: ASL $A9
-  $F576: LDA #$0C
-  $F577: .db $0C
-  $F578: JSR $E5FF
-  $F579: .db $FF
-  $F57A: SBC $AE
-  $F57B: LDX $0664
-  $F57C: .db $64
-  $F57D: ASL $BD
-  $F57E: LDA $F7A4,X
-  $F57F: LDY $F7
-  $F580: .db $F7
-  $F581: TAX
-  $F582: LDY #$FF
-  $F583: .db $FF
-  $F584: JSR $FB9F
-  $F585: .db $9F
-  $F586: .db $FB
-  $F587: INC $0664
-  $F588: .db $64
-  $F589: ASL $A9
-  $F58A: LDA #$0C
-  $F58B: .db $0C
-  $F58C: JSR $E5FF
-  $F58D: .db $FF
-  $F58E: SBC $AD
-  $F58F: LDA $0664
-  $F590: .db $64
-  $F591: ASL $C9
-  $F592: CMP #$04
-  $F593: .db $04
-  $F594: BNE $357B
-  $F595: SBC $A9
-  $F596: LDA #$01
-  $F597: ORA $20,X
-  $F598: JSR $E589
-  $F599: .db $89
-  $F59A: SBC $20
-  $F59B: JSR $A202
-  $F59C: .db $02
-  $F59D: LDX #$F0
-  $F59E: BEQ $35A3
-  $F59F: .db $03
-  $F5A0: JMP $F381
-  $F5A1: STA $F3,X
-  $F5A2: .db $F3
+  $F502: LDA  #$F0                      ; A9 F0
+  $F504: STA  $07FC                     ; 8D FC 07
+  $F507: LDA  $068F                     ; AD 8F 06
+  $F50A: CMP  #$55                      ; C9 55
+  $F50C: BNE  $F511                     ; D0 03
+  $F50E: JMP  $F5A3                     ; 4C A3 F5
+
+sub_F511:
+  $F511: JSR  $F774                     ; 20 74 F7
+  $F514: TAX                            ; AA
+  $F515: LDA  $F792,X                   ; BD 92 F7
+  $F518: TAX                            ; AA
+  $F519: LDY  $0533                     ; AC 33 05
+  $F51C: STX  $0533                     ; 8E 33 05
+  $F51F: LDA  $0587,X                   ; BD 87 05
+  $F522: STA  $0696                     ; 8D 96 06
+  $F525: JSR  $FB9F                     ; 20 9F FB
+  $F528: LDA  $068F                     ; AD 8F 06
+  $F52B: BEQ  $F530                     ; F0 03
+  $F52D: JMP  $F5A3                     ; 4C A3 F5
+
+sub_F530:
+  $F530: JSR  $EB28                     ; 20 28 EB
+  $F533: JSR  $F774                     ; 20 74 F7
+  $F536: TAX                            ; AA
+  $F537: LDA  $F792,X                   ; BD 92 F7
+  $F53A: CMP  #$04                      ; C9 04
+  $F53C: BCC  $F541                     ; 90 03
+  $F53E: JMP  $F5A3                     ; 4C A3 F5
+
+sub_F541:
+  $F541: LDA  #$00                      ; A9 00
+  $F543: STA  $0527                     ; 8D 27 05
+  $F546: JSR  $E8C4                     ; 20 C4 E8
+  $F549: LDA  #$01                      ; A9 01
+  $F54B: STA  $0631                     ; 8D 31 06
+  $F54E: STA  $0633                     ; 8D 33 06
+  $F551: STA  $0635                     ; 8D 35 06
+  $F554: LDA  #$05                      ; A9 05
+  $F556: STA  $0630                     ; 8D 30 06
+  $F559: STA  $0632                     ; 8D 32 06
+  $F55C: STA  $0634                     ; 8D 34 06
+  $F55F: LDX  #$04                      ; A2 04
+  $F561: LDY  #$3F                      ; A0 3F
+  $F563: JSR  $E719                     ; 20 19 E7
+  $F566: JSR  $E86A                     ; 20 6A E8
+  $F569: JSR  $E856                     ; 20 56 E8
+  $F56C: LDA  #$0B                      ; A9 0B
+  $F56E: JSR  $E5FF                     ; 20 FF E5
+  $F571: LDA  #$00                      ; A9 00
+  $F573: STA  $0664                     ; 8D 64 06
+  $F576: LDA  #$0C                      ; A9 0C
+  $F578: JSR  $E5FF                     ; 20 FF E5
+  $F57B: LDX  $0664                     ; AE 64 06
+  $F57E: LDA  $F7A4,X                   ; BD A4 F7
+  $F581: TAX                            ; AA
+  $F582: LDY  #$FF                      ; A0 FF
+  $F584: JSR  $FB9F                     ; 20 9F FB
+  $F587: INC  $0664                     ; EE 64 06
+  $F58A: LDA  #$0C                      ; A9 0C
+  $F58C: JSR  $E5FF                     ; 20 FF E5
+  $F58F: LDA  $0664                     ; AD 64 06
+  $F592: CMP  #$04                      ; C9 04
+  $F594: BNE  $F57B                     ; D0 E5
+  $F596: LDA  #$01                      ; A9 01
+  $F598: JSR  $E589                     ; 20 89 E5
+  $F59B: JSR  $A202                     ; 20 02 A2
+  $F59E: BEQ  $F5A3                     ; F0 03
+  $F5A0: JMP  $F381                     ; 4C 81 F3
 
 sub_F5A3:
-  $F5A3: LDX $0533
-  $F5A4: .db $33
-  $F5A5: ORA $BD
-  $F5A6: LDA $FFC0,X
-  $F5A7: CPY #$FF
-  $F5A8: .db $FF
-  $F5A9: CLC
-  $F5AA: ADC $06CC
-  $F5AB: CPY $8D06
-  $F5AC: ASL $8D
-  $F5AD: STA $06CC
-  $F5AE: CPY $A906
-  $F5AF: ASL $A9
-  $F5B0: LDA #$00
-  $F5B1: BRK
-  $F5B2: STA $0664
-  $F5B3: .db $64
-  $F5B4: ASL $60
-  $F5B5: RTS
+  $F5A3: LDX  $0533                     ; AE 33 05
+  $F5A6: LDA  $FFC0,X                   ; BD C0 FF
+  $F5A9: CLC                            ; 18
+  $F5AA: ADC  $06CC                     ; 6D CC 06
+  $F5AD: STA  $06CC                     ; 8D CC 06
+  $F5B0: LDA  #$00                      ; A9 00
+  $F5B2: STA  $0664                     ; 8D 64 06
+  $F5B5: RTS                            ; 60
 
 sub_F5B6:
-  $F5B6: LDA $0639
-  $F5B7: AND $8D06,Y
-  $F5B8: ASL $8D
-  $F5B9: STA $06DC
-  $F5BA: .db $DC
-  $F5BB: ASL $A9
-  $F5BC: LDA #$01
-  $F5BD: ORA $20,X
-  $F5BE: JSR $E589
-  $F5BF: .db $89
-  $F5C0: SBC $20
-  $F5C1: JSR $A3C5
-  $F5C2: CMP $A3
-  $F5C3: .db $A3
-  $F5C4: JSR $DFAB
-  $F5C5: .db $AB
-  $F5C6: .db $DF
-  $F5C7: LDA $06DC
-  $F5C8: .db $DC
-  $F5C9: ASL $20
-  $F5CA: JSR $E589
-  $F5CB: .db $89
-  $F5CC: SBC $60
-  $F5CD: RTS
+  $F5B6: LDA  $0639                     ; AD 39 06
+  $F5B9: STA  $06DC                     ; 8D DC 06
+  $F5BC: LDA  #$01                      ; A9 01
+  $F5BE: JSR  $E589                     ; 20 89 E5
+  $F5C1: JSR  $A3C5                     ; 20 C5 A3
+  $F5C4: JSR  $DFAB                     ; 20 AB DF
+  $F5C7: LDA  $06DC                     ; AD DC 06
+  $F5CA: JSR  $E589                     ; 20 89 E5
+  $F5CD: RTS                            ; 60
 
 sub_F5CE:
-  $F5CE: LDA #$00
-  $F5CF: BRK
-  $F5D0: STA $052F
-  $F5D1: .db $2F
-  $F5D2: ORA $8D
-  $F5D3: STA $0530
-  $F5D4: BMI $35DB
-  $F5D5: ORA $A9
-  $F5D6: LDA #$FF
-  $F5D7: .db $FF
-  $F5D8: STA $9E
-  $F5D9: .db $9E
-  $F5DA: LDA $0639
-  $F5DB: AND $8D06,Y
-  $F5DC: ASL $8D
-  $F5DD: STA $0694
-  $F5DE: STY $06,X
-  $F5DF: ASL $A9
-  $F5E0: LDA #$06
-  $F5E1: ASL $20
-  $F5E2: JSR $E589
-  $F5E3: .db $89
-  $F5E4: SBC $20
-  $F5E5: JSR $F774
-  $F5E6: .db $74
-  $F5E7: .db $F7
-  $F5E8: TAX
-  $F5E9: LDA $F792,X
-  $F5EA: .db $92
-  $F5EB: .db $F7
-  $F5EC: ASL A
-  $F5ED: TAX
-  $F5EE: LDA $A22D,X
-  $F5EF: AND $85A2
-  $F5F0: LDX #$85
-  $F5F1: STA $CB
-  $F5F2: .db $CB
-  $F5F3: INX
-  $F5F4: LDA $A22D,X
-  $F5F5: AND $85A2
-  $F5F6: LDX #$85
-  $F5F7: STA $CC
-  $F5F8: CPY $01A9
-  $F5F9: LDA #$01
-  $F5FA: ORA $8D,X
-  $F5FB: STA $0529
-  $F5FC: AND #$05
-  $F5FD: ORA $A9
-  $F5FE: LDA #$00
-  $F5FF: BRK
-  $F600: STA $9E
-  $F601: .db $9E
-  $F602: LDA $E4
-  $F603: CPX $18
-  $F604: CLC
-  $F605: ADC $E5
-  $F606: SBC $4C
-  $F607: JMP $F698
-  $F608: TYA
-  $F609: INC $A5,X
+  $F5CE: LDA  #$00                      ; A9 00
+  $F5D0: STA  $052F                     ; 8D 2F 05
+  $F5D3: STA  $0530                     ; 8D 30 05
+  $F5D6: LDA  #$FF                      ; A9 FF
+  $F5D8: STA  $9E                       ; 85 9E
+  $F5DA: LDA  $0639                     ; AD 39 06
+  $F5DD: STA  $0694                     ; 8D 94 06
+  $F5E0: LDA  #$06                      ; A9 06
+  $F5E2: JSR  $E589                     ; 20 89 E5
+  $F5E5: JSR  $F774                     ; 20 74 F7
+  $F5E8: TAX                            ; AA
+  $F5E9: LDA  $F792,X                   ; BD 92 F7
+  $F5EC: ASL  A                         ; 0A
+  $F5ED: TAX                            ; AA
+  $F5EE: LDA  $A22D,X                   ; BD 2D A2
+  $F5F1: STA  $CB                       ; 85 CB
+  $F5F3: INX                            ; E8
+  $F5F4: LDA  $A22D,X                   ; BD 2D A2
+  $F5F7: STA  $CC                       ; 85 CC
+  $F5F9: LDA  #$01                      ; A9 01
+  $F5FB: STA  $0529                     ; 8D 29 05
+  $F5FE: LDA  #$00                      ; A9 00
+  $F600: STA  $9E                       ; 85 9E
+  $F602: LDA  $E4                       ; A5 E4
+  $F604: CLC                            ; 18
+  $F605: ADC  $E5                       ; 65 E5
+  $F607: JMP  $F698                     ; 4C 98 F6
 
 sub_F60A:
-  $F60A: LDA $E7
-  $F60B: .db $E7
-  $F60C: BEQ $3618
-  $F60D: ASL A
-  $F60E: LDA $052F
-  $F60F: .db $2F
-  $F610: ORA $C9
-  $F611: CMP #$FF
-  $F612: .db $FF
-  $F613: BEQ $3619
-  $F614: .db $04
-  $F615: INC $052F
-  $F616: .db $2F
-  $F617: ORA $60
-  $F618: RTS
-  $F619: LDA #$00
-  $F61A: BRK
-  $F61B: STA $052F
-  $F61C: .db $2F
-  $F61D: ORA $AD
-  $F61E: LDA $0530
-  $F61F: BMI $3626
-  $F620: ORA $C9
-  $F621: CMP #$03
-  $F622: .db $03
-  $F623: BEQ $3629
-  $F624: .db $04
-  $F625: INC $0530
-  $F626: BMI $362D
-  $F627: ORA $60
-  $F628: RTS
-  $F629: LDA #$00
-  $F62A: BRK
-  $F62B: STA $0530
-  $F62C: BMI $3633
-  $F62D: ORA $A9
-  $F62E: LDA #$FF
-  $F62F: .db $FF
-  $F630: STA $9E
-  $F631: .db $9E
-  $F632: LDA $0639
-  $F633: AND $8D06,Y
-  $F634: ASL $8D
-  $F635: STA $0694
-  $F636: STY $06,X
-  $F637: ASL $A9
-  $F638: LDA #$06
-  $F639: ASL $20
-  $F63A: JSR $E589
-  $F63B: .db $89
-  $F63C: SBC $20
-  $F63D: JSR $F774
-  $F63E: .db $74
-  $F63F: .db $F7
-  $F640: TAX
-  $F641: TAY
-  $F642: LDA $F792,X
-  $F643: .db $92
-  $F644: .db $F7
-  $F645: ASL A
-  $F646: TAX
-  $F647: LDA $A22D,X
-  $F648: AND $85A2
-  $F649: LDX #$85
-  $F64A: STA $CB
-  $F64B: .db $CB
-  $F64C: INX
-  $F64D: LDA $A22D,X
-  $F64E: AND $85A2
-  $F64F: LDX #$85
-  $F650: STA $CC
-  $F651: CPY $02C0
-  $F652: CPY #$02
-  $F653: .db $02
-  $F654: BNE $3665
-  $F655: .db $0F
-  $F656: LDA $067D
-  $F657: ADC $C906,X
-  $F658: ASL $C9
-  $F659: CMP #$04
-  $F65A: .db $04
-  $F65B: BCS $3665
-  $F65C: PHP
-  $F65D: LDA $065F
-  $F65E: .db $5F
-  $F65F: ASL $29
-  $F660: AND #$01
-  $F661: ORA $4C,X
-  $F662: JMP $F66A
-  $F663: ROR A
-  $F664: INC $AD,X
-  $F665: LDA $065F
-  $F666: .db $5F
-  $F667: ASL $29
-  $F668: AND #$03
-  $F669: .db $03
+  $F60A: LDA  $E7                       ; A5 E7
+  $F60C: BEQ  $F618                     ; F0 0A
+  $F60E: LDA  $052F                     ; AD 2F 05
+  $F611: CMP  #$FF                      ; C9 FF
+  $F613: BEQ  $F619                     ; F0 04
+  $F615: INC  $052F                     ; EE 2F 05
+
+sub_F618:
+  $F618: RTS                            ; 60
+
+sub_F619:
+  $F619: LDA  #$00                      ; A9 00
+  $F61B: STA  $052F                     ; 8D 2F 05
+  $F61E: LDA  $0530                     ; AD 30 05
+  $F621: CMP  #$03                      ; C9 03
+  $F623: BEQ  $F629                     ; F0 04
+  $F625: INC  $0530                     ; EE 30 05
+  $F628: RTS                            ; 60
+
+sub_F629:
+  $F629: LDA  #$00                      ; A9 00
+  $F62B: STA  $0530                     ; 8D 30 05
+  $F62E: LDA  #$FF                      ; A9 FF
+  $F630: STA  $9E                       ; 85 9E
+  $F632: LDA  $0639                     ; AD 39 06
+  $F635: STA  $0694                     ; 8D 94 06
+  $F638: LDA  #$06                      ; A9 06
+  $F63A: JSR  $E589                     ; 20 89 E5
+  $F63D: JSR  $F774                     ; 20 74 F7
+  $F640: TAX                            ; AA
+  $F641: TAY                            ; A8
+  $F642: LDA  $F792,X                   ; BD 92 F7
+  $F645: ASL  A                         ; 0A
+  $F646: TAX                            ; AA
+  $F647: LDA  $A22D,X                   ; BD 2D A2
+  $F64A: STA  $CB                       ; 85 CB
+  $F64C: INX                            ; E8
+  $F64D: LDA  $A22D,X                   ; BD 2D A2
+  $F650: STA  $CC                       ; 85 CC
+  $F652: CPY  #$02                      ; C0 02
+  $F654: BNE  $F665                     ; D0 0F
+  $F656: LDA  $067D                     ; AD 7D 06
+  $F659: CMP  #$04                      ; C9 04
+  $F65B: BCS  $F665                     ; B0 08
+  $F65D: LDA  $065F                     ; AD 5F 06
+  $F660: AND  #$01                      ; 29 01
+  $F662: JMP  $F66A                     ; 4C 6A F6
+
+sub_F665:
+  $F665: LDA  $065F                     ; AD 5F 06
+  $F668: AND  #$03                      ; 29 03
 
 sub_F66A:
-  $F66A: STA $0531
-  $F66B: AND $05,Y
-  $F66C: ORA $0A
-  $F66D: ASL A
-  $F66E: ASL A
-  $F66F: ASL A
-  $F670: ASL A
-  $F671: STA $052E
-  $F672: ROL $AD05
-  $F673: ORA $AD
-  $F674: LDA $0531
-  $F675: AND $05,Y
-  $F676: ORA $0A
-  $F677: ASL A
-  $F678: ASL A
-  $F679: ASL A
-  $F67A: CLC
-  $F67B: ADC $052E
-  $F67C: ROL $1805
-  $F67D: ORA $18
-  $F67E: CLC
-  $F67F: ADC $CB
-  $F680: .db $CB
-  $F681: STA $CB
-  $F682: .db $CB
-  $F683: LDA $CC
-  $F684: CPY $0069
-  $F685: ADC #$00
-  $F686: BRK
-  $F687: STA $CC
-  $F688: CPY $01A9
-  $F689: LDA #$01
-  $F68A: ORA $8D,X
-  $F68B: STA $0529
-  $F68C: AND #$05
-  $F68D: ORA $A9
-  $F68E: LDA #$00
-  $F68F: BRK
-  $F690: STA $0525
-  $F691: AND $05
-  $F692: ORA $85
-  $F693: STA $9E
-  $F694: .db $9E
-  $F695: JSR $F774
-  $F696: .db $74
-  $F697: .db $F7
-
-sub_F698:
-  $F698: ASL A
-  $F699: TAX
-  $F69A: LDA $F77A,X
-  $F69B: .db $7A
-  $F69C: .db $F7
-  $F69D: STA $C9
-  $F69E: CMP #$BD
-  $F69F: LDA $F77B,X
-  $F6A0: .db $7B
-  $F6A1: .db $F7
-  $F6A2: STA $CA
-  $F6A3: DEX
-  $F6A4: LDA #$01
-  $F6A5: ORA $8D,X
-  $F6A6: STA $0526
-  $F6A7: ROL $05
-  $F6A8: ORA $AD
-  $F6A9: LDA $0526
-  $F6AA: ROL $05
-  $F6AB: ORA $D0
-  $F6AC: BNE $36A9
-  $F6AD: .db $FB
-  $F6AE: LDA $0694
-  $F6AF: STY $06,X
-  $F6B0: ASL $20
-  $F6B1: JSR $E589
-  $F6B2: .db $89
-  $F6B3: SBC $60
-  $F6B4: RTS
+  $F66A: STA  $0531                     ; 8D 31 05
+  $F66D: ASL  A                         ; 0A
+  $F66E: ASL  A                         ; 0A
+  $F66F: ASL  A                         ; 0A
+  $F670: ASL  A                         ; 0A
+  $F671: STA  $052E                     ; 8D 2E 05
+  $F674: LDA  $0531                     ; AD 31 05
+  $F677: ASL  A                         ; 0A
+  $F678: ASL  A                         ; 0A
+  $F679: ASL  A                         ; 0A
+  $F67A: CLC                            ; 18
+  $F67B: ADC  $052E                     ; 6D 2E 05
+  $F67E: CLC                            ; 18
+  $F67F: ADC  $CB                       ; 65 CB
+  $F681: STA  $CB                       ; 85 CB
+  $F683: LDA  $CC                       ; A5 CC
+  $F685: ADC  #$00                      ; 69 00
+  $F687: STA  $CC                       ; 85 CC
+  $F689: LDA  #$01                      ; A9 01
+  $F68B: STA  $0529                     ; 8D 29 05
+  $F68E: LDA  #$00                      ; A9 00
+  $F690: STA  $0525                     ; 8D 25 05
+  $F693: STA  $9E                       ; 85 9E
+  $F695: JSR  $F774                     ; 20 74 F7
+  $F698: ASL  A                         ; 0A
+  $F699: TAX                            ; AA
+  $F69A: LDA  $F77A,X                   ; BD 7A F7
+  $F69D: STA  $C9                       ; 85 C9
+  $F69F: LDA  $F77B,X                   ; BD 7B F7
+  $F6A2: STA  $CA                       ; 85 CA
+  $F6A4: LDA  #$01                      ; A9 01
+  $F6A6: STA  $0526                     ; 8D 26 05
+  $F6A9: LDA  $0526                     ; AD 26 05
+  $F6AC: BNE  $F6A9                     ; D0 FB
+  $F6AE: LDA  $0694                     ; AD 94 06
+  $F6B1: JSR  $E589                     ; 20 89 E5
+  $F6B4: RTS                            ; 60
 
 sub_F6B5:
-  $F6B5: LDA $068F
-  $F6B6: .db $8F
-  $F6B7: ASL $C9
-  $F6B8: CMP #$DD
-  $F6B9: CMP $01D0,X
-  $F6BA: BNE $36BD
-  $F6BB: ORA $60,X
-  $F6BC: RTS
-  $F6BD: JSR $F774
-  $F6BE: .db $74
-  $F6BF: .db $F7
-  $F6C0: TAX
-  $F6C1: LDA $F792,X
-  $F6C2: .db $92
-  $F6C3: .db $F7
-  $F6C4: TAX
-  $F6C5: LDA $068F
-  $F6C6: .db $8F
-  $F6C7: ASL $C9
-  $F6C8: CMP #$55
-  $F6C9: EOR $D0,X
-  $F6CA: BNE $36D2
-  $F6CB: ASL $BD
-  $F6CC: LDA $F80D,X
-  $F6CD: ORA $4CF8
-  $F6CE: SED
-  $F6CF: JMP $F75C
-  $F6D0: .db $5C
-  $F6D1: .db $F7
-  $F6D2: LDA $0670
-  $F6D3: BVS $36DB
-  $F6D4: ASL $C9
-  $F6D5: CMP #$FF
-  $F6D6: .db $FF
-  $F6D7: BEQ $36DC
-  $F6D8: .db $03
-  $F6D9: JMP $F747
-  $F6DA: .db $47
-  $F6DB: .db $F7
-  $F6DC: LDA $067D
-  $F6DD: ADC $C906,X
-  $F6DE: ASL $C9
-  $F6DF: CMP #$06
-  $F6E0: ASL $D0
-  $F6E1: BNE $36FE
-  $F6E2: .db $1B
-  $F6E3: LDA $F0
-  $F6E4: BEQ $36B6
-  $F6E5: BNE $36FE
-  $F6E6: .db $17
-  $F6E7: LDA $0673
-  $F6E8: .db $73
-  $F6E9: ASL $2C
-  $F6EA: BIT $FFC3
-  $F6EB: .db $C3
-  $F6EC: .db $FF
-  $F6ED: BNE $36F9
-  $F6EE: ASL A
-  $F6EF: LDA $F6F5,X
-  $F6F0: SBC $F6,X
-  $F6F1: INC $4C,X
-  $F6F2: JMP $F711
-  $F6F3: ORA $F7,Y
-  $F6F4: .db $F7
-  $F6F5: ASL A
-  $F6F6: BRK
-  $F6F9: LDA #$00
-  $F6FA: BRK
-  $F6FB: JMP $F711
-  $F6FC: ORA $F7,Y
-  $F6FD: .db $F7
-  $F6FE: LDA $FFC0,X
-  $F6FF: CPY #$FF
-  $F700: .db $FF
-  $F701: BIT $0673
-  $F702: .db $73
-  $F703: ASL $F0
-  $F704: BEQ $3714
-  $F705: ASL $C98A
-  $F706: TXA
-  $F707: CMP #$02
-  $F708: .db $02
-  $F709: BNE $370F
-  $F70A: .db $04
-  $F70B: LDA #$88
-  $F70C: DEY
-  $F70D: BNE $3711
-  $F70E: .db $02
-  $F70F: LDA #$81
-  $F710: STA $4C,X
+  $F6B5: LDA  $068F                     ; AD 8F 06
+  $F6B8: CMP  #$DD                      ; C9 DD
+  $F6BA: BNE  $F6BD                     ; D0 01
+  $F6BC: RTS                            ; 60
+
+sub_F6BD:
+  $F6BD: JSR  $F774                     ; 20 74 F7
+  $F6C0: TAX                            ; AA
+  $F6C1: LDA  $F792,X                   ; BD 92 F7
+  $F6C4: TAX                            ; AA
+  $F6C5: LDA  $068F                     ; AD 8F 06
+  $F6C8: CMP  #$55                      ; C9 55
+  $F6CA: BNE  $F6D2                     ; D0 06
+  $F6CC: LDA  $F80D,X                   ; BD 0D F8
+  $F6CF: JMP  $F75C                     ; 4C 5C F7
+
+sub_F6D2:
+  $F6D2: LDA  $0670                     ; AD 70 06
+  $F6D5: CMP  #$FF                      ; C9 FF
+  $F6D7: BEQ  $F6DC                     ; F0 03
+  $F6D9: JMP  $F747                     ; 4C 47 F7
+
+sub_F6DC:
+  $F6DC: LDA  $067D                     ; AD 7D 06
+  $F6DF: CMP  #$06                      ; C9 06
+  $F6E1: BNE  $F6FE                     ; D0 1B
+  $F6E3: LDA  $F0                       ; A5 F0
+  $F6E5: BNE  $F6FE                     ; D0 17
+  $F6E7: LDA  $0673                     ; AD 73 06
+  $F6EA: BIT  $FFC3                     ; 2C C3 FF
+  $F6ED: BNE  $F6F9                     ; D0 0A
+  $F6EF: LDA  $F6F5,X                   ; BD F5 F6
+  $F6F2: JMP  $F711                     ; 4C 11 F7
+
+sub_F6F9:
+  $F6F9: LDA  #$00                      ; A9 00
+  $F6FB: JMP  $F711                     ; 4C 11 F7
+
+sub_F6FE:
+  $F6FE: LDA  $FFC0,X                   ; BD C0 FF
+  $F701: BIT  $0673                     ; 2C 73 06
+  $F704: BEQ  $F714                     ; F0 0E
+  $F706: TXA                            ; 8A
+  $F707: CMP  #$02                      ; C9 02
+  $F709: BNE  $F70F                     ; D0 04
+  $F70B: LDA  #$88                      ; A9 88
+  $F70D: BNE  $F711                     ; D0 02
+
+sub_F70F:
+  $F70F: LDA  #$81                      ; A9 81
 
 sub_F711:
-  $F711: JMP $F75C
-  $F712: .db $5C
-  $F713: .db $F7
-  $F714: BIT $06CC
-  $F715: CPY $F006
-  $F716: ASL $F0
-  $F717: BEQ $372B
-  $F718: .db $12
-  $F719: LDA $068F
-  $F71A: .db $8F
-  $F71B: ASL $F0
-  $F71C: BEQ $372B
-  $F71D: ORA $C98A
-  $F71E: TXA
-  $F71F: CMP #$02
-  $F720: .db $02
-  $F721: BNE $3727
-  $F722: .db $04
-  $F723: LDA #$01
-  $F724: ORA $D0,X
-  $F725: BNE $3711
-  $F726: NOP
-  $F727: LDA #$00
-  $F728: BRK
-  $F729: BEQ $3711
-  $F72A: INC $8E
-  $F72B: STX $066A
-  $F72C: ROR A
-  $F72D: ASL $AE
-  $F72E: LDX $050E
-  $F72F: ASL $BD05
-  $F730: ORA $BD
-  $F731: LDA $F7AC,X
-  $F732: LDY $C9F7
-  $F733: .db $F7
-  $F734: CMP #$FF
-  $F735: .db $FF
-  $F736: BNE $373A
-  $F737: .db $02
-  $F738: LDA #$04
-  $F739: .db $04
-  $F73A: ASL A
-  $F73B: ASL A
-  $F73C: CLC
-  $F73D: ADC $066A
-  $F73E: ROR A
-  $F73F: ASL $AA
-  $F740: TAX
-  $F741: LDA $F7F9,X
-  $F742: SBC $4CF7,Y
-  $F743: .db $F7
-  $F744: JMP $F75C
-  $F745: .db $5C
-  $F746: .db $F7
+  $F711: JMP  $F75C                     ; 4C 5C F7
+
+sub_F714:
+  $F714: BIT  $06CC                     ; 2C CC 06
+  $F717: BEQ  $F72B                     ; F0 12
+  $F719: LDA  $068F                     ; AD 8F 06
+  $F71C: BEQ  $F72B                     ; F0 0D
+  $F71E: TXA                            ; 8A
+  $F71F: CMP  #$02                      ; C9 02
+  $F721: BNE  $F727                     ; D0 04
+  $F723: LDA  #$01                      ; A9 01
+  $F725: BNE  $F711                     ; D0 EA
+
+sub_F727:
+  $F727: LDA  #$00                      ; A9 00
+  $F729: BEQ  $F711                     ; F0 E6
+
+sub_F72B:
+  $F72B: STX  $066A                     ; 8E 6A 06
+  $F72E: LDX  $050E                     ; AE 0E 05
+  $F731: LDA  $F7AC,X                   ; BD AC F7
+  $F734: CMP  #$FF                      ; C9 FF
+  $F736: BNE  $F73A                     ; D0 02
+  $F738: LDA  #$04                      ; A9 04
+
+sub_F73A:
+  $F73A: ASL  A                         ; 0A
+  $F73B: ASL  A                         ; 0A
+  $F73C: CLC                            ; 18
+  $F73D: ADC  $066A                     ; 6D 6A 06
+  $F740: TAX                            ; AA
+  $F741: LDA  $F7F9,X                   ; BD F9 F7
+  $F744: JMP  $F75C                     ; 4C 5C F7
 
 sub_F747:
-  $F747: LDA $06CC
-  $F748: CPY $D006
-  $F749: ASL $D0
-  $F74A: BNE $36DC
-  $F74B: BCC $36DB
-  $F74C: STX $066A
-  $F74D: ROR A
-  $F74E: ASL $AD
-  $F74F: LDA $067D
-  $F750: ADC $0A06,X
-  $F751: ASL $0A
-  $F752: ASL A
-  $F753: ASL A
-  $F754: CLC
-  $F755: ADC $066A
-  $F756: ROR A
-  $F757: ASL $AA
-  $F758: TAX
-  $F759: LDA $F7BD,X
-  $F75A: LDA $8DF7,X
-  $F75B: .db $F7
+  $F747: LDA  $06CC                     ; AD CC 06
+  $F74A: BNE  $F6DC                     ; D0 90
+  $F74C: STX  $066A                     ; 8E 6A 06
+  $F74F: LDA  $067D                     ; AD 7D 06
+  $F752: ASL  A                         ; 0A
+  $F753: ASL  A                         ; 0A
+  $F754: CLC                            ; 18
+  $F755: ADC  $066A                     ; 6D 6A 06
+  $F758: TAX                            ; AA
+  $F759: LDA  $F7BD,X                   ; BD BD F7
 
 sub_F75C:
-  $F75C: STA $0693
-  $F75D: .db $93
-  $F75E: ASL $AD
-  $F75F: LDA $0639
-  $F760: AND $8D06,Y
-  $F761: ASL $8D
-  $F762: STA $06DD
-  $F763: CMP $A906,X
-  $F764: ASL $A9
-  $F765: LDA #$06
-  $F766: ASL $20
-  $F767: JSR $E589
-  $F768: .db $89
-  $F769: SBC $20
-  $F76A: JSR $ED23
-  $F76B: .db $23
-  $F76C: SBC $DDAD
-  $F76D: LDA $06DD
-  $F76E: CMP $2006,X ; PPUADDR
-  $F76F: ASL $20
-  $F770: JSR $E589
-  $F771: .db $89
-  $F772: SBC $60
-  $F773: RTS
+  $F75C: STA  $0693                     ; 8D 93 06
+  $F75F: LDA  $0639                     ; AD 39 06
+  $F762: STA  $06DD                     ; 8D DD 06
+  $F765: LDA  #$06                      ; A9 06
+  $F767: JSR  $E589                     ; 20 89 E5
+  $F76A: JSR  $ED23                     ; 20 23 ED
+  $F76D: LDA  $06DD                     ; AD DD 06
+  $F770: JSR  $E589                     ; 20 89 E5
+  $F773: RTS                            ; 60
 
 sub_F774:
-  $F774: LDA $E4
-  $F775: CPX $18
-  $F776: CLC
-  $F777: ADC $E5
-  $F778: SBC $60
-  $F779: RTS
+  $F774: LDA  $E4                       ; A5 E4
+  $F776: CLC                            ; 18
+  $F777: ADC  $E5                       ; 65 E5
+  $F779: RTS                            ; 60
 
 sub_FA9B:
-  $FA9B: LDA $0583
-  $FA9C: .db $83
-  $FA9D: ORA $18
-  $FA9E: CLC
-  $FA9F: ADC #$08
-  $FAA0: PHP
+  $FA9B: LDA  $0583                     ; AD 83 05
+  $FA9E: CLC                            ; 18
+  $FA9F: ADC  #$08                      ; 69 08
 
 sub_FAA1:
-  $FAA1: STA $0583
-  $FAA2: .db $83
-  $FAA3: ORA $A9
-  $FAA4: LDA #$06
-  $FAA5: ASL $20
-  $FAA6: JSR $E5FF
-  $FAA7: .db $FF
-  $FAA8: SBC $60
-  $FAA9: RTS
+  $FAA1: STA  $0583                     ; 8D 83 05
+  $FAA4: LDA  #$06                      ; A9 06
+  $FAA6: JSR  $E5FF                     ; 20 FF E5
+  $FAA9: RTS                            ; 60
 
 sub_FAE6:
-  $FAE6: LDA #$01
-  $FAE7: ORA $20,X
-  $FAE8: JSR $E5FF
-  $FAE9: .db $FF
-  $FAEA: SBC $20
-  $FAEB: JSR $E610
-  $FAEC: BPL $3AD4
-  $FAED: INC $A9
-  $FAEE: LDA #$00
-  $FAEF: BRK
-  $FAF0: JSR $FAFA
-  $FAF1: .db $FA
-  $FAF2: .db $FA
-  $FAF3: LDA #$01
-  $FAF4: ORA $20,X
-  $FAF5: JSR $FAFA
-  $FAF6: .db $FA
-  $FAF7: .db $FA
-  $FAF8: LDA #$02
-  $FAF9: .db $02
+  $FAE6: LDA  #$01                      ; A9 01
+  $FAE8: JSR  $E5FF                     ; 20 FF E5
+  $FAEB: JSR  $E610                     ; 20 10 E6
+  $FAEE: LDA  #$00                      ; A9 00
+  $FAF0: JSR  $FAFA                     ; 20 FA FA
+  $FAF3: LDA  #$01                      ; A9 01
+  $FAF5: JSR  $FAFA                     ; 20 FA FA
+  $FAF8: LDA  #$02                      ; A9 02
 
 sub_FAFA:
-  $FAFA: STA $0581
-  $FAFB: STA $05,X
-  $FAFC: ORA $A9
-  $FAFD: LDA #$05
-  $FAFE: ORA $20
-  $FAFF: JSR $E5FF
-  $FB00: .db $FF
-  $FB01: SBC $60
-  $FB02: RTS
+  $FAFA: STA  $0581                     ; 8D 81 05
+  $FAFD: LDA  #$05                      ; A9 05
+  $FAFF: JSR  $E5FF                     ; 20 FF E5
+  $FB02: RTS                            ; 60
 
 sub_FB9F:
-  $FB9F: LDA $0639
-  $FBA0: AND $8D06,Y
-  $FBA1: ASL $8D
-  $FBA2: STA $06DB
-  $FBA3: .db $DB
-  $FBA4: ASL $8E
-  $FBA5: STX $0602
-  $FBA6: .db $02
-  $FBA7: ASL $8C
-  $FBA8: STY $0603
-  $FBA9: .db $03
-  $FBAA: ASL $A9
-  $FBAB: LDA #$01
-  $FBAC: ORA $20,X
-  $FBAD: JSR $E589
-  $FBAE: .db $89
-  $FBAF: SBC $20
-  $FBB0: JSR $AB10
-  $FBB1: BPL $3B5E
-  $FBB2: .db $AB
-  $FBB3: LDA $06DB
-  $FBB4: .db $DB
-  $FBB5: ASL $20
-  $FBB6: JSR $E589
-  $FBB7: .db $89
-  $FBB8: SBC $60
-  $FBB9: RTS
+  $FB9F: LDA  $0639                     ; AD 39 06
+  $FBA2: STA  $06DB                     ; 8D DB 06
+  $FBA5: STX  $0602                     ; 8E 02 06
+  $FBA8: STY  $0603                     ; 8C 03 06
+  $FBAB: LDA  #$01                      ; A9 01
+  $FBAD: JSR  $E589                     ; 20 89 E5
+  $FBB0: JSR  $AB10                     ; 20 10 AB
+  $FBB3: LDA  $06DB                     ; AD DB 06
+  $FBB6: JSR  $E589                     ; 20 89 E5
+  $FBB9: RTS                            ; 60
+
+sub_FE8B:
+  $FE8B: JSR  $FEC6                     ; 20 C6 FE
+  $FE8E: LDA  $05AB                     ; AD AB 05
+  $FE91: LSR  A                         ; 4A
+  $FE92: LSR  A                         ; 4A
+  $FE93: LSR  A                         ; 4A
+  $FE94: LSR  A                         ; 4A
+  $FE95: TAX                            ; AA
+  $FE96: LDA  $05AB                     ; AD AB 05
+  $FE99: AND  #$0F                      ; 29 0F
+  $FE9B: TAY                            ; A8
+  $FE9C: LDA  $FF02,Y                   ; B9 02 FF
+  $FE9F: STA  $05B2,X                   ; 9D B2 05
+  $FEA2: LDA  $067B                     ; AD 7B 06
+  $FEA5: BNE  $FEC5                     ; D0 1E
+  $FEA7: LDA  $0665                     ; AD 65 06
+  $FEAA: BNE  $FEB7                     ; D0 0B
+  $FEAC: LDA  #$02                      ; A9 02
+  $FEAE: STA  $0581                     ; 8D 81 05
+  $FEB1: LDA  #$05                      ; A9 05
+  $FEB3: JSR  $E5FF                     ; 20 FF E5
+  $FEB6: RTS                            ; 60
+
+sub_FEB7:
+  $FEB7: CMP  #$DD                      ; C9 DD
+  $FEB9: BEQ  $FEC5                     ; F0 0A
+  $FEBB: LDA  #$00                      ; A9 00
+  $FEBD: STA  $0664                     ; 8D 64 06
+  $FEC0: LDA  #$0C                      ; A9 0C
+  $FEC2: JSR  $E5FF                     ; 20 FF E5
+
+sub_FEC5:
+  $FEC5: RTS                            ; 60
+
+sub_FEC6:
+  $FEC6: LDA  $05AA                     ; AD AA 05
+  $FEC9: AND  #$0F                      ; 29 0F
+  $FECB: CLC                            ; 18
+  $FECC: ADC  #$80                      ; 69 80
+  $FECE: STA  $05B0                     ; 8D B0 05
+  $FED1: LDA  $05AA                     ; AD AA 05
+  $FED4: LSR  A                         ; 4A
+  $FED5: LSR  A                         ; 4A
+  $FED6: LSR  A                         ; 4A
+  $FED7: LSR  A                         ; 4A
+  $FED8: CLC                            ; 18
+  $FED9: ADC  #$80                      ; 69 80
+  $FEDB: STA  $05AF                     ; 8D AF 05
+  $FEDE: LDA  $05AB                     ; AD AB 05
+  $FEE1: AND  #$0F                      ; 29 0F
+  $FEE3: CLC                            ; 18
+  $FEE4: ADC  #$80                      ; 69 80
+  $FEE6: STA  $05AE                     ; 8D AE 05
+  $FEE9: LDA  $05AB                     ; AD AB 05
+  $FEEC: LSR  A                         ; 4A
+  $FEED: LSR  A                         ; 4A
+  $FEEE: LSR  A                         ; 4A
+  $FEEF: LSR  A                         ; 4A
+  $FEF0: CLC                            ; 18
+  $FEF1: ADC  #$80                      ; 69 80
+  $FEF3: STA  $05AD                     ; 8D AD 05
+  $FEF6: RTS                            ; 60
+
+sub_FF11:
+  $FF11: LDA  $FFDE                     ; AD DE FF
+  $FF14: BEQ  $FF26                     ; F0 10
+  $FF16: LDA  $AA                       ; A5 AA
+  $FF18: CMP  #$01                      ; C9 01
+  $FF1A: BNE  $FF26                     ; D0 0A
+  $FF1C: LDA  #$00                      ; A9 00
+  $FF1E: STA  $06CE                     ; 8D CE 06
+  $FF21: LDA  #$01                      ; A9 01
+  $FF23: STA  $0670                     ; 8D 70 06
+
+sub_FF26:
+  $FF26: RTS                            ; 60
