@@ -27,15 +27,15 @@ sub_0_8000:
   $8020: JMP       $0440                    ; 4C 40 04
 
 sub_0_8023:
-  $8023: STA       $C000 ; MMC1 bank register ; 8D 00 C0
+  $8023: STA       $C000                    ; 8D 00 C0
   $8026: LSR       A                        ; 4A
-  $8027: STA       $C000 ; MMC1 bank register ; 8D 00 C0
+  $8027: STA       $C000                    ; 8D 00 C0
   $802A: LSR       A                        ; 4A
-  $802B: STA       $C000 ; MMC1 bank register ; 8D 00 C0
+  $802B: STA       $C000                    ; 8D 00 C0
   $802E: LSR       A                        ; 4A
-  $802F: STA       $C000 ; MMC1 bank register ; 8D 00 C0
+  $802F: STA       $C000                    ; 8D 00 C0
   $8032: LSR       A                        ; 4A
-  $8033: STA       $C000 ; MMC1 bank register ; 8D 00 C0
+  $8033: STA       $C000                    ; 8D 00 C0
   $8036: LDA       $2002 ; PPUSTATUS        ; AD 02 20
   $8039: LDA       $11                      ; A5 11
   $803B: STA       $2006 ; PPUADDR          ; 8D 06 20
@@ -787,15 +787,15 @@ sub_7_C010:
   $C017: PLA                                ; 68
   $C018: PHA                                ; 48
   $C019: INC       $FFFF                    ; EE FF FF
-  $C01C: STA       $C000 ; MMC1 bank register ; 8D 00 C0
+  $C01C: STA       $C000                    ; 8D 00 C0
   $C01F: LSR       A                        ; 4A
-  $C020: STA       $C000 ; MMC1 bank register ; 8D 00 C0
+  $C020: STA       $C000                    ; 8D 00 C0
   $C023: LSR       A                        ; 4A
-  $C024: STA       $C000 ; MMC1 bank register ; 8D 00 C0
+  $C024: STA       $C000                    ; 8D 00 C0
   $C027: LSR       A                        ; 4A
-  $C028: STA       $C000 ; MMC1 bank register ; 8D 00 C0
+  $C028: STA       $C000                    ; 8D 00 C0
   $C02B: LSR       A                        ; 4A
-  $C02C: STA       $C000 ; MMC1 bank register ; 8D 00 C0
+  $C02C: STA       $C000                    ; 8D 00 C0
   $C02F: LDA       $3A                      ; A5 3A
   $C031: BNE       $C013                    ; D0 E0
   $C033: PLA                                ; 68
@@ -809,15 +809,15 @@ sub_7_C035:
   $C03C: PLA                                ; 68
   $C03D: PHA                                ; 48
   $C03E: INC       $FFFF                    ; EE FF FF
-  $C041: STA       $E000 ; MMC1 bank register ; 8D 00 E0
+  $C041: STA       $E000                    ; 8D 00 E0
   $C044: LSR       A                        ; 4A
-  $C045: STA       $E000 ; MMC1 bank register ; 8D 00 E0
+  $C045: STA       $E000                    ; 8D 00 E0
   $C048: LSR       A                        ; 4A
-  $C049: STA       $E000 ; MMC1 bank register ; 8D 00 E0
+  $C049: STA       $E000                    ; 8D 00 E0
   $C04C: LSR       A                        ; 4A
-  $C04D: STA       $E000 ; MMC1 bank register ; 8D 00 E0
+  $C04D: STA       $E000                    ; 8D 00 E0
   $C050: LSR       A                        ; 4A
-  $C051: STA       $E000 ; MMC1 bank register ; 8D 00 E0
+  $C051: STA       $E000                    ; 8D 00 E0
   $C054: LDA       $3A                      ; A5 3A
   $C056: BNE       $C038                    ; D0 E0
   $C058: PLA                                ; 68
@@ -826,15 +826,15 @@ sub_7_C035:
 sub_7_C05A:
   $C05A: LDX       #$00                     ; A2 00
   $C05C: STX       $041B                    ; 8E 1B 04
-  $C05F: STA       $8000 ; MMC1 bank register ; 8D 00 80
+  $C05F: STA       $8000                    ; 8D 00 80
   $C062: LSR       A                        ; 4A
-  $C063: STA       $8000 ; MMC1 bank register ; 8D 00 80
+  $C063: STA       $8000                    ; 8D 00 80
   $C066: LSR       A                        ; 4A
-  $C067: STA       $8000 ; MMC1 bank register ; 8D 00 80
+  $C067: STA       $8000                    ; 8D 00 80
   $C06A: LSR       A                        ; 4A
-  $C06B: STA       $8000 ; MMC1 bank register ; 8D 00 80
+  $C06B: STA       $8000                    ; 8D 00 80
   $C06E: LSR       A                        ; 4A
-  $C06F: STA       $8000 ; MMC1 bank register ; 8D 00 80
+  $C06F: STA       $8000                    ; 8D 00 80
   $C072: LDA       $041B                    ; AD 1B 04
   $C075: BNE       $C0D2                    ; D0 5B
   $C077: RTS                                ; 60
@@ -858,15 +858,15 @@ sub_7_C078:
 sub_7_C096:
   $C096: LDX       #$00                     ; A2 00
   $C098: STX       $041B                    ; 8E 1B 04
-  $C09B: STA       $C000 ; MMC1 bank register ; 8D 00 C0
+  $C09B: STA       $C000                    ; 8D 00 C0
   $C09E: LSR       A                        ; 4A
-  $C09F: STA       $C000 ; MMC1 bank register ; 8D 00 C0
+  $C09F: STA       $C000                    ; 8D 00 C0
   $C0A2: LSR       A                        ; 4A
-  $C0A3: STA       $C000 ; MMC1 bank register ; 8D 00 C0
+  $C0A3: STA       $C000                    ; 8D 00 C0
   $C0A6: LSR       A                        ; 4A
-  $C0A7: STA       $C000 ; MMC1 bank register ; 8D 00 C0
+  $C0A7: STA       $C000                    ; 8D 00 C0
   $C0AA: LSR       A                        ; 4A
-  $C0AB: STA       $C000 ; MMC1 bank register ; 8D 00 C0
+  $C0AB: STA       $C000                    ; 8D 00 C0
   $C0AE: LDA       $041B                    ; AD 1B 04
   $C0B1: BNE       $C0D2                    ; D0 1F
   $C0B3: RTS                                ; 60
@@ -874,15 +874,15 @@ sub_7_C096:
 sub_7_C0B4:
   $C0B4: LDX       #$00                     ; A2 00
   $C0B6: STX       $041B                    ; 8E 1B 04
-  $C0B9: STA       $E000 ; MMC1 bank register ; 8D 00 E0
+  $C0B9: STA       $E000                    ; 8D 00 E0
   $C0BC: LSR       A                        ; 4A
-  $C0BD: STA       $E000 ; MMC1 bank register ; 8D 00 E0
+  $C0BD: STA       $E000                    ; 8D 00 E0
   $C0C0: LSR       A                        ; 4A
-  $C0C1: STA       $E000 ; MMC1 bank register ; 8D 00 E0
+  $C0C1: STA       $E000                    ; 8D 00 E0
   $C0C4: LSR       A                        ; 4A
-  $C0C5: STA       $E000 ; MMC1 bank register ; 8D 00 E0
+  $C0C5: STA       $E000                    ; 8D 00 E0
   $C0C8: LSR       A                        ; 4A
-  $C0C9: STA       $E000 ; MMC1 bank register ; 8D 00 E0
+  $C0C9: STA       $E000                    ; 8D 00 E0
   $C0CC: LDA       $041B                    ; AD 1B 04
   $C0CF: BNE       $C0D2                    ; D0 01
   $C0D1: RTS                                ; 60
@@ -1129,7 +1129,7 @@ sub_7_C2EC:
   $C312: JSR       $969D                    ; 20 9D 96
   $C315: LDA       $00                      ; A5 00
   $C317: BEQ       $C339                    ; F0 20
-  $C319: JSR       $8000 ; MMC1 bank register ; 20 00 80
+  $C319: JSR       $8000                    ; 20 00 80
   $C31C: LDA       $01                      ; A5 01
   $C31E: CMP       #$60                     ; C9 60
   $C320: BEQ       $C339                    ; F0 17
@@ -2425,7 +2425,7 @@ sub_7_D25F:
   $D28D: STY       $0200                    ; 8C 00 02
   $D290: CMP       #$3D                     ; C9 3D
   $D292: BNE       $D297                    ; D0 03
-  $D294: JMP       $E000 ; MMC1 bank register ; 4C 00 E0
+  $D294: JMP       $E000                    ; 4C 00 E0
   $D297: LDA       $00                      ; A5 00
   $D299: BNE       $D29E                    ; D0 03
   $D29B: JMP       $D382                    ; 4C 82 D3
@@ -3556,7 +3556,7 @@ sub_7_DFCB:
   $E080: BEQ       $E08A                    ; F0 08
   $E082: LDA       #$06                     ; A9 06
   $E084: JSR       $E5B7                    ; 20 B7 E5
-  $E087: JSR       $8000 ; MMC1 bank register ; 20 00 80
+  $E087: JSR       $8000                    ; 20 00 80
   $E08A: JSR       $E958                    ; 20 58 E9
   $E08D: JSR       $E99F                    ; 20 9F E9
   $E090: JSR       $E9CF                    ; 20 CF E9
@@ -4775,7 +4775,7 @@ sub_7_EB75:
   $EB75: LDA       $050E                    ; AD 0E 05
   $EB78: ASL       A                        ; 0A
   $EB79: TAX                                ; AA
-  $EB7A: LDA       $8000,X ; MMC1 bank register ; BD 00 80
+  $EB7A: LDA       $8000,X                  ; BD 00 80
   $EB7D: STA       $C3                      ; 85 C3
   $EB7F: LDA       $8001,X                  ; BD 01 80
   $EB82: STA       $C4                      ; 85 C4

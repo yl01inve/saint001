@@ -4,8 +4,9 @@ MMC1 (mapper 1) bank-aware 6502 disassembler for
 Saint Seiya: Ougon Densetsu Kanketsu Hen (NES, 1988).
 
 The old tools/disasm_nes.py / prg_disasm.asm used a naive linear sweep from
-$8000 of each physical bank, and disasm_full.asm started at $C100 instead of
-the real RESET vector ($C103).  This tool models the actual MMC1 16 KiB banking:
+$8000 of each physical bank, and disasm_full.asm misread the vectors.  The
+true vectors in fixed bank 7 are NMI=$C000, RESET=$C100, IRQ=$C003.
+This tool models the actual MMC1 16 KiB banking:
 
   $8000-$BFFF : switchable 16 KiB PRG bank (MMC1 PRG bank register, $E000)
   $C000-$FFFF : fixed last PRG bank (bank 7 for 8 x 16 KiB)
@@ -110,8 +111,6 @@ def fmt_operand(mode, data, pc, base):
     annot = ""
     if a in PPU_REGS:
         annot = " ; " + PPU_REGS[a]
-    if a in MMC1_REGS or (0x8000 <= a <= 0xFFFF and mode == "abs"):
-        annot = " ; MMC1 bank register" if a in MMC1_REGS else ""
     return opstr + suffix + annot
 
 
