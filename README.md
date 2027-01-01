@@ -2,7 +2,13 @@
 
 Faithful port of the NES game "Saint Seiya" (聖鬥士星矢) to the original Game Boy (DMG-01).
 
-## Project Overview
+## 🎮 線上 Demo
+
+**👉 [點此遊玩線上 Demo](https://yl01inve.github.io/saint001/web_demo/)**
+
+![Demo Preview](docs/web_demo/preview.png)
+
+## 專案概覽
 
 - **Source**: NES ROM (Mapper 1/MMC1, 128KB PRG + 128KB CHR)
 - **Target**: Game Boy DMG-01 (4.19 MHz Sharp LR35902, 160x144, 4-shade grayscale)
@@ -23,6 +29,19 @@ Faithful port of the NES game "Saint Seiya" (聖鬥士星矢) to the original Ga
 - ✅ Player character (Seiya/Pegasus Saint) with animations
 - ✅ Combat system (Meteor Fist, Ryuseiken)
 - ✅ HUD with HP/Cosmo bars
+- ✅ **Web Demo** - Playable in browser via GitHub Pages
+
+## 🎮 Demo 操作說明
+
+| 按鍵 | 功能 |
+|------|------|
+| `↑ ↓ ← →` | 移動星矢 |
+| `Z` | A鍵 - 流星拳 (普通攻擊) |
+| `X` | B鍵 - 彗星拳 (必殺技) |
+| `Enter` | Start - 開始/暫停 |
+| `Shift` | Select |
+
+**Demo 連結**: https://yl01inve.github.io/saint001/web_demo/
 
 ## Building
 
@@ -76,19 +95,14 @@ saint001_gb/
 ├── Makefile                 # Build system
 ├── README.md               # This file
 ├── src/
-│   ├── code/
-│   │   ├── main.asm        # Entry point, main loop
-│   │   ├── joypad.asm      # Input handling
-│   │   ├── gamestate.asm   # Game states (title, play, pause, gameover)
-│   │   └── audio.asm       # Music/SFX engine
-│   ├── data/
-│   │   └── tilemaps.asm    # Background tilemaps
-│   ├── graphics/
-│   │   └── tiles.asm       # Tile graphics data (2bpp)
-│   ├── audio/
-│   │   └── (music data)
-│   └── include/
-│       └── hardware.inc    # DMG-01 hardware definitions
+│   ├── main.asm            # Main program (single-file, includes all modules)
+│   ├── include/
+│   │   └── hardware.inc    # DMG-01 hardware definitions
+├── docs/
+│   └── web_demo/           # GitHub Pages deployment
+│       ├── index.html      # Demo webpage
+│   │   ├── gameboy.js      # Browser-compatible Gameboy emulator
+│   │   └── saint001.gb     # Compiled ROM (32KB)
 ├── tools/
 │   ├── disasm_nes.py       # NES 6502 disassembler
 │   ├── extract_chr.py      # NES CHR graphics extractor
@@ -96,6 +110,12 @@ saint001_gb/
 ├── obj/                    # Build objects (generated)
 └── bin/                    # Output ROM (generated)
 ```
+
+## 🔗 相關連結
+
+- **GitHub Repo**: https://github.com/yl01inve/saint001
+- **線上 Demo**: https://yl01inve.github.io/saint001/web_demo/
+- **原始碼分支**: `saint001` (開發版) / `Gameboy` (預設分支)
 
 ## NES ROM Analysis
 
