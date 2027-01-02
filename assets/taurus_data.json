@@ -1,0 +1,26 @@
+{
+  "rom_sha1": "f871d9b3dafddcdad5f2acd71044292e5169064e",
+  "stage_id": 3,
+  "stage_root_table": "fixed:CFFA + stage*2",
+  "screen_pointers_prg_bank2": [
+    "8800",
+    "9520",
+    "89E0",
+    "8620",
+    "8710",
+    "9610",
+    "8CB0",
+    "9340"
+  ],
+  "screen_bytes": 240,
+  "collision_bytes": 1408,
+  "world_map_tiles": 3584,
+  "chr_4k_bank": "0F",
+  "vram": {
+    "hud_tiles": 72,
+    "new_background_tiles": 78,
+    "total_before_player_tiles": 150,
+    "player_base": 154,
+    "background_source_tiles": 84
+  }
+}

@@ -2,7 +2,7 @@
 
 以原 NES《聖闘士星矢 黄金伝説完結編》（1988，Mapper 1／MMC1）為來源的反組譯、重構、繁體中文化與 DMG-01 移植工程。ROM 名稱與分支為 `saint001`／`Gameboy`。
 
-**[線上 Demo](https://yl01inve.github.io/saint001/web_demo/)** — 真正的 GB ROM 在開源 **binjgb** 模擬器中執行；頁面版本 `VER 20270101-P4-aries`。
+**[線上 Demo](https://yl01inve.github.io/saint001/web_demo/)** — 真正的 GB ROM 在開源 **binjgb** 模擬器中執行；頁面版本 `VER 20270101-P5-taurus-field`。
 
 ## 目前完成範圍
 
@@ -20,6 +20,7 @@
 - 白羊宮穆先生場景與繁中台詞、四指令「戰鬥／呼叫夥伴／交談／資料」、選戰鬥時的三段原作勸阻。
 - 兩次交談、聖衣修復閃光、第七感說明、離宮地圖與下一關選角；沒有自創穆先生 Boss 戰。
 - 原作結算：四人目前小宇宙／生命維持 99、上限各 +100 成為 199、第七感 +100；能力畫面改為顯示實際隊伍數值，動作關 HUD 改為「宇宙／生命」。
+- 白羊宮後會進入真正的金牛宮動作關：八頁原始地形、1,408 bytes 碰撞與 3,584 個 map tiles；固定 bank 保存逐幀地圖資料，bank 12 負責背景 VRAM 上傳。金牛宮宮殿與 Boss 尚未接上。
 
 **尚未移植：**其他敵人類型與生成頁、隕石、其他宮殿事件、回合制 Boss、後續完整劇情、密碼、APU 音樂與後續宮殿。這些模組不會以隨機 AI、自創血量、出拳扣 COSMO、擊殺回血或自動跳下一宮代替。目前完成白羊宮不代表全十二宮已完成。
 
@@ -43,6 +44,7 @@
 make                 # build_gb/saint001.gb，256 KiB，MBC5，16 banks
 make action-assets   # 從原始 NES ROM 重新產生第一關地形／跳躍／動畫資料
 make temple-assets   # 從實機擷取與繁中台詞產生白羊宮 2bpp 畫面
+make taurus-assets   # 從原始 ROM 產生金牛宮八頁地形與碰撞
 make reverse         # 重新產生 MMC1 與動作核心反組譯
 make demo            # 複製 ROM 到 docs/web_demo/saint001.gb
 ```
@@ -54,7 +56,7 @@ python3 -m http.server 8081 -d docs/web_demo
 # 另一個 shell：
 make test-action
 make test-combat   # 以 WRAM 固定站位驗證 HP 20→…→0 與死亡狀態
-make test-temple   # 四指令、兩次交談、修復與 199 上限／第七感 100 結算
+make test-temple   # 白羊宮全流程、結算，以及金牛宮進關與跨頁捲軸
 ```
 
 測試會以 binjgb 實跑並擷取開場、捲軸、跳躍、出拳、蹲下與暫停畫面，輸出到 `/tmp/opencode/saint001-action-test/`；宮殿全流程與結算輸出到 `/tmp/opencode/saint001-temple-test/`。`assets/preview/action_stage_full.png` 是完整七頁地圖預覽，`assets/preview/temple/` 是白羊宮中文畫面。
@@ -69,6 +71,7 @@ make test-temple   # 四指令、兩次交談、修復與 199 上限／第七感
 - `src_gb/field.c`：DMG 動作核心與原作宮殿入口；不使用猜測性的敵人 AI 或數值。
 - `src_gb/temple.c`：白羊宮四指令、兩次交談、修復事件與原作結算。
 - `tools/extract_temple_data.py`：從實機擷取產生 DMG 宮殿素材，並輸出繁中台詞畫面。
+- `tools/extract_taurus_data.py`：抽出原作 `$03` 八頁地形；`taurus_map.c` 在固定 bank，`taurus_data.c` 在 bank 12。
 - `docs/localization/glossary.md`：遊戲優先的繁中術語與公開譯名核對來源。
 - `docs/localization/aries.md`：白羊宮日文／繁中台詞、入口、事件順序與數值對照。
 - `src/gen/action_data.c`：原始地形、碰撞、跳躍表、metasprite 與 tile 資料。

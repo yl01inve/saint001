@@ -3,10 +3,19 @@ const fs = require('fs');
 const path = require('path');
 
 const OUT = '/tmp/opencode/saint001-temple-test';
+const ADDR = {
+  state: 0xC10A, charSel: 0xC10D,
+  cosmo: 0xC110, life: 0xC114,
+  cosmoMax: 0xC118, lifeMax: 0xC120,
+  seventh: 0xC128, aries: 0xC12A, currentStage: 0xC12B,
+  worldX: 0xC0E6, playerX: 0xC0D2, playerY: 0xC0D3,
+  enemy0: 0xC0B4, enemy1: 0xC0C2,
+};
 fs.mkdirSync(OUT, { recursive: true });
 
+let browser;
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 1000, height: 1000 } });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -46,7 +55,7 @@ fs.mkdirSync(OUT, { recursive: true });
     return (await read(address)) | ((await read(address + 1)) << 8);
   }
   async function assertState(expected, label) {
-    const actual = await read(0xC102);
+    const actual = await read(ADDR.state);
     if (actual !== expected) throw new Error(`${label}: state ${actual}, expected ${expected}`);
   }
 
@@ -55,15 +64,15 @@ fs.mkdirSync(OUT, { recursive: true });
 
   // Deterministic WRAM fixture only: final page and the exact original door
   // coordinates.  This exercises field_frame -> temple_init, not a ROM patch.
-  await page.evaluate(() => {
+  await page.evaluate(addr => {
     const m = emulator.module, e = emulator.e;
     const values = [
-      [0xC0E6, 0xF8], [0xC0E7, 0x06], // world_x = $06F8
-      [0xC0D2, 0xD0], [0xC0D3, 0x40], // player X/Y
-      [0xC0B4, 0], [0xC0C2, 0],       // disable soldiers for this fixture
+      [addr.worldX, 0xF8], [addr.worldX + 1, 0x06], // world_x = $06F8
+      [addr.playerX, 0xD0], [addr.playerY, 0x40],   // player X/Y
+      [addr.enemy0, 0], [addr.enemy1, 0],           // disable soldiers
     ];
     values.forEach(([address, value]) => m._emulator_write_mem(e, address, value));
-  });
+  }, ADDR);
   await page.waitForTimeout(250);
   await assertState(11, 'temple entered from field');
   await snap('intro-mu');
@@ -79,7 +88,7 @@ fs.mkdirSync(OUT, { recursive: true });
   // CALL COMPANION (top right): select Shiryu and confirm with START.
   await key('ArrowUp'); await key('KeyX'); await snap('companion');
   await key('ArrowRight'); await key('Enter');
-  if (await read(0xC105) !== 1) throw new Error('companion did not select Shiryu');
+  if (await read(ADDR.charSel) !== 1) throw new Error('companion did not select Shiryu');
 
   // FIGHT retains Mu's three original refusal lines; no invented Boss battle.
   await key('ArrowLeft'); await key('KeyX'); await snap('fight-what');
@@ -105,18 +114,19 @@ fs.mkdirSync(OUT, { recursive: true });
   await assertState(6, 'next character select');
 
   const result = {
-    seventh: await read16(0xC120),
-    cleared: await read(0xC122),
+    seventh: await read16(ADDR.seventh),
+    cleared: await read(ADDR.aries),
+    stage: await read(ADDR.currentStage),
     cosmo: [], life: [], cosmoMax: [], lifeMax: [],
   };
   for (let i = 0; i < 4; i++) {
-    result.cosmo.push(await read(0xC108 + i));
-    result.life.push(await read(0xC10C + i));
-    result.cosmoMax.push(await read16(0xC110 + i * 2));
-    result.lifeMax.push(await read16(0xC118 + i * 2));
+    result.cosmo.push(await read(ADDR.cosmo + i));
+    result.life.push(await read(ADDR.life + i));
+    result.cosmoMax.push(await read16(ADDR.cosmoMax + i * 2));
+    result.lifeMax.push(await read16(ADDR.lifeMax + i * 2));
   }
   console.log('reward:', JSON.stringify(result));
-  if (result.seventh !== 100 || result.cleared !== 1 ||
+  if (result.seventh !== 100 || result.cleared !== 1 || result.stage !== 1 ||
       !result.cosmo.every(v => v === 99) || !result.life.every(v => v === 99) ||
       !result.cosmoMax.every(v => v === 199) || !result.lifeMax.every(v => v === 199)) {
     throw new Error('Aries reward mismatch');
@@ -124,11 +134,21 @@ fs.mkdirSync(OUT, { recursive: true });
 
   await key('Enter'); await snap('status-after-aries');
   await assertState(7, 'updated status');
+  await key('Enter', 70, 400); await snap('taurus-field');
+  await assertState(8, 'Taurus field after Aries');
+  await page.keyboard.down('ArrowRight');
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.down('KeyX'); await page.waitForTimeout(180);
+    await page.keyboard.up('KeyX'); await page.waitForTimeout(420);
+  }
+  await page.keyboard.up('ArrowRight');
+  await snap('taurus-scroll');
   fs.writeFileSync(path.join(OUT, 'result.json'), JSON.stringify({ result, errors }, null, 2));
   console.log('browser errors:', JSON.stringify(errors));
   await browser.close();
   if (errors.length) process.exitCode = 1;
-})().catch(error => {
+})().catch(async error => {
   console.error(error);
+  if (browser) await browser.close();
   process.exitCode = 1;
 });

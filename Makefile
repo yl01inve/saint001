@@ -17,15 +17,17 @@ SOURCES   := src_gb/main.c \
              src/gen/screens_bank4.c \
              src/gen/stage_bank5.c \
              src/gen/screens_bank6.c \
-             src_gb/temple.c
+             src_gb/temple.c \
+             src/gen/taurus_data.c \
+             src/gen/taurus_map.c
 include src/gen/temple_sources.mk
 SOURCES += $(TEMPLE_SOURCES)
 
-.PHONY: all assets action-assets temple-assets reverse demo test-action test-combat test-temple clean
+.PHONY: all assets action-assets temple-assets taurus-assets reverse demo test-action test-combat test-temple clean
 
 all: $(ROM)
 
-$(ROM): $(SOURCES) src/gen/assets.h src/gen/temple_data.h
+$(ROM): $(SOURCES) src/gen/assets.h src/gen/temple_data.h src/gen/taurus_data.h
 	mkdir -p $(BUILD_DIR)
 	$(LCC) $(LCCFLAGS) -o $@ $(SOURCES)
 
@@ -35,6 +37,7 @@ $(ROM): $(SOURCES) src/gen/assets.h src/gen/temple_data.h
 assets: temple-assets
 	python3 tools/gen_assets.py
 	python3 tools/extract_action_data.py
+	python3 tools/extract_taurus_data.py
 
 # Re-extract only the address-proven action-stage data from the original ROM.
 action-assets:
@@ -43,6 +46,9 @@ action-assets:
 # Convert the verified FCEUX Aries/map captures and render the Chinese script.
 temple-assets:
 	python3 tools/extract_temple_data.py
+
+taurus-assets:
+	python3 tools/extract_taurus_data.py
 
 reverse:
 	python3 tools/disasm_mmc1.py 聖鬥士星矢.nes -o docs/reverse

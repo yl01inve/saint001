@@ -46,6 +46,7 @@ uint16_t party_cosmo_max[4] = {99, 99, 99, 99};
 uint16_t party_life_max[4] = {99, 99, 99, 99};
 uint16_t seventh_sense = 0;
 uint8_t aries_cleared = 0;
+uint8_t current_stage = 0;
 
 /* ------------------------------------------------------------------ */
 /* sprite helpers                                                      */

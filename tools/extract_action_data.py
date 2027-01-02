@@ -198,8 +198,10 @@ def attribute_palette(screen: bytes, tile_x: int, tile_y: int) -> int:
     return (attr >> shift) & 3
 
 
-def extract_stage(rom: Rom, allocator: TileAllocator):
-    pointers = [rom.read_ptr(7, STAGE_ROOT + i * 2) for i in range(SCREEN_COUNT)]
+def extract_stage(rom: Rom, allocator: TileAllocator, stage_id: int = STAGE_ID,
+                  screen_count: int = SCREEN_COUNT, verify_first: bool = True):
+    stage_root = rom.read_ptr(7, 0xCFFA + stage_id * 2)
+    pointers = [rom.read_ptr(7, stage_root + i * 2) for i in range(screen_count)]
     screens = [rom.read(2, ptr, SCREEN_SIZE) for ptr in pointers]
     collision = b"".join(screen[:SCREEN_COLUMNS * SCREEN_ROWS] for screen in screens)
     world_map = bytearray()
@@ -239,32 +241,33 @@ def extract_stage(rom: Rom, allocator: TileAllocator):
                 world_map.append(tile_ids[metatile[(2 if bottom else 0)]])
                 world_map.append(tile_ids[metatile[(2 if bottom else 0) + 1]])
 
-    # Regression check against an FCEUX nametable dump at stage entry.
-    # These are original tile rows 18 and 19, before DMG cropping/recoloring.
-    expected_top = [
-        0x01,0x01,0x3C,0x3D,0x43,0x44,0x4A,0x4B,
-        0x3C,0x3D,0x43,0x44,0x43,0x44,0x4A,0x4B,
-        0x3C,0x3D,0x43,0x44,0x18,0x19,0x19,0x1A,
-        0x43,0x44,0x43,0x44,0x4A,0x4B,0x01,0x01,
-    ]
-    expected_bottom = [
-        0x3C,0x3D,0x3E,0x3F,0x3E,0x46,0x45,0x46,
-        0x3E,0x3F,0x3E,0x46,0x3E,0x46,0x45,0x46,
-        0x3E,0x3F,0x3E,0x46,0x1B,0x1C,0x1C,0x1D,
-        0x3E,0x46,0x3E,0x46,0x45,0x46,0x4A,0x4B,
-    ]
-    actual_top, actual_bottom = [], []
-    for meta_x in range(16):
-        value = screens[0][meta_x * 11 + 9]
-        metatile = rom.read(2, 0x8000 + value * 4, 4)
-        actual_top += metatile[:2]
-        actual_bottom += metatile[2:]
-    assert actual_top == expected_top
-    assert actual_bottom == expected_bottom
-    # Original nametable rows 0..17 are the same sky tile ($03).  After the
-    # Y=64 crop, the first ten DMG rows must therefore be uniform as well.
-    assert all(set(world_map[row * SCREEN_COUNT * 32:row * SCREEN_COUNT * 32 + 32]) == {tile_ids[0x03]}
-               for row in range(10))
+    if verify_first:
+        # Regression check against an FCEUX nametable dump at stage entry.
+        # These are original tile rows 18 and 19, before DMG cropping/recoloring.
+        expected_top = [
+            0x01,0x01,0x3C,0x3D,0x43,0x44,0x4A,0x4B,
+            0x3C,0x3D,0x43,0x44,0x43,0x44,0x4A,0x4B,
+            0x3C,0x3D,0x43,0x44,0x18,0x19,0x19,0x1A,
+            0x43,0x44,0x43,0x44,0x4A,0x4B,0x01,0x01,
+        ]
+        expected_bottom = [
+            0x3C,0x3D,0x3E,0x3F,0x3E,0x46,0x45,0x46,
+            0x3E,0x3F,0x3E,0x46,0x3E,0x46,0x45,0x46,
+            0x3E,0x3F,0x3E,0x46,0x1B,0x1C,0x1C,0x1D,
+            0x3E,0x46,0x3E,0x46,0x45,0x46,0x4A,0x4B,
+        ]
+        actual_top, actual_bottom = [], []
+        for meta_x in range(16):
+            value = screens[0][meta_x * 11 + 9]
+            metatile = rom.read(2, 0x8000 + value * 4, 4)
+            actual_top += metatile[:2]
+            actual_bottom += metatile[2:]
+        assert actual_top == expected_top
+        assert actual_bottom == expected_bottom
+        # Original nametable rows 0..17 are the same sky tile ($03).  After the
+        # Y=64 crop, the first ten DMG rows must therefore be uniform as well.
+        assert all(set(world_map[row * screen_count * 32:row * screen_count * 32 + 32]) == {tile_ids[0x03]}
+                   for row in range(10))
 
     return pointers, screens, collision, bytes(world_map), tile_ids
 

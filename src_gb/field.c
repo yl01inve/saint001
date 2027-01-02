@@ -19,6 +19,7 @@
 #include <stdint.h>
 #include "../src/gen/assets.h"
 #include "../src/gen/action_data.h"
+#include "../src/gen/taurus_data.h"
 #include "common.h"
 
 #pragma bank 7
@@ -27,7 +28,6 @@
 #define PLAYER_MIN_X 0x10
 #define PLAYER_SCROLL_X 0x80
 #define PLAYER_MAX_X 0xE0
-#define WORLD_MAX_PAGE 6
 #define ACTION_WALK 0x10
 #define ACTION_CROUCH 0x20
 #define ACTION_JUMP 0x30
@@ -74,6 +74,9 @@ static uint8_t scroll_delta;
 static uint16_t camera_tile;
 static uint8_t life, cosmo;
 static uint8_t last_life, last_cosmo;
+static const uint8_t *stage_collision, *stage_world_map;
+static uint8_t stage_screen_count, stage_max_page;
+static uint16_t stage_world_tile_width;
 
 /* Collision probes use the original zero-page names in comments. */
 static uint8_t col_4f, col_50, col_51, col_52, col_53, col_54, col_55, col_56;
@@ -91,8 +94,8 @@ static const uint8_t projectile_ranges[20] = {
 static uint8_t map_at(uint16_t x, uint8_t y) {
     uint16_t column = x >> 4;
     uint8_t row = y >> 4;
-    if (column >= ACTION_SCREEN_COUNT * 16 || row >= 11) return 0x02;
-    return action_collision[column * 11 + row];
+    if (column >= stage_screen_count * 16 || row >= 11) return 0x02;
+    return stage_collision[column * 11 + row];
 }
 
 static void collision_update(void) {
@@ -126,9 +129,9 @@ static uint8_t left_solid_upper(uint8_t value) {
 static void load_world_column(uint16_t source_column) {
     uint8_t data[ACTION_WORLD_TILE_ROWS];
     uint8_t row;
-    if (source_column >= ACTION_WORLD_TILE_WIDTH) return;
+    if (source_column >= stage_world_tile_width) return;
     for (row = 0; row < ACTION_WORLD_TILE_ROWS; row++) {
-        data[row] = action_world_map[(uint16_t)row * ACTION_WORLD_TILE_WIDTH + source_column];
+        data[row] = stage_world_map[(uint16_t)row * stage_world_tile_width + source_column];
     }
     set_bkg_tiles((uint8_t)(source_column & 31), 0, 1, ACTION_WORLD_TILE_ROWS, data);
 }
@@ -183,7 +186,7 @@ static void move_right(uint8_t amount) {
     if (px < PLAYER_SCROLL_X) {
         px += amount;
         scroll_delta = 0;
-    } else if (world_x < WORLD_MAX_PAGE * 256 + 0xF8) {
+    } else if (world_x < stage_max_page * 256 + 0xF8) {
         world_x += amount;
         scroll_delta = amount;
     } else if (px < PLAYER_MAX_X) {
@@ -758,6 +761,19 @@ static void field_reset_position(void) {
 
 void field_init(void) BANKED {
     uint16_t column;
+    if (current_stage == 1) {
+        stage_collision = taurus_collision;
+        stage_world_map = taurus_world_map;
+        stage_screen_count = TAURUS_SCREEN_COUNT;
+        stage_world_tile_width = TAURUS_WORLD_TILE_WIDTH;
+        stage_max_page = TAURUS_SCREEN_COUNT - 1;
+    } else {
+        stage_collision = action_collision;
+        stage_world_map = action_world_map;
+        stage_screen_count = ACTION_SCREEN_COUNT;
+        stage_world_tile_width = ACTION_WORLD_TILE_WIDTH;
+        stage_max_page = ACTION_SCREEN_COUNT - 1;
+    }
     DISPLAY_OFF;
     HIDE_SPRITES;
     HIDE_WIN;
@@ -767,7 +783,8 @@ void field_init(void) BANKED {
     last_life = last_cosmo = 0xFF;
     idle_counter = 0;
     stage_load_assets(char_sel);
-    action_load_vram(char_sel);
+    action_load_vram(char_sel);  /* shared player/projectile tiles */
+    if (current_stage == 1) taurus_load_vram();
     for (column = 0; column <= 20; column++) load_world_column(column);
     camera_tile = 0;
     camera_update();
@@ -829,9 +846,10 @@ uint8_t field_frame(void) BANKED {
         projectile_update();
     }
 
-    /* Original first-temple exit: final world page, X >= $D0 and Y = $40.
-       Enemy kills neither open the door nor select the next stage. */
-    if (world_x >= WORLD_MAX_PAGE * 256 && px >= 0xD0 && py == 0x40) {
+    /* Original Aries exit: final world page, X >= $D0 and Y = $40.
+       Taurus uses the same coordinates but its event module is still pending;
+       never substitute Mu's scene for Aldebaran. */
+    if (current_stage == 0 && world_x >= stage_max_page * 256 && px >= 0xD0 && py == 0x40) {
         party_life[char_sel] = life;
         party_cosmo[char_sel] = cosmo;
         return 1;

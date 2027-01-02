@@ -134,6 +134,7 @@ static void apply_aries_reward(void) {
     }
     seventh_sense += 100;
     aries_cleared = 1;
+    current_stage = 1;
 }
 
 void temple_init(void) BANKED {

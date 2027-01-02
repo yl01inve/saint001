@@ -13,6 +13,7 @@ extern uint8_t party_cosmo[4], party_life[4];
 extern uint16_t party_cosmo_max[4], party_life_max[4];
 extern uint16_t seventh_sense;
 extern uint8_t aries_cleared;
+extern uint8_t current_stage; /* 0=Aries/$02, 1=Taurus/$03 */
 
 void status_refresh(void);
 
