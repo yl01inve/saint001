@@ -74,6 +74,8 @@ make test-temple   # 白羊宮全流程、結算，以及金牛宮進關與跨�
 - `tools/extract_taurus_data.py`：抽出原作 `$03` 八頁地形；`taurus_map.c` 在固定 bank，`taurus_data.c` 在 bank 12。
 - `docs/localization/glossary.md`：遊戲優先的繁中術語與公開譯名核對來源。
 - `docs/localization/aries.md`：白羊宮日文／繁中台詞、入口、事件順序與數值對照。
+- `docs/localization/taurus.md`：金牛宮已抽出地形與台詞暫定對照（待 FCEUX 實機核對）。
+- `docs/HANDOFF.md`：最新進度、bank／VRAM 容量、WRAM 位址、測試指令與下一步接手順序。
 - `src/gen/action_data.c`：原始地形、碰撞、跳躍表、metasprite 與 tile 資料。
 - `docs/web_demo/`：GitHub Pages Demo（binjgb.js／binjgb.wasm／saint001.gb）。
 
